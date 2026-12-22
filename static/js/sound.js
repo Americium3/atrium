@@ -36,7 +36,7 @@ var worker = null;
 var broken = false;     // no worker to be had: a silent house, not a broken one
 var STOCK = ['echo', 'gate.enter', 'hover', 'gate.press', 'gate.open', 'throw.pull', 'throw.break', 'throw.make', 'throw.releaf',
   'throw.landed', 'throw.seat', 'ledger.open', 'ledger.close', 'prefs.open', 'prefs.close', 'bell.enter', 'ledger.dwell', 'ledger.read',
-  'card.tick', 'ledger.stamp', 'ledger.chip', 'set.same', 'set.theme', 'set.sound', 'set.motion', 'set.lang', 'set.ui', 'theme.ivory',
+  'card.tick@0', 'card.tick@1', 'ledger.stamp', 'ledger.chip', 'set.same', 'set.theme', 'set.sound', 'set.motion', 'set.lang', 'set.ui', 'theme.ivory',
   'theme.onyx', 'plate.open', 'plate.close', 'bell.answer', 'bell.ring', 'gate.dark', 'gate.up', 'gate.down', 'ledger.drop', 'sound.on', 'hour'];
 var MORE = { 'card.tick': 6, 'gate.enter': 3, 'hover': 3, 'room.tick': 3 };    // wanted in quick succession
 var BELLS = 6;          // as many as foley.js has cast
@@ -244,60 +244,63 @@ Voice.prototype.hush = function (secs) {
 function bell(kind) { return function (d) { return 'bell.' + kind + '@' + (d.i || 0) % BELLS; }; }
 var SOUNDS = {
   /* the arches */
-  'gate.enter': { wet: 0.3, gap: 90, as: 'hover', slight: true },
-  'gate.press': { wet: 0.2 },
-  'gate.open': { wet: 0.4 },
-  'gate.dark': { wet: 0.28 },
-  'gate.up': { wet: 0.3, gap: 140, as: 'state' },
-  'gate.down': { wet: 0.3, gap: 140, as: 'state' },
+  'gate.enter': { wet: 0.14, gap: 90, as: 'hover', slight: true },
+  'gate.press': { wet: 0.1 },
+  'gate.open': { wet: 0.15 },
+  'gate.dark': { wet: 0.14 },
+  'gate.up': { wet: 0.14, gap: 140, as: 'state' },
+  'gate.down': { wet: 0.14, gap: 140, as: 'state' },
   /* the lever */
-  'throw.pull': { wet: 0.2 },
-  'throw.break': { wet: 0.32 },
-  'throw.make': { wet: 0.42 },
-  'throw.seat': { wet: 0.32 },
+  'throw.pull': { wet: 0.1 },
+  'throw.break': { wet: 0.11 },
+  'throw.make': { wet: 0.14 },
+  'throw.seat': { wet: 0.11 },
   // Cut short by the landing: the hall knows how long the arches take, this does not.
-  'throw.releaf': { wet: 0.35 },
-  'throw.landed': { wet: 0.42 },
+  'throw.releaf': { wet: 0.18 },
+  'throw.landed': { wet: 0.18 },
   /* the Ledger */
-  'ledger.open': { wet: 0.26 },
-  'ledger.close': { wet: 0.26 },
-  'ledger.drop': { wet: 0.28, gap: 70 },
-  'ledger.dwell': { wet: 0.16, slight: true },
-  'ledger.read': { wet: 0.3, gap: 60 },
-  'ledger.stamp': { wet: 0.22, also: function (v, t, d) {
+  'ledger.open': { wet: 0.11 },
+  'ledger.close': { wet: 0.1 },
+  'ledger.drop': { wet: 0.11, gap: 70 },
+  'ledger.dwell': { wet: 0.08, slight: true },
+  'ledger.read': { wet: 0.12, gap: 60 },
+  'ledger.stamp': { wet: 0.1, also: function (v, t, d) {
     // A card answers 60 ms after its turn in the column. A long column runs
     // faster than ticks can be told apart, so past 60 a second some are let go.
-    var step = d.step || 40, n = d.n || 1, gap = Math.max(step, 16), k = Math.ceil(n * step / gap), set = shelf['card.tick'] || [];
-    for (var i = 0; i < k && set.length; i++) {
-      v.lay(set[Math.floor(Math.random() * set.length)], t + 0.06 + near(i, 0.02) * gap / 1000 + 0.004 * Math.random(),
-        0.5 * Math.exp(spread(0.9)), near(1, 0.12), spread(0.22));
+    var step = d.step || 40, n = d.n || 1, gap = Math.max(step, 16), k = Math.ceil(n * step / gap), sharp = shelf['card.tick@0'] || [], dull = shelf['card.tick@1'] || [];
+    // The first few flick; the rest are further off and only pat.
+    for (var i = 0; i < k; i++) {
+      var set = i < 2 || Math.random() < 0.5 * Math.exp(-i / 4) ? sharp : dull;
+      if (set.length) v.lay(set[Math.floor(Math.random() * set.length)], t + 0.06 + near(i, 0.02) * gap / 1000 + 0.004 * Math.random(),
+        (0.16 + 0.36 * Math.exp(-i / 5)) * Math.exp(spread(1)), near(1, 0.12), spread(0.22));
     }
-    set.splice(0, 2);
+    sharp.splice(0, 1);
+    dull.splice(0, 2);
     restock();
   } },
-  'ledger.chip': { wet: 0.16 },
+  'ledger.chip': { wet: 0.08 },
   /* Preferences and the key plate */
-  'prefs.open': { wet: 0.22 },
-  'prefs.close': { wet: 0.22 },
-  'set.theme': { wet: 0.16 },
-  'set.motion': { wet: 0.16 },
-  'set.sound': { wet: 0.16 },
-  'set.lang': { wet: 0.18 },
-  'set.ui': { wet: 0.14 },
-  'set.same': { wet: 0.14 },
-  'sound.on': { wet: 0.4 },
-  'theme.onyx': { wet: 0.42 },
-  'theme.ivory': { wet: 0.42 },
-  'plate.open': { wet: 0.3 },
-  'plate.close': { wet: 0.22 },
+  'prefs.open': { wet: 0.1 },
+  'prefs.close': { wet: 0.1 },
+  'set.theme': { wet: 0.08 },
+  'set.motion': { wet: 0.08 },
+  'set.sound': { wet: 0.08 },
+  'set.lang': { wet: 0.09 },
+  'set.ui': { wet: 0.08 },
+  'set.same': { wet: 0.08 },
+  'sound.on': { wet: 0.2 },
+  'theme.onyx': { wet: 0.15 },
+  'theme.ivory': { wet: 0.16 },
+  'plate.open': { wet: 0.11 },
+  'plate.close': { wet: 0.1 },
   /* the call bells: each hangs in its place and has its own voice */
-  'bell.enter': { of: bell('enter'), wet: 0.4, bend: 0, gap: 90, as: 'hover', slight: true },
-  'bell.ring': { of: bell('ring'), wet: 0.45, bend: 0, gap: 700 },
-  'bell.answer': { of: bell('answer'), wet: 0.45, bend: 0 },
+  'bell.enter': { of: bell('enter'), wet: 0.22, bend: 0, gap: 90, as: 'hover', slight: true },
+  'bell.ring': { of: bell('ring'), wet: 0.25, bend: 0, gap: 700 },
+  'bell.answer': { of: bell('answer'), wet: 0.25, bend: 0 },
   /* the clock, the door, the finger */
-  'hour': { wet: 0.5, bend: 0 },
-  'live': { wet: 0.5 },
-  'hover': { wet: 0.1, gap: 90, as: 'hover', slight: true }
+  'hour': { wet: 0.3, bend: 0 },
+  'live': { wet: 0.28 },
+  'hover': { wet: 0.06, gap: 90, as: 'hover', slight: true }
 };
 
 /* ---- FULL HOUSE: the room itself --------------------------------------------
@@ -635,11 +638,11 @@ window.Sound = {
     var s = SOUNDS[name], ids = ['echo'];
     if (name === 'room') ids = ids.concat(ROOM);
     else ids.push(typeof s.of === 'function' ? s.of(d) : name);
-    if (name === 'ledger.stamp') ids.push('card.tick');
+    if (name === 'ledger.stamp') ids.push('card.tick@0', 'card.tick@1');
     return Promise.all(ids.map(function (id) {
       return new Promise(function (go) {
         (function ask() {
-          if (has(id) >= (id === 'card.tick' ? 4 : 1)) { go(); return; }
+          if (has(id) >= (/^card/.test(id) ? 4 : 1)) { go(); return; }
           (waits[id] = waits[id] || []).push(ask);
           order(id);
         })();
