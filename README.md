@@ -393,6 +393,23 @@ owner's own, so it is not in the repository; without it there is no button.
 A scheduled Claude task did this job for one evening. It opened a session
 every hour, and the owner had it removed: do not bring it back.
 
+Its sounds are made in the page, and there is no recording among them. The
+block between `foley:begin` and `foley:end` in the page's script describes
+some fifty things (a hardwood block, a ring bell, a rail, a gong) by the
+frequencies they really ring at and how long each one lasts, and how each is
+struck, rubbed or blown. A worker started from that same text strikes a few
+takes of each ahead of time, so the same key pressed twice is two presses.
+Where a page may not start a worker, it does the work itself in its idle
+moments. `SND`, just below, says which things answer which moment and how loud.
+
+That block touches no DOM and no WebAudio, so it can be run and measured
+without a browser:
+
+```
+FOLEY.make('block', 0, '', 1)   // thing, variant, sound pack, take
+                                // {sr, c: [Float32Array, ...]}
+```
+
 ### Surviving a restart
 
 Dispatches live in memory; seq cursors live on disk. After a restart the two
@@ -560,8 +577,8 @@ Tests, all of which must stay green:
 python tests/test_feed.py         # adapters, dispatch ids, the Outreach privacy rule
 python tests/test_almanac.py      # the forecast, its cache and the place override
 python tests/test_web_assets.py   # scripts parse; every id, file and texture exists
-python tests/test_sound.py        # every sound, made in node and played to a stand-in page
-python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the Sync button
+python tests/test_sound.py        # every sound of the hall, made in node and played to a stand-in page
+python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the Sync button; the app's sounds
 ```
 
 ## Adding a future web UI
