@@ -42,6 +42,10 @@
     : motionPref;
   d.dataset.motionPref = motionPref;
   d.dataset.motion = motion;
+  // Sound: OFF, EFFECTS (the default) or FULL HOUSE. A browser gives audio
+  // only to a press, so nothing is heard before the reader's first one.
+  var sound = q.get('sound') || get('atrium.sound', 'fx');
+  d.dataset.sound = (sound === 'off' || sound === 'full') ? sound : 'fx';
   // The entrance plays on every load. It was previously gated by a 6 h
   // localStorage stamp (`atrium.entered`), which meant the hall's best moment
   // was something you saw once a morning and never again. Nothing reads or
@@ -83,6 +87,12 @@
 <link rel="stylesheet" href="/static/css/palace-cabinetry.css">
 <link rel="stylesheet" href="/static/css/palace-desk.css">
 <link rel="stylesheet" href="/static/css/palace-entrance.css">
+<link rel="stylesheet" href="/static/css/living-room.css">
+<link rel="stylesheet" href="/static/css/living-gates.css">
+<link rel="stylesheet" href="/static/css/living-masthead.css">
+<link rel="stylesheet" href="/static/css/living-works.css">
+<link rel="stylesheet" href="/static/css/living-ledger.css">
+<link rel="stylesheet" href="/static/css/living-prefs.css">
 </head>
 <body>
 
@@ -743,6 +753,7 @@
   </div>
 </div>
 
+<script src="/static/js/motion.js"></script>
 <script src="/static/js/palace.js"></script>
 <script src="/static/js/cabinetry.js"></script>
 <script src="/static/js/room.js"></script>
@@ -750,6 +761,16 @@
 <script src="/static/js/desk.js"></script>
 <script src="/static/js/entrance.js"></script>
 <script src="/static/js/app.js"></script>
+<!-- The living house (DESIGN.md v8). Each file answers the events app.js
+     announces and waits for whenLive; the hall stands without any of them. -->
+<script src="/static/js/light.js"></script>
+<script src="/static/js/living-room.js"></script>
+<script src="/static/js/living-gates.js"></script>
+<script src="/static/js/living-masthead.js"></script>
+<script src="/static/js/living-works.js"></script>
+<script src="/static/js/living-ledger.js"></script>
+<script src="/static/js/living-prefs.js"></script>
+<script src="/static/js/sound.js"></script>
 <script>
 /* ?probe=1 - layout read-out for scripts/probe.py.
    A screenshot shows where a box ENDED UP; it cannot show how wide the box

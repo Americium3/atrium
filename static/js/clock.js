@@ -850,6 +850,11 @@ function build(host) {
   function slow(now) {
     var minute = now.getHours() * 60 + now.getMinutes();
     if (minute !== lastMinute) {
+      // The hour is struck only by a clock that saw the minute before it: a
+      // load, a wake or a tab coming back at ten past does not strike.
+      if (now.getMinutes() === 0 && lastMinute === (minute + 1439) % 1440) {
+        window.Motion.say('hour', { h: now.getHours() });
+      }
       lastMinute = minute;
       var pad = function (n) { return n < 10 ? '0' + n : String(n); };
       reader.dateTime = pad(now.getHours()) + ':' + pad(now.getMinutes());

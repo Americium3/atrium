@@ -7,6 +7,10 @@
 var root = document.documentElement;
 var $ = function (s, c) { return (c || document).querySelector(s); };
 
+/* What happened, said to whoever answers it: light, cloth and sound
+   (motion.js lists the names). Nothing here depends on being heard. */
+function say(name, detail) { window.Motion.say(name, detail); }
+
 function store(k, v) {
   try {
     if (arguments.length === 2) { localStorage.setItem(k, v); return v; }
@@ -505,6 +509,7 @@ var quietFocus = false;
 function armDwell(node, id) {
   var timer = null;
   function cancel() {
+    if (timer) say('ledger', { beat: 'still', el: node });
     clearTimeout(timer);
     timer = null;
     node.classList.remove('reading');
@@ -519,8 +524,10 @@ function armDwell(node, id) {
     // diamond closes over exactly DWELL_MS, so a mechanic with no button to
     // press still shows its work, and leaving early visibly aborts it.
     node.classList.add('reading');
+    say('ledger', { beat: 'dwell', el: node, ms: DWELL_MS });
     timer = setTimeout(function () {
       timer = null;
+      say('ledger', { beat: 'read', el: node });
       node.classList.remove('reading');
       // A dwell that ran its course on a card still in the column stands,
       // even with a poll in flight that will drop the dispatch: the reader
@@ -949,8 +956,34 @@ function finishEntrance() {
   // frame that lets go of the street (100-180ms of raster at 3440) is out,
   // so its first frames are not lost in it. A throw in the meantime (a
   // lever activated as the entrance landed) has it stand down.
-  var gen = driveGen;
-  afterDrawn(function () { if (driveGen === gen) deskNudge(); });
+  goLive('landed');
+}
+
+/* The hall is live: standing, built and drawn. Everything in the living
+   house (light, dust, cloth, sound) waits for this, because the entrance
+   counts calm frames and times the GPU, and anything running under it reads
+   as a slow machine. It is said once per load, however the hall came to
+   stand: walked into, skipped, suppressed or reduced. */
+var livePending = false;
+function goLive(how) {
+  if (livePending) return;
+  livePending = true;
+  var gen = driveGen, done = false;
+  var go = function () {
+    if (done) return;
+    done = true;
+    window.Motion.goLive(how);
+    if (how === 'landed' && driveGen === gen) deskNudge();
+  };
+  // A hub that hangs, or a frame that never calms, must not hold the house
+  // asleep: each wait has an end.
+  Promise.race([Promise.resolve(hallBuilt), new Promise(function (r) { setTimeout(r, 900); })])
+    .catch(function () {})
+    .then(function () {
+      if (root.dataset.motion === 'reduced') { go(); return; }
+      afterDrawn(go);
+      setTimeout(go, 1200);
+    });
 }
 
 /* Desk nudge: the handle lifts a hair and drops back into its jaws after
@@ -1119,7 +1152,8 @@ function deskDrive(target) {
       document.visibilityState === 'hidden') { setDrive(target); return; }
   var from = getDrive(), last = performance.now(), run = 0, DUR = 520;
   var STEP = DUR / 16;
-  var broke = false, made = false;
+  var broke = false, made = false, seated = false;
+  say('throw', { beat: 'pull', to: target === 1 ? 'bureau' : 'salon' });
   var fromSide = from < 0.5 ? 'salon' : 'bureau', toSide = target === 1 ? 'bureau' : 'salon';
   var frame = function (now) {
     // The Motion preference can flip (or the tab hide) mid-throw — land it.
@@ -1138,8 +1172,18 @@ function deskDrive(target) {
     // of their 180, and the arc is drawn as they part and struck as they
     // meet
     var b = bounced(p), off = fromSide === 'salon' ? b : 1 - b, near = toSide === 'bureau' ? 1 - b : b;
-    if (!broke && fromSide !== toSide && off > 0.075) { broke = true; sparkAt(fromSide, false); }
-    if (!made && broke && near < 0.075) { made = true; sparkAt(toSide, true); }
+    if (!broke && fromSide !== toSide && off > 0.075) {
+      broke = true;
+      sparkAt(fromSide, false);
+      say('throw', { beat: 'break', to: toSide, at: fromSide });
+    }
+    if (!made && broke && near < 0.075) {
+      made = true;
+      sparkAt(toSide, true);
+      say('throw', { beat: 'make', to: toSide, at: toSide });
+    }
+    // the blades fall back in after the bounce, and stay
+    if (!seated && t >= 0.77) { seated = true; say('throw', { beat: 'seat', to: toSide, at: toSide }); }
     if (t < 1) deskRaf = requestAnimationFrame(frame);
   };
   deskRaf = requestAnimationFrame(frame);
@@ -1431,6 +1475,20 @@ function renderGates() {
       // notice's text and is released on the arch still ends in a click.
       a.addEventListener('pointerdown', function (e) {
         a._pressInNotice = notice.contains(e.target);
+        if (e.button === 0) say('gate', { beat: 'press', el: a, id: svc.id });
+      });
+      // Pointer and caret call on a gate alike. A tap's hover is the press.
+      a.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'touch') say('gate', { beat: 'enter', el: a, id: svc.id });
+      });
+      a.addEventListener('pointerleave', function () {
+        say('gate', { beat: 'leave', el: a, id: svc.id });
+      });
+      a.addEventListener('focus', function () {
+        if (a.matches(':focus-visible')) say('gate', { beat: 'enter', el: a, id: svc.id, key: true });
+      });
+      a.addEventListener('blur', function () {
+        say('gate', { beat: 'leave', el: a, id: svc.id, key: true });
       });
       a.addEventListener('click', function (e) { gateClick(e, a, svc); });
       // Middle-click never fires 'click', so the browser used to open a DARK
@@ -1537,6 +1595,7 @@ function showNotice(a, svc, again) {
     n.hidden = false;
     fitNotice(n);
     describeGate(a);
+    say('gate', { beat: 'dark', el: a, id: svc.id });
   } else if (!again) {
     return;
   }
@@ -1644,6 +1703,7 @@ function gateClick(e, a, svc) {
   if (e.detail > 1) return;
   a.classList.add('flash');
   a.classList.add('opening');
+  say('gate', { beat: 'open', el: a, id: svc.id });
   setTimeout(function () { a.classList.remove('flash'); }, 180);
   // The tabs fly within the flash; they fall back once the new tab has the
   // reader, so the house is closed again when they come back to the hall.
@@ -1968,6 +2028,7 @@ function layoutStage(initial) {
   rowGeom = geom;
   if (initial || !same) buildAisles();
   if (initial) entranceMeasure();
+  say('layout', { same: !!same && !initial });
 }
 var handoffT = 0, handoffFn = null;
 var HANDOFF_NET = 1500;   // ms past an arch's beat before focus stops waiting for its rise
@@ -3860,6 +3921,10 @@ function throwWing() {
   // whole hall, and every read after it used to force that restyle inside
   // the key handler (94-220ms) before the throw could start.
   layoutStage(false);
+  say('throw', { beat: 'releaf', to: root.dataset.wing });
+  clearTimeout(landedT);
+  landedT = setTimeout(function () { say('throw', { beat: 'landed', to: root.dataset.wing }); },
+    Math.max(0, stageLands - performance.now()));
   clearTimeout(wingSayT);
   if (wingSay) { wingSay = false; sayWing(); }
 }
@@ -3869,7 +3934,7 @@ function throwWing() {
    masthead, the band, the page, the open Ledger) the whole hall changed
    without a word (AT-25). From there the wing and its gates are said once
    the last of its arches is up. */
-var wingSay = false, wingSayT = 0;
+var wingSay = false, wingSayT = 0, landedT = 0;
 function sayWing() {
   wingSayT = setTimeout(function () {
     var names = litGates().map(function (g) {
@@ -4027,7 +4092,11 @@ function applyStatuses() {
     var st = statuses[svc.id];
     if (!a) return;
     var state = st ? st.state : 'checking';
+    var was = a.dataset.state;
     a.dataset.state = state;
+    // The first answer after a load is the hall being read, not news.
+    if (was && was !== state && was !== 'checking')
+      say('gate', { beat: 'state', el: a, id: svc.id, state: state, was: was });
     if (state !== 'checking') a._known = state;   // see actsDark
     var lampT = $('.lamp-t', a);
     if (state === 'open') { lampT.textContent = 'OPEN'; openCount++; known++; }
@@ -4551,6 +4620,7 @@ function renderLedger() {
         afterReflow(function () {
           card.classList.remove('arrive-hold');
           card.classList.add('arrive');
+          say('ledger', { beat: 'drop', el: card });
           card.addEventListener('animationend', function () {
             card.classList.remove('arrive');
           }, { once: true });
@@ -4593,6 +4663,7 @@ function afterReflow(fn) {
 }
 
 var badgeCount = 0;
+var feedHeard = false;   // the first feed is the Ledger being read, not news
 
 function updateLedgerBadge() {
   var badge = $('#ledger-badge');
@@ -4628,10 +4699,12 @@ function updateLedgerBadge() {
   // Seat the disc only when the count actually grows. Re-polls return the
   // same dispatches, and re-animating on every tick would be idle motion.
   if (count > was) {
+    if (feedHeard) say('dispatch', { n: count - was, count: count });
     badge.classList.remove('seating');
     void badge.offsetWidth;            // restart the animation
     badge.classList.add('seating');
   }
+  if (feedState === 'ok') feedHeard = true;
   syncStamp();
 }
 
@@ -4674,7 +4747,7 @@ function syncStamp() {
   scope.hidden = idle || chipFilter === 'all';
   // Re-arm the live region while there is something to strike, so the next
   // run announces itself instead of writing a message that is already there.
-  var say = $('#mark-all-status');
+  var line = $('#mark-all-status');
   if (say && !idle) say.textContent = '';
 }
 
@@ -4687,8 +4760,8 @@ function stampAll() {
   function done() {
     nodes.forEach(function (li) { li.classList.remove('reading'); });
     markReadMany(ids);
-    var say = $('#mark-all-status');
-    if (say) say.textContent = t('markAllStruck', { n: ids.length });
+    var line = $('#mark-all-status');
+    if (line) line.textContent = t('markAllStruck', { n: ids.length });
   }
 
   if (!nodes.length || root.dataset.motion === 'reduced') { done(); return; }
@@ -4699,6 +4772,7 @@ function stampAll() {
   // clear than the drawer takes to open, and the reader would be watching
   // an animation instead of a confirmation.
   var step = Math.min(40, 640 / nodes.length);
+  say('ledger', { beat: 'stamp', n: nodes.length, step: step, ms: DWELL_MS });
   nodes.forEach(function (li, i) {
     setTimeout(function () { li.classList.add('reading'); }, i * step);
   });
@@ -4752,6 +4826,7 @@ function openLedger() {
   ledgerEl.scrollTop = 0;
   renderLedger();
   ledgerOpening = false;
+  say('ledger', { beat: 'open' });
   // The drawer covers the hatch that opened it, so focus moves in with it:
   // to the drawer's heading, from where the chips, the stamp and the first
   // plaque are one Tab away. Tab then cycles the drawer's own stops.
@@ -4777,6 +4852,7 @@ function closeLedger() {
     kpReturn && ledgerEl.contains(kpReturn);
   // A dwell under way when the drawer shuts was not finished by the reader.
   cancelDwells();
+  if (ledgerEl.classList.contains('open')) say('ledger', { beat: 'close' });
   ledgerEl.classList.remove('open');
   scrimEl.classList.remove('visible');
   ledgerBtnEl.setAttribute('aria-expanded', 'false');
@@ -4907,7 +4983,11 @@ function selectChip(chip) {
   chips.forEach(function (c) { c.setAttribute('aria-checked', String(c === chip)); });
   updateRoving(chips);
   chipFilter = chip.dataset.chip;
+  // Said before and after the column changes, so a card can be seen to go
+  // from where it stood to where it stands.
+  say('ledger', { beat: 'chip', phase: 'before', to: chipFilter, el: chip });
   renderLedger();
+  say('ledger', { beat: 'chip', phase: 'after', to: chipFilter, el: chip });
 }
 
 /* ========================================================================
@@ -5415,6 +5495,7 @@ function openPrefs() {
   lastFocus = document.activeElement;
   prefs.hidden = false;
   syncPrefRadios();
+  say('prefs', { beat: 'open' });
   document.addEventListener('keydown', prefsKeydown);
   var first = prefs.querySelector('[role=radio][aria-checked=true]') ||
               prefs.querySelector('button');
@@ -5431,6 +5512,7 @@ function closePrefs() {
   cancelAnimationFrame(prefsInertRaf);
   prefsInertRaf = 0;
   layerMoved();
+  if (!prefs.hidden) say('prefs', { beat: 'close' });
   prefs.hidden = true;
   // Everything comes back as it stood, the open drawer's own reach included.
   syncBehind();
@@ -5701,6 +5783,8 @@ prefs.addEventListener('click', function (e) {
   }
   var pref = group.dataset.pref;
   var val = btn.dataset.value;
+  say('prefs', { beat: 'set', pref: pref, value: val, el: btn,
+    same: btn.getAttribute('aria-checked') === 'true' });
   if (pref === 'theme') setThemePref(val);
   else if (pref === 'lang') setLang(val);
   else if (pref === 'motion') {
@@ -5753,6 +5837,7 @@ function resolveTheme() {
   themeNext = next;
   if (pending) return;
   themeBusy = true;
+  say('theme', { to: next });
   var gen = ++themeGen;
   var flip = function () {
     root.classList.add('theme-cut');
@@ -5934,6 +6019,8 @@ function resolveMotion() {
   var next = pref === 'system' ? (mqMotion.matches ? 'reduced' : 'full') : pref;
   if (root.dataset.motion !== next) {
     root.dataset.motion = next;
+    // A walk under way when the reader asks for less motion ends there.
+    if (next === 'reduced') landEntrance();
     // The clock drives itself; tell it to swap sweep for deadbeat.
     window.dispatchEvent(new Event('atrium:motionchange'));
   }
@@ -6090,12 +6177,14 @@ function toggleKeyplate(show, byPointer) {
     kpReturn = ae && ae !== document.body && !keyplate.contains(ae) ? ae : null;
     kpReturnX = kpReturn && kpReturn.classList.contains('gate') ? slotX(kpReturn) : null;
     keyplate.hidden = false;
+    say('plate', { open: true });
     document.addEventListener('pointerdown', keyplatePress, true);
     $('.kp-title', keyplate).focus({ preventScroll: true });
     return;
   }
   var had = keyplate.contains(document.activeElement);
   keyplate.hidden = true;
+  say('plate', { open: false });
   document.removeEventListener('pointerdown', keyplatePress, true);
   var back = kpReturn, x = kpReturnX;
   kpReturn = kpReturnX = null;
@@ -6284,6 +6373,8 @@ var hallBuilt = refresh();
 
 if (root.dataset.entered === 'no') {
   playEntrance(Promise.all([hallBuilt].concat(boardsRead)).catch(function () {}));
+} else {
+  goLive('suppressed');
 }
 
 hallBuilt.then(function () {

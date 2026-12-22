@@ -92,8 +92,8 @@ of follows "The picture palace (v6)".
 - Ban list: no outer glows on gold. Only emitters bloom: lit glass,
   bulbs, coves, alabaster, onyx, jewel lamps and the opal dial. The v2 bans
   on multi-stop metallic gradients and bevel/emboss are lifted by the v6
-  material law. The one moving specular effect is a single sheen across a
-  gate's gilding on hover and focus.
+  material law. Light may travel over gilt (a gate's sheen on hover and focus,
+  the masthead's sweep, the clock's glints); it never crosses lettering.
 
 ## The picture palace (v6): the material law
 
@@ -161,16 +161,17 @@ both themes; only the hour changes.
    dado slabs, console blocks, Ledger cards and desk panels vary the same
    way. Fixtures do not vary: sign, transom, cartouche, imposts, apron, lamp
    and plinth are the same on every gate.
-9. Specular: one hover sheen crosses a gate's gilding only. Glass,
-   crystal, mirror, lacquer and black glass signs each carry one static
-   reflection band.
+9. Specular: one hover sheen crosses a gate's gilding. Glass, crystal,
+   mirror, lacquer and black glass signs each carry one reflection band,
+   which may slide a little against the pointer and never doubles.
 10. Reflections: each portal is flipped in the wax with its own paint,
     and the niche has its own. Every lamp throws a rippled streak on the
     floor (torchieres, pier lights, lit fanlights in their own glass colour,
     the marquee's returns); the streaks are lamp layers, never clones. By day
     the floor gives back only the gilt and the screen, at 1.5 × `--mirror-a`.
     The desk stands on wool and returns nothing.
-11. Performance: only transform and opacity animate. Blurs are static on
+11. Performance: only transform and opacity animate (v8 adds one canvas and
+    one iris, see "The living house"). Blurs are static on
     inner elements, with the moving transform on a parent. The clock is two
     sheets, a still dial painted once and a thin moving sheet, and each part
     on the moving sheet is its own layer turned by the compositor, so the
@@ -235,6 +236,53 @@ both themes; only the hour changes.
   set as a typewriter key (a ring in the wing's leaf, an ivory top, the
   legend cut and filled). Black glass in both themes, like every sign in the
   hall.
+
+## The living house (v8): the law of motion and sound
+
+Until v8 the hall at rest was silent architecture. The owner asked for the
+opposite on 2026-12-22: the drawing stays as it is and the house around it is
+awake. Nothing new is hung on the wall. What is new is light, air, weight and
+sound, and each of them belongs to something already standing in the room.
+
+### The law
+
+1. Three tempos. The house breathes (loops of 6 s and longer, each too slow
+   to pull the eye), it answers (a spring that starts in the frame of the
+   pointer or the key), and it performs (one set piece per event: the throw,
+   an opening, a landing, a dispatch, the hour). A set piece never delays the
+   act it dresses.
+2. Things move as they are made. Brass and iron ring and settle, velvet
+   swings late and heavy, wax ripples, light has no mass. One spring solver
+   (`Motion.spring`) serves them all, with a stiffness and a damping each.
+3. Air and light are one canvas. `light.js` draws the lamps' breath, the dust
+   in it, the follow spot, the ripples in the wax and the wave a throw sends
+   through the room in one WebGL pass. It stands over the wall and the floor
+   and under every arch, case and clock, so it never crosses lettering (law 6
+   of v6 stands). It writes light premultiplied with no alpha, which adds to
+   the room without a blend mode.
+4. By night light is added. By day nothing is lit: the sun's own patches
+   drift over the wall and floor and motes turn in them.
+5. DOM moves by transform and opacity only, through the compositor (WAAPI) or
+   the individual `rotate`, `translate` and `scale` properties, which compose
+   with the transforms the hall already owns. The eight boxes the entrance
+   poses are never moved; their children are. The one exception to transform
+   and opacity is the iris the theme opens through, a clip on a picture.
+6. Everything here waits for `whenLive` (the entrance landed, skipped or
+   suppressed), stops in a hidden tab, stops behind the Ledger's scrim and
+   Preferences, and is absent under reduced motion. A machine that cannot
+   hold the frame loses the dust, then the canvas's resolution, then the
+   canvas (`Motion.tier`); it never loses a function.
+7. Sound is struck, not played back. `sound.js` synthesises every sound from
+   the material that makes it (brass, velvet, marble, glass, a relay, a bell)
+   through one small hall. There are no sound files. A browser opens audio
+   only on the reader's own press, and the house never makes a noise before
+   one. SOUND in Preferences is OFF, EFFECTS (the default) or FULL HOUSE,
+   which adds a quiet room tone; M mutes and restores from anywhere.
+8. Modules talk by events and never reach into each other. `app.js` announces
+   what happened (`atrium:throw`, `atrium:gate`, `atrium:ledger`,
+   `atrium:dispatch` and the rest, listed in `motion.js`), and light, motion
+   and sound each answer in their own file. Delete any of the three and the
+   hall still works.
 
 ## Geometry system
 
@@ -2005,8 +2053,9 @@ keep their v3.1 meaning.
   the Greek key; bridges deco and machine. Allowed on the masthead rosette's
   outer ring, dial bezels, grip surfaces. One ring per element.
 - Machined gear: retired with the signal desk. The clock's own train is
-  the only gearing left, and it turns only when driven. No idle motion
-  anywhere: the hall at rest is silent architecture.
+  the only gearing left, and it turns only when driven. (The ban on idle
+  motion that stood here ended with v8, "The living house". It still holds
+  for machinery: a gear that drives nothing does not turn.)
 - Steam puff: retired with the signal desk. The house-lights board's one
   event is the flash of the break.
 - Pneumatic main: the Ledger spine re-read as a brass dispatch tube,
@@ -2170,7 +2219,7 @@ ornament is machined: knurl, flute, rivet, flange); no orphan pipework; no
 sepia palette coup. Steampunk arrives as geometry plus one bronze family;
 no steam-as-atmosphere; no mechanism in gate sigil/keystone zones, on
 plaque bodies, or above the ticker (masthead knurl ring excepted); no
-autoplaying audio; the lever is never a styled checkbox that snaps, but
+sound before the reader's own press (v8); the lever is never a styled checkbox that snaps, but
 the ritual must not delay the actual mode switch beyond ~450 ms or break
 `role=switch` semantics.
 
