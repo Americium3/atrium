@@ -14,7 +14,9 @@
    The wall and the floor are one sheet here. unroll() folds the floor up
    level with the wall (the floor is a real projected plane, .fl-plane, and
    this is its inverse), so a ring drawn as a circle on the sheet runs over
-   the wax in perspective, meets the skirting and climbs the wall. */
+   the wax in perspective, meets the skirting and climbs the wall. The
+   skirting is not one level line: the canted walls (apse.js) come forward,
+   and foot() is where each stands on the floor. */
 (function () {
 'use strict';
 if (!window.Motion || !window.whenLive) return;
@@ -24,7 +26,8 @@ var LAMPS = 14, WAVES = 5, RINGS = 6, POOLS = 3, PLATES = 10;
 /* ---- what is drawn ------------------------------------------------------- */
 var COMMON = [
   'precision highp float;',
-  'uniform vec4 uF;',              // floor line, floor height, axis, foot of the cornice (CSS px)
+  'uniform vec4 uF;',              // floor line at the clock, floor height, axis, foot of the cornice (CSS px)
+  'uniform vec3 uAp;',             // where the canted walls begin and end out from the axis, and the fall of their foot
   'uniform float uT, uU, uN, uIn;',// seconds, the hall's scale, night 0..1, the fade in
   'uniform vec4 uLA[' + LAMPS + '];',   // a lamp: x, its top, its foot, how far it carries
   'uniform vec4 uLB[' + LAMPS + '];',   // its colour as it burns now, half its width
@@ -35,10 +38,16 @@ var COMMON = [
   'uniform vec4 uWC[' + WAVES + '];',   // its colour and its width
   'uniform vec2 uPy;',             // the bay plates' height on the wall, and half theirs
   'uniform vec2 uPx[' + PLATES + '];',  // each plate's middle and half its width
-  'vec2 unroll(vec2 p) {',
-  '  if (p.y <= uF.x) return p;',
+  'float foot(float x) { return uF.x + uAp.z * clamp((abs(x - uF.z) - uAp.x) / max(1.0, uAp.y - uAp.x), 0.0, 1.0); }',
+  'vec2 lay(vec2 p) {',
   '  float k = 2.0 * uF.y / (p.y - uF.x + uF.y);',
-  '  return vec2(uF.z + (p.x - uF.z) * k * 0.5, uF.x + 1.8865 * uF.y * (2.0 - k));',
+  '  return vec2(uF.z + (p.x - uF.z) * (k * 0.5), uF.x + 1.8865 * uF.y * (2.0 - k));',
+  '}',
+  'vec2 unroll(vec2 p) {',
+  '  float f = foot(p.x);',
+  '  if (p.y > f) return lay(p);',
+  '  vec2 q = lay(vec2(p.x, f));',
+  '  return vec2(q.x, q.y - (f - p.y));',
   '}',
   // The skylight's panes, thrown slanting: three lights wide, a bar every
   // hundred units, no two windows as bright as each other.
@@ -96,9 +105,9 @@ var FS = COMMON + [
   'void main() {',
   '  vec2 p = vec2(gl_FragCoord.x, uB.x - gl_FragCoord.y) / uB.y;',
   '  float t = uT, U = uU;',
-  '  float dn = p.y - uF.x;',
+  '  float dn = p.y - foot(p.x);',
   '  bool wax = dn > 0.0;',
-  '  float k = wax ? 2.0 * uF.y / (dn + uF.y) : 2.0;',
+  '  float k = wax ? 2.0 * uF.y / (p.y - uF.x + uF.y) : 2.0;',
   '  vec2 q = unroll(p);',
   '  float night = smoothstep(0.5, 1.0, uN), day = 1.0 - smoothstep(0.0, 0.5, uN);',
   '  vec3 lit = vec3(0.0);',
@@ -154,12 +163,13 @@ var FS = COMMON + [
   '      } else {',
   // Its image hangs under it as deep as it stands high, and widens and
   // breaks up as it comes toward the reader.
-  '        float len = uF.x - a.y, wd = c.w * 1.05 + dn * 0.085;',
+  '        float len = foot(a.x) - a.y, wd = c.w * 1.05 + dn * 0.085;',
   '        float x = dx + slope * (5.0 * U + dn * 0.17);',
   '        float f = exp(-x * x / (wd * wd));',
   '        f *= smoothstep(-2.0, 26.0 * U, dn) * (1.0 - smoothstep(len * 0.45, len * 1.25, dn));',
   '        n += c.rgb * f * glint * 0.62;',
-  '        float dp = (q.y - uF.x) / a.w, dw = (q.x - a.x) / a.w;',
+  '        vec2 o = lay(vec2(a.x, foot(a.x)));',
+  '        float dp = (q.y - o.y) / a.w, dw = (q.x - o.x) / a.w;',
   '        n += c.rgb * exp(-(dp * dp + dw * dw) * 2.4) * (0.10 + 0.12 * line) * dens * (1.0 - 0.6 * wool);',
   '      }',
   '    }',
@@ -187,8 +197,9 @@ var FS = COMMON + [
   '      for (int i = 0; i < ' + POOLS + '; i++) {',
   '        vec4 a = uPo[i];',
   '        if (a.z + a.w <= 0.0) continue;',
-  '        float dp = q.y - uF.x, hw = a.y + dp * 0.24;',
-  '        float x = abs(q.x + slope * 9.0 * U - a.x) / hw;',
+  '        vec2 o = lay(vec2(a.x, foot(a.x)));',
+  '        float dp = q.y - o.y, hw = a.y + dp * 0.24;',
+  '        float x = abs(q.x + slope * 9.0 * U - o.x) / hw;',
   '        float f = exp(-x * x * 2.2) * smoothstep(-2.0, 10.0, dp);',
   '        float run = 1.0 - smoothstep(uPoC[i].w * 0.6, uPoC[i].w, dp);',
   '        n += uPoC[i].rgb * f * (a.z * 0.30 * exp(-dp / (a.y * 2.4)) + a.w * 0.72 * run * exp(-dp / (a.y * 4.5))) * (0.45 + 1.0 * line) * (1.0 - 0.6 * wool);',
@@ -218,8 +229,9 @@ var FS = COMMON + [
   '      for (int i = 0; i < ' + POOLS + '; i++) {',
   '        vec4 a = uPo[i];',
   '        if (a.z + a.w <= 0.0) continue;',
-  '        float dp = q.y - uF.x, hw = a.y + dp * 0.24;',
-  '        float x = abs(q.x + slope * 5.0 * U - a.x) / hw;',
+  '        vec2 o = lay(vec2(a.x, foot(a.x)));',
+  '        float dp = q.y - o.y, hw = a.y + dp * 0.24;',
+  '        float x = abs(q.x + slope * 5.0 * U - o.x) / hw;',
   '        float f = exp(-x * x * 2.2) * smoothstep(-2.0, 10.0, dp);',
   '        float run = 1.0 - smoothstep(uPoC[i].w * 0.6, uPoC[i].w, dp);',
   '        d += vec3(1.0, 0.84, 0.52) * f * (a.z * 0.15 * exp(-dp / (a.y * 2.4)) + a.w * 0.34 * run * exp(-dp / (a.y * 4.5)));',
@@ -261,7 +273,7 @@ var VS2 = COMMON + [
   '  for (int i = 0; i < ' + LAMPS + '; i++) {',
   '    if (i >= uLn) break;',
   '    float dy = p.y - clamp(p.y, uLA[i].y, uLA[i].z);',
-  '    if (p.y > uF.x) dy = (p.y - uF.x) * 0.9;',
+  '    dy = max(dy, (p.y - foot(p.x)) * 0.9);',
   '    float d = length(vec2(p.x - uLA[i].x, dy)) / uLA[i].w;',
   '    n += uLB[i].rgb * exp(-d * d * 1.5) * 1.5;',
   '  }',
@@ -373,7 +385,7 @@ function lost() {
    Read once per layout, never in a frame, and after the frame that laid it
    out has been drawn, when a read costs nothing. */
 var room = { left: 0, top: 0, floor: 0, fh: 1, axis: 0, sill: 0, stage: 0, gw: 0, ui: 1,
-             desk: null, clock: null, run: [0, 0], plates: [] };
+             desk: null, clock: null, run: [0, 0], plates: [], apse: { hinge: 0, edge: 1, fall: 0 } };
 var GLASS = { amber: [1, 0.70, 0.36], rose: [0.98, 0.60, 0.44], celadon: [0.70, 0.84, 0.48],
               opal: [0.95, 0.88, 0.76], honey: [1, 0.77, 0.42], aqua: [0.54, 0.80, 0.70] };
 var TINT = { honey: [1, 0.69, 0.33], rose: [1, 0.55, 0.36], smoke: [0.95, 0.66, 0.44] };
@@ -402,7 +414,9 @@ function measureAtRest() {
   room.axis = f.left + f.width / 2 - c.left;
   room.stage = s.left + s.width / 2 - c.left;
   room.ui = parseFloat(getComputedStyle(root).getPropertyValue('--ui')) || 1;
-  var corn = wall.querySelector('.wall-cornice');
+  var plan = window.Apse.now;
+  if (plan) room.apse = { hinge: plan.hinge, edge: plan.edge, fall: plan.near - 1 };
+  var corn = wall.querySelector('[data-fold="far"] .wall-cornice');
   room.sill = corn ? corn.getBoundingClientRect().bottom - c.top : 0;
   var k = clock.getBoundingClientRect();
   room.clock = { x: k.left + k.width / 2 - c.left, y: k.top + k.height / 2 - c.top };
@@ -429,16 +443,14 @@ function measureAtRest() {
     lamps.push(lamp(x, r.top - c.top, r.top + r.height * 0.18 - c.top, r.width * 4.6, r.width * 0.42, [1, 0.66, 0.36], 1, 0.44));
   });
   Array.prototype.forEach.call(wall.querySelectorAll('.wall-piers .pier'), function (n) {
-    var g = function (p) { return parseFloat(n.style.getPropertyValue(p)) || 0; };
-    var x = g('--px'), w = g('--pw');
-    lamps.push(lamp(x, g('--ptop'), g('--phead') + (g('--pbot') - g('--phead')) * 0.55, 150 * room.ui, Math.max(9, w * 0.5),
+    var r = n.querySelector('.pr-body').getBoundingClientRect(), x = r.left + r.width / 2 - c.left, y = r.top - c.top;
+    lamps.push(lamp(x, y, y + r.height * 0.66, 150 * room.ui, Math.max(9, r.width * 0.42),
       TINT[n.dataset.tint] || GLASS.amber, 0, 0.30));
   });
   lamps.forEach(function (l, i) { l.on = old.length ? 1 : 0; l.ph = i * 2.399; });
   // The arches' own boxes are mid-swing during a throw; the slot each one is
-  // bound for is written on it, and its size is the row's.
-  var g = document.querySelector('#gates .gate');
-  room.gw = g ? g.offsetWidth : 0;
+  // bound for is written on it, and its size is the plan's.
+  room.gw = plan ? plan.gateW : 0;
   gates(!old.length);
   size();
 }
@@ -448,7 +460,8 @@ function gates(at_once) {
   Array.prototype.forEach.call(document.querySelectorAll('#gates .gate'), function (a) {
     if (a.classList.contains('vacant') || !a.dataset.glass || !room.gw) return;
     var x = room.stage + (parseFloat(a.style.getPropertyValue('--slot-x')) || 0);
-    var gh = room.gw * 1.9, hub = room.floor - gh * 0.70, l = fans[a.id];
+    var k = parseFloat(a.style.getPropertyValue('--slot-k')) || 1;
+    var gh = room.gw * k * 1.9, hub = foot(x) - gh * 0.70, l = fans[a.id];
     var lit = a.classList.contains('active') && a.dataset.state === 'open';
     if (!l) {
       l = fans[a.id] = lamp(x, 0, 0, 0, 0, GLASS[a.dataset.glass] || GLASS.amber, 0, 0.27);
@@ -484,11 +497,18 @@ function resettle(ms) {
   }, ms);
 }
 
-/* A point of the room, in canvas px, laid on the sheet (unroll() above). */
+/* Where a wall meets the floor, and how much nearer than the clock it is
+   there; then a point of the room, in canvas px, laid on the sheet (foot()
+   and unroll() above). */
+function nearer(x) {
+  var a = room.apse;
+  return a.fall * Math.max(0, Math.min(1, (Math.abs(x - room.axis) - a.hinge) / Math.max(1, a.edge - a.hinge)));
+}
+function foot(x) { return room.floor + room.fh * nearer(x); }
 function unroll(x, y) {
-  if (y <= room.floor) return [x, y];
-  var k = 2 * room.fh / (y - room.floor + room.fh);
-  return [room.axis + (x - room.axis) * k * 0.5, room.floor + 1.8865 * room.fh * (2 - k)];
+  var f = foot(x), up = Math.max(0, f - y);
+  var k = 2 * room.fh / (y + up - room.floor + room.fh);
+  return [room.axis + (x - room.axis) * k * 0.5, room.floor + 1.8865 * room.fh * (2 - k) - up];
 }
 
 /* ---- the dust --------------------------------------------------------------
@@ -591,7 +611,7 @@ function wave(x, y, o) {
 window.addEventListener('pointerdown', function (e) {
   if (!ready || !M.awake() || e.button !== 0) return;
   var y = e.pageY - room.top;
-  if (y < room.floor + 3 || y > H) return;
+  if (y < foot(e.pageX - room.left) + 3 || y > H) return;
   if (e.target.closest && e.target.closest('a, button, input, select, [role], [tabindex], .hl-board, .board, .gate, .l-label, #ledger')) return;
   ring(e.pageX - room.left, y, 1);
 }, { passive: true });
@@ -717,7 +737,7 @@ function step(dt) {
   if (flare) {
     flare.t += dt;
     if (flare.t > 620) {
-      ring(flare.x, room.floor + 14 * room.ui, 0.55);
+      ring(flare.x, foot(flare.x) + 14 * room.ui, 0.55);
       var hit = lamps.filter(function (l) { return l.x === flare.x; })[0];
       if (hit) hit.lift = 0.7;
       flare = null;
@@ -770,6 +790,7 @@ function at(p, name) {
 var lit = 0;
 function common(p) {
   gl.uniform4f(at(p, 'uF'), room.floor, room.fh, room.axis, room.sill);
+  gl.uniform3f(at(p, 'uAp'), room.apse.hinge, room.apse.edge, room.apse.fall * room.fh);
   gl.uniform1f(at(p, 'uT'), (clock / 1000) % 7200);
   gl.uniform1f(at(p, 'uU'), room.ui);
   gl.uniform1f(at(p, 'uN'), night);
@@ -826,7 +847,7 @@ function draw() {
   gl.uniform4fv(at(lightP, 'uPoC'), PC);
   if (flare) {
     var f = flare.t / 620;
-    gl.uniform4f(at(lightP, 'uFl'), flare.x, room.sill + (room.floor - room.sill) * f * f, 7 * room.ui, 0.9 * Math.min(1, flare.t / 90));
+    gl.uniform4f(at(lightP, 'uFl'), flare.x, room.sill + (foot(flare.x) - room.sill) * f * f, 7 * room.ui, 0.9 * Math.min(1, flare.t / 90));
   } else gl.uniform4f(at(lightP, 'uFl'), 0, 0, 1, 0);
   gl.disable(gl.BLEND);
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);

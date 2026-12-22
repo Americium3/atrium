@@ -924,8 +924,9 @@ html[data-boot="suppressed"] #signal-desk {
   z-index: 0;
   pointer-events: none;
   /* The last pilaster and its sconce's pool are centred on the wall's edge,
-     so half of each hung past the screen and widened the page. */
-  overflow: clip;
+     so half of each hung past the screen and widened the page. The nearer
+     walls stand lower on the screen than this box, so it clips no foot. */
+  overflow-x: clip;
 }
 /* Plaster: lit from the skylight, so the wash runs top-bright. A single
    two-stop tone — the ban on multi-stop metallic gradients is about metal;
@@ -1792,8 +1793,11 @@ html[data-boot="suppressed"] #signal-desk {
    ========================================================================== */
 .gate {
   position: absolute;
-  left: 50%; bottom: 0;
-  width: var(--gate-fit);
+  left: 50%;
+  /* The arch as large as it is drawn from where it stands (apse.js): the
+     nearer ones larger, and their feet further down the floor. */
+  width: calc(var(--gate-fit) * var(--slot-k, 1));
+  bottom: calc(var(--eye, 0px) * (1 - var(--slot-k, 1)));
   aspect-ratio: 300 / 570;
   /* transform carries the slot and the hover lift. The slot never animates:
      layoutStage writes it under .no-slide, so the only transform transition
@@ -1809,7 +1813,7 @@ html[data-boot="suppressed"] #signal-desk {
   display: block;
   /* Plain perspective property — NEVER preserve-3d on #gates (it would
      depth-sort away the active/receded z-index contract). */
-  perspective: 900px;
+  perspective: var(--depth, 900px);
   /* The face letters in cqw, so a gate scaled down by --fit takes its
      signage down with it instead of overflowing the sign. */
   container-type: inline-size;
@@ -1847,7 +1851,7 @@ html[data-boot="suppressed"] #signal-desk {
 .g-pose {
   position: absolute; inset: 0;
   transform-style: preserve-3d;
-  transform: translateY(var(--lift, 0px)) rotateY(calc(var(--side, 0) * 10deg));
+  transform: translateY(var(--lift, 0px)) rotateY(var(--turn, 0deg));
   /* Only the hover lift animates here. The tilt is written with the bay
      under .no-slide, which cuts this too, so it lands in one frame. */
   transition: transform 0.6s var(--ease-stage);
@@ -2444,13 +2448,19 @@ html[lang="zh"] .g-name { letter-spacing: 0.17em; }
   --gh: calc(var(--gate-fit) * 1.9);
   --reveal: calc(var(--gh) * 0.055);   /* wall left at the head and sides */
   --sill: calc(var(--gh) * 0.125);     /* the shelf the dial stands on */
-  --dial: calc(var(--gh) - var(--sill) - var(--reveal));
-  width: calc(var(--dial) + 2 * var(--reveal));
+  --box: calc(var(--gh) - var(--sill) - var(--reveal));    /* the niche's opening */
+  /* The case stands at the back of the niche, so it is drawn smaller than
+     the opening by what the niche's four sides take, and a little high in
+     it: the eye is above the dial's middle (palace-apse.css). */
+  --well: calc(var(--gh) * 0.03);
+  --in-x: calc(var(--reveal) + var(--well)); --in-y: calc(var(--reveal) + var(--well) * 0.8);
+  --dial: calc(var(--box) - 2 * var(--well));
+  width: calc(var(--box) + 2 * var(--reveal));
 }
 .niche {
   position: relative;
   height: var(--gh);
-  padding: var(--reveal) var(--reveal) var(--sill);
+  padding: var(--in-y) var(--in-x) 0;
 }
 /* Recess: a stepped deco surround, darker than the wall, with a sill. */
 .niche::before {
@@ -3792,7 +3802,7 @@ html[lang="zh"] .bay-plate { font-weight: 700; letter-spacing: 0.16em; }
   --cm-sill: calc(var(--sill) - var(--st) * 1.4);
   background:
     linear-gradient(180deg, #0a0807 0, #0a0807 calc(var(--cm-sill) - 3px), var(--lead-3) calc(var(--cm-sill) - 3px), var(--lead-1) var(--cm-sill), transparent var(--cm-sill)),
-    radial-gradient(circle calc(var(--dial) * 0.43) at 50% calc(var(--sill) + var(--reveal) + var(--dial) * 0.5), var(--cm-dial) 0 94%, var(--lead-1) 96%, transparent 100%),
+    radial-gradient(circle calc(var(--dial) * 0.43) at 50% calc(var(--sill) + var(--reveal) + var(--box) * 0.5), var(--cm-dial) 0 94%, var(--lead-1) 96%, transparent 100%),
     linear-gradient(90deg, var(--lead-2) 0 calc(var(--st) * 3), var(--cm-back) calc(var(--st) * 3) calc(100% - var(--st) * 3), var(--lead-2) calc(100% - var(--st) * 3));
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.6) 20%, rgba(0, 0, 0, 0.3) 50%, transparent 76%);
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.6) 20%, rgba(0, 0, 0, 0.3) 50%, transparent 76%);
@@ -3960,7 +3970,7 @@ html[lang="zh"] .g-desc { font-size: clamp(10px, 5.2cqw, calc(14px * var(--ui)))
    size of the dial, one per moving part, each turned by the compositor
    about its arbor (clock.js sets the origin). */
 #clock .dial-hands {
-  position: absolute; left: var(--reveal); top: var(--reveal);
+  position: absolute; left: var(--in-x); top: var(--in-y);
   width: var(--dial); height: var(--dial);
   z-index: 4; pointer-events: none;
 }

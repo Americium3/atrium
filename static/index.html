@@ -84,6 +84,7 @@
 <link rel="stylesheet" href="/static/css/atrium.css">
 <link rel="stylesheet" href="/static/css/palace-gates.css">
 <link rel="stylesheet" href="/static/css/palace-room.css">
+<link rel="stylesheet" href="/static/css/palace-apse.css">
 <link rel="stylesheet" href="/static/css/palace-cabinetry.css">
 <link rel="stylesheet" href="/static/css/palace-desk.css">
 <link rel="stylesheet" href="/static/css/palace-entrance.css">
@@ -355,12 +356,13 @@
          floor everything stands on. `left: calc(50% - 50vw)` reaches the
          screen edges because the concourse is centred in the viewport. -->
     <div id="backwall" aria-hidden="true">
-      <div class="wall-field"></div>
-      <div class="wall-cornice"></div>
-      <div class="wall-cove"></div>
-      <div class="wall-dado"></div>
-      <div class="aisle-wall wall-l"></div>
-      <div class="aisle-wall wall-r"></div>
+      <div class="wall-fold" data-fold="far"></div>
+      <div class="wall-fold" data-fold="west"></div>
+      <div class="wall-fold" data-fold="east"></div>
+      <div class="wall-foot" data-fold="west"></div>
+      <div class="wall-foot" data-fold="east"></div>
+      <div class="wall-fold near" data-fold="nw"><div class="aisle-wall wall-l"></div></div>
+      <div class="wall-fold near" data-fold="ne"><div class="aisle-wall wall-r"></div></div>
     </div>
     <div id="floorplane" aria-hidden="true">
       <!-- The inlay is a child of the plane, not a sibling: it inherits the
@@ -772,6 +774,7 @@
 <script src="/static/js/motion.js"></script>
 <script src="/static/js/palace.js"></script>
 <script src="/static/js/cabinetry.js"></script>
+<script src="/static/js/apse.js"></script>
 <script src="/static/js/room.js"></script>
 <script src="/static/js/clock.js"></script>
 <script src="/static/js/desk.js"></script>
@@ -781,6 +784,7 @@
      announces and waits for whenLive; the hall stands without any of them. -->
 <script src="/static/js/light.js"></script>
 <script src="/static/js/living-room.js"></script>
+<script src="/static/js/living-apse.js"></script>
 <script src="/static/js/living-gates.js"></script>
 <script src="/static/js/living-masthead.js"></script>
 <script src="/static/js/living-works.js"></script>

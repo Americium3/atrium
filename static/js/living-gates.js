@@ -16,7 +16,7 @@ var root = document.documentElement;
 var wrap = document.getElementById('gates');
 if (!wrap) return;
 
-var YAW = 7, PITCH = 4;        // degrees, the most an arch turns
+var YAW = 5, PITCH = 3;        // degrees, the most an arch turns
 var DOLLY = 0.06;              // an opening arch comes this much nearer
 /* How far each part slides against the turn, in px per degree at the 270px
    arch: the deeper it sits behind the frame, the further. */
@@ -245,12 +245,14 @@ function surge(h, wait, gap, len) {
   box.setAttribute('viewBox', '0 0 300 570');
   box.setAttribute('aria-hidden', 'true');
   [].forEach.call(h.el.querySelectorAll('.lit.cove'), function (c) {
-    var g = c.cloneNode(true);
+    // Each arc is set back as far as the band it lies in.
+    var g = c.cloneNode(true), at = c.parentNode.cloneNode(false);
     g.setAttribute('class', 'gl-arc');
-    box.appendChild(g);
+    at.appendChild(g);
+    box.appendChild(at);
   });
   h.shell.insertBefore(box, h.face);
-  [].forEach.call(box.children, function (g, i) {
+  [].forEach.call(box.querySelectorAll('.gl-arc'), function (g, i) {
     a = M.play(g, [
       { opacity: 0, easing: 'cubic-bezier(.2,.7,.3,1)' },
       { opacity: 1, offset: 0.26, easing: 'cubic-bezier(.4,0,.6,1)' },

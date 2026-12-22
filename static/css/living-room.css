@@ -15,7 +15,7 @@
    The parts that slide with the pointer (living-room.js) are layers of their
    own only where there is a pointer to slide them. */
 @media (hover: hover) and (pointer: fine) {
-  :root.is-live[data-motion="full"] :is(.pilaster, .sconce .sc-body, .pier, .fl-streaks, .fl-rail) { will-change: translate; }
+  :root.is-live[data-motion="full"] :is(.sconce .sc-body, .fl-streaks, .fl-rail) { will-change: translate; }
 }
 
 /* ----- The rope ----------------------------------------------------------------
@@ -57,10 +57,10 @@
    mould, the fillet over the trough) and only a breath on the cast work
    between them. */
 .rm-glint, .rm-sun { position: absolute; top: 0; left: 0; pointer-events: none; opacity: 0; }
+.wall-fold :is(.wall-cornice, .wall-bays) { overflow-x: clip; }
 .rm-glint {
   --g: 255, 240, 204;
-  z-index: 2;   /* the cornice's own, over the damask and the piers */
-  width: 38vw; height: var(--cornice-h);
+  height: var(--cornice-h);
   background: linear-gradient(90deg, transparent, rgba(var(--g), 0.10) 28%, rgba(var(--g), 0.55) 46%, rgb(var(--g)) 50%, rgba(var(--g), 0.55) 54%, rgba(var(--g), 0.10) 72%, transparent);
   -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0, #000 calc(1.2px * var(--ui)), rgba(0, 0, 0, 0.6) calc(3.4px * var(--ui)), rgba(0, 0, 0, 0.2) calc(6px * var(--ui)),
     rgba(0, 0, 0, 0.2) calc(17px * var(--ui)), #000 calc(18.2px * var(--ui)), rgba(0, 0, 0, 0.06) calc(20.5px * var(--ui)), rgba(0, 0, 0, 0.22) calc(30px * var(--ui)),
@@ -72,7 +72,7 @@
 :root[data-theme="ivory"] .rm-glint { --g: 255, 255, 250; }
 :root[data-wing="bureau"] .rm-glint { --g: 244, 248, 252; }
 .rm-sun {
-  width: 38vw; height: 100%;
+  height: 100%;
   background: linear-gradient(102deg, transparent 22%, rgba(255, 252, 240, 0.34) 42%, rgba(255, 252, 240, 0.62) 50%, rgba(255, 252, 240, 0.34) 58%, transparent 78%);
 }
 :root[data-theme="onyx"] .rm-sun { display: none; }

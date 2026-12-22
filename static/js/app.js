@@ -1806,9 +1806,8 @@ function layoutStage(initial) {
   var fitNow = parseFloat(stage.style.getPropertyValue('--fit')) || 1;
   var g0 = m ? m.g0 : (first ? parseFloat(getComputedStyle(first).width) || first.offsetWidth : 260) / fitNow;
   var c0 = m ? m.c0 : clock ? (parseFloat(getComputedStyle(clock).width) || clock.offsetWidth) / fitNow : 0;
-  var PITCH = 1.16;        // arch centre to arch centre, in gate widths
-  var CLEAR = 0.10;        // clock to its nearest arch
-  function rowUnits(n) { var k = Math.ceil(n / 2); return 2 * CLEAR + 2 * (k ? 1 + (k - 1) * PITCH : 0); }
+  /* The row stands along the apse's two canted walls (apse.js), and what has
+     to fit the screen is that plan as the eye sees it. */
   /* Both wings stand in one bay grid, the longer wing's, whichever is lit.
      The fit used to be solved from the lit wing alone, so a wing of five
      (six bays with its RESERVED) stood at 0.80 and a wing of three at 1.0:
@@ -1818,27 +1817,22 @@ function layoutStage(initial) {
      With one fit for both, a throw never resizes anything, and the shorter
      wing's bays are the longer wing's inner ones. */
   var span = Math.max(active.length, receded.length);
-  var rowG = rowUnits(span);
+  var nSide = Math.ceil(span / 2);
+  var rowW = 2 * window.Apse.plan(c0, g0, nSide).edge;
   // The aisles open only beside a row at full size, the longer wing's, so a
   // throw never opens or shuts them. Neither width here depends on them.
-  if (!m && setAisles((c0 + g0 * rowG) / 0.985)) {
+  if (!m && setAisles(rowW / 0.985)) {
     W = wrap.clientWidth;
   }
   if (!m && first) solved = { W: W, g0: g0, c0: c0 };
   // The wall is laid from the same grid: its piers and damask bays stand
   // for both wings, so a throw re-lays none of it.
-  var nSide = Math.ceil(span / 2);
-  var fit = Math.min(1, (W * 0.985) / (c0 + g0 * rowG));
+  var fit = Math.min(1, (W * 0.985) / rowW);
   // Inside the dead band of full size the row stands at full size, so the
   // band cannot leave a live re-solve a hair off the load's (PS-1).
   if (fit > 0.998) fit = 1;
   if (Math.abs(fit - fitNow) > 0.002 || (fit === 1 && fitNow !== 1)) stage.style.setProperty('--fit', fit.toFixed(4));
-  var gateW = g0 * fit;
-  var spacing = gateW * PITCH;
-
-  /* The clock holds the axis: active gates split evenly to either side of the
-     niche rather than straddling the centre. */
-  var half = clock ? (c0 * fit) / 2 + gateW * CLEAR : 0;
+  var plan = window.Apse.plan(c0 * fit, g0 * fit, nSide);
 
   /* The bays of a wing of n, left to right. slots() has already made n even,
      so half stand left of the clock (outermost first) and half right
@@ -1853,8 +1847,9 @@ function layoutStage(initial) {
     for (var i = 0; i < n; i++) {
       var left = i < per;
       var rank = left ? per - 1 - i : i - per;
-      out.push({ x: (left ? -1 : 1) * (half + gateW / 2 + rank * spacing),
-                 side: left ? 0.55 : -0.55, rank: rank });
+      out.push({ x: (left ? -1 : 1) * plan.arches[rank].x, k: plan.arches[rank].k,
+                 turn: (left ? 1 : -1) * plan.turn,
+                 lean: (left ? 1 : -1) * plan.arches[rank].lean, rank: rank });
     }
     return out;
   }
@@ -1869,13 +1864,18 @@ function layoutStage(initial) {
      cut lifted, so an arch is in its bay in the same frame the bay exists. */
   var cut = [];
   function place(a, bay) {
-    var x = bay.x.toFixed(2) + 'px', side = String(bay.side);
+    var x = bay.x.toFixed(2) + 'px', k = bay.k.toFixed(4), turn = bay.turn + 'deg';
     a.style.setProperty('--slot-s', '1');
     if (a.style.getPropertyValue('--slot-x') === x &&
-        a.style.getPropertyValue('--side') === side) return;
+        a.style.getPropertyValue('--slot-k') === k &&
+        a.style.getPropertyValue('--turn') === turn) return;
     hold(a);
     a.style.setProperty('--slot-x', x);
-    a.style.setProperty('--side', side);
+    a.style.setProperty('--slot-k', k);
+    a.style.setProperty('--turn', turn);
+    a.style.setProperty('--lean', bay.lean.toFixed(4));
+    a.classList.toggle('west', bay.lean > 0);
+    a.classList.toggle('east', bay.lean < 0);
   }
   function role(a, lit, delay) {
     a.classList.toggle('active', lit);
@@ -2062,19 +2062,13 @@ function layoutStage(initial) {
     }
   }
 
-  // How far the row actually reaches from the axis. The bays are cut against
-  // THIS, not against the stage column, which is wider than the row.
-  triptychHalf = half + (nSide ? gateW + (nSide - 1) * spacing : 0);
-  // The solved row, for the wall: the pier lights stand in the gaps between
-  // resting slots, never where an arch happens to be mid-throw. A throw
-  // leaves every bay where it was, so it re-lays nothing: rebuilding the
-  // wall, the rope and the floor on every throw forced ~50ms of layout in
+  // The plan as it now stands, for the wall and everything hung on it. A
+  // throw leaves every bay where it was, so it re-lays nothing: rebuilding
+  // the wall, the rope and the floor on every throw forced ~50ms of layout in
   // the key handler for a row that had not moved (MO-2).
-  var geom = { half: half, gateW: gateW, spacing: spacing, nSide: nSide };
-  var same = rowGeom && ['half', 'gateW', 'spacing', 'nSide'].every(function (k) {
-    return Math.abs(rowGeom[k] - geom[k]) < 0.01;
-  });
-  rowGeom = geom;
+  var was = window.Apse.now;
+  var same = !!was && ['hinge', 'gateW', 'n'].every(function (k) { return Math.abs(was[k] - plan[k]) < 0.01; });
+  window.Apse.now = plan;
   if (initial || !same) buildAisles();
   if (initial) entranceMeasure();
   say('layout', { same: !!same && !initial });
@@ -2136,8 +2130,6 @@ window.addEventListener('resize', function () { layoutStage(true); });
    the triptych does not stand, so the bays are measured from the stage's
    own box rather than guessed from a breakpoint.
    ======================================================================== */
-var triptychHalf = 0;   // half-width the composition actually occupies
-var rowGeom = null;     // the row as layoutStage solved it (room.js reads it)
 var ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
              'XI', 'XII'];
 function roman(n) { return ROMAN[n] || String(n); }
@@ -2346,7 +2338,7 @@ var SCONCE_MIN = 0.45;
 /* Lay a rhythm of bays across one clear stretch of wall, a pilaster at each
    end. Returns how many bays it used. */
 function fillSpan(node, x0, x1, firstBay, edge) {
-  var u = uiScale();
+  var u = uiScale() * nearness();
   var w = x1 - x0;
   if (w < 40 * u) {
     // Too narrow for a bay, but the board beside it still wants a pilaster
@@ -2425,6 +2417,10 @@ function fillWall(node, width, hole, firstBay, inner) {
   return used;
 }
 
+/* The near walls stand nearer the eye than the clock does, so everything set
+   on them is drawn that much larger. */
+function nearness() { return window.Apse.now ? window.Apse.now.near : 1; }
+
 /* Where a board sits, in its own wall's coordinate space, widened by half a
    pilaster so the pilaster set against each edge stands clear of the case
    instead of 17px behind it (LY-11). `inner` names the side that faces the
@@ -2433,7 +2429,7 @@ function boardHole(board, originX) {
   if (!board || getComputedStyle(board).display === 'none') return null;
   var r = board.getBoundingClientRect();
   if (!r.width) return null;
-  var half = 17 * uiScale();
+  var half = 17 * uiScale() * nearness();
   return [r.left - originX - 9 - half, r.right - originX + 9 + half];
 }
 
@@ -2451,18 +2447,24 @@ function buildAislesAtRest() {
   if (!bw.width) return;
   // The wall's dado and skirting are sized from the fitted arch module, so
   // the concourse needs the row's --fit as well as the stage (LY-14).
-  var con = $('#concourse');
-  if (con) con.style.setProperty('--fit', stage.style.getPropertyValue('--fit') || '1');
+  var con = $('#concourse'), plan = window.Apse.now;
+  if (!con || !plan) return;
+  con.style.setProperty('--fit', stage.style.getPropertyValue('--fit') || '1');
+  sizeFloor();
   var axis = sr.left + sr.width / 2;
-  var reach = (triptychHalf || sr.width / 2) + 28;
-  var lw = Math.max(0, (axis - reach) - bw.left);
-  var rw = Math.max(0, bw.right - (axis + reach));
+  [['--hinge', plan.hinge], ['--run', plan.run], ['--edge', plan.edge], ['--depth', plan.depth]]
+    .forEach(function (v) { con.style.setProperty(v[0], v[1].toFixed(2) + 'px'); });
+  con.style.setProperty('--near', String(plan.near));
+  con.style.setProperty('--turn', plan.turn + 'deg');
+  con.style.setProperty('--axis', (axis - bw.left).toFixed(2) + 'px');
+  var lw = Math.max(0, (axis - plan.edge) - bw.left);
+  var rw = Math.max(0, bw.right - (axis + plan.edge));
   var used = fillWall(wl, lw, boardHole($('#works'), bw.left), 1, 'right');
-  fillWall(wr, rw, boardHole($('#almanac'), axis + reach), used + 1, 'left');
+  fillWall(wr, rw, boardHole($('#almanac'), axis + plan.edge), used + 1, 'left');
   // The room's own dressing: book-matched dado, pier lights between the
-  // arches, each bay's own damask. Laid from the solved row.
-  if (window.Room && rowGeom) {
-    window.Room.layoutWall({ axis: axis - bw.left, reach: reach, row: rowGeom,
+  // arches, each bay's own damask. Laid from the solved plan.
+  if (window.Room) {
+    window.Room.layoutWall({ axis: axis - bw.left, plan: plan,
       boards: ['#works', '#almanac'].map(function (sel) {
         var b = $(sel);
         if (!b || getComputedStyle(b).display === 'none') return null;
@@ -2470,7 +2472,6 @@ function buildAislesAtRest() {
         return r.width ? [r.left - bw.left, r.right - bw.left] : null;
       }) });
   }
-  sizeFloor();
   buildStanchions();
   // Repainted with everything that re-lays the wall: a resize, a wing
   // throw, a language or engraving-size change.
@@ -2564,7 +2565,11 @@ function sizeFloor() {
   var fp = $('#floorplane');
   if (!fp) return;
   var h = fp.offsetHeight;
-  if (h) fp.style.setProperty('--fh', h + 'px');
+  if (!h) return;
+  fp.style.setProperty('--fh', h + 'px');
+  // The floor's lines meet as far above the wall's foot as the floor is
+  // deep, so that is where the eye is for the whole hall (apse.js).
+  $('#concourse').style.setProperty('--eye', h + 'px');
 }
 
 /* A fixed 32-bit hash. Every chip, every slab tone and every fleck on this

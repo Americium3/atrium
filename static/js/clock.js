@@ -718,7 +718,11 @@ function niche() {
   // Three stepped frames, each cut as four mitred facets (top lit, bottom in
   // shade), round a back of gold smalti; a lamp trough at the head washes the
   // mosaic at night; a black marble sill with a gilt nosing carries the case.
-  return '<div class="n-mosaic"></div><div class="n-cove"></div>' +
+  // The recess is a room: four sides of the same smalti run back from the
+  // frame to the wall the case hangs on, and the case throws its shadow there.
+  return '<div class="n-mosaic"></div>' +
+    '<div class="n-well"><i class="nw-l"></i><i class="nw-r"></i><i class="nw-t"></i><i class="nw-b"></i></div>' +
+    '<div class="n-cast"><i></i></div><div class="n-cove"></div>' +
     '<div class="n-step n-s1"></div><div class="n-step n-s2"></div><div class="n-step n-s3"></div>' +
     // Corner blocks where the frame's mitres meet: a cast bronze square with
     // a turned boss, the boss's crown the only leaf on it.

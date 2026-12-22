@@ -619,131 +619,138 @@ function bay(x0, x1, name, framed) {
   return d;
 }
 
+/* The wall is five walls (apse.js): each has its own courses, dressed the
+   first time it is laid. */
+function dress(f) {
+  if (f.dataset.dressed) return;
+  f.dataset.dressed = '1';
+  var first = f.firstChild;
+  ['field', 'bays', 'dado', 'cove', 'cornice', 'shade', 'piers'].forEach(function (c) {
+    f.insertBefore(el('div', c === 'shade' ? 'fold-shade' : 'wall-' + c), first);
+  });
+  var dado = $('.wall-dado', f);
+  ['slabs', 'rail', 'skirt'].forEach(function (c) { dado.appendChild(el('div', 'dado-' + c)); });
+}
+
 function layoutWall(g) {
-  var wall = $('#backwall');
-  if (!wall) return;
-  var u = ui();
-  var H = wall.clientHeight, W = wall.clientWidth;
-  if (!H || !W || !g.row) return;
-  var corn = $('.wall-cornice', wall), dado = $('.wall-dado', wall);
-  var cornH = corn ? corn.offsetHeight : 60 * u, dadoH = dado ? dado.offsetHeight : 90 * u;
-  var r = g.row, axis = g.axis;
+  var wall = $('#backwall'), plan = g.plan;
+  if (!wall || !plan) return;
+  var u = ui(), H = wall.clientHeight, W = wall.clientWidth;
+  if (!H || !W) return;
   // A throw of the lever re-lays the wall with the same bays: nothing here
   // moves, so nothing is rebuilt (and the floor's lamps can fade across).
-  var wkey = [W, H, f2(axis), u, f2(r.half), f2(r.gateW), f2(r.spacing), r.nSide, cornH, dadoH,
-              JSON.stringify(g.boards || [])].join('|');
+  var wkey = [W, H, f2(g.axis), u, f2(plan.hinge), f2(plan.gateW), plan.n,
+              getComputedStyle(wall).getPropertyValue('--eye'), JSON.stringify(g.boards || [])].join('|');
   if (wall.dataset.roomKey === wkey) return;
   wall.dataset.roomKey = wkey;
-  // The wall and its pilasters are measured once, before anything below is
-  // written: each read after a write restyled and laid out the page again,
-  // three times a resize (MO-17). Nothing written here moves either.
-  var wr = wall.getBoundingClientRect();
-  var pilR = Array.prototype.map.call(wall.querySelectorAll('.aisle-wall .pilaster'),
-    function (n) { return n.getBoundingClientRect(); });
-  var gh = r.gateW * 1.9, gateTop = H - gh;
-  var ys = gateTop + gh * 162 / 570;               // the arches' springing line
-  var crownY = gateTop + gh * 22 / 570;
-  var reachEdge = r.half + r.gateW + Math.max(0, r.nSide - 1) * r.spacing;
-
-  // Book-matched dado
-  if (dado) {
-    var slabHost = $('.dado-slabs', dado);
-    if (!slabHost) {
-      slabHost = el('div', 'dado-slabs');
-      dado.insertBefore(slabHost, dado.firstChild);
-      dado.appendChild(el('div', 'dado-rail'));
-      dado.appendChild(el('div', 'dado-skirt'));
-    }
-    var key = [W, H, f2(axis), u].join('|');
-    if (slabHost.dataset.key !== key) {
-      slabHost.dataset.key = key;
-      slabs(slabHost, 'd-slab', 172 * u, 'dado', axis);
-    }
-  }
-
-  // Bays of damask
-  var bays = $('.wall-bays', wall);
-  if (!bays) {
-    bays = el('div', 'wall-bays');
-    var field = $('.wall-field', wall);
-    wall.insertBefore(bays, field ? field.nextSibling : wall.firstChild);
-  }
-  bays.textContent = '';
-  var cuts = [];
-  var pierXs = [];
-  for (var k = 0; k < r.nSide - 1; k++) {
-    var off = r.half + r.gateW / 2 + (k + 0.5) * r.spacing;
-    pierXs.push({ x: axis - off, side: 'w', rank: k, gap: r.spacing - r.gateW });
-    pierXs.push({ x: axis + off, side: 'e', rank: k, gap: r.spacing - r.gateW });
-  }
-  (g.boards || []).forEach(function (b, i) {
-    if (!b) return;
-    var inner = i === 0 ? b[1] : b[0];
-    var edge = i === 0 ? axis - reachEdge : axis + reachEdge;
-    var gap = Math.abs(edge - inner);
-    if (gap > 14 * u) pierXs.push({ x: (inner + edge) / 2, side: i === 0 ? 'w' : 'e', rank: 'case', gap: gap, board: true });
+  var folds = {};
+  Array.prototype.forEach.call(wall.querySelectorAll('.wall-fold'), function (f) {
+    dress(f);
+    folds[f.dataset.fold] = f;
   });
-  // bay boundaries: the clock's jambs, every pier, and the row's ends
-  var niche = r.half - r.gateW * 0.10;
-  cuts.push(axis - niche, axis + niche, axis - reachEdge - 14 * u, axis + reachEdge + 14 * u);
-  pierXs.forEach(function (p) { cuts.push(p.x); });
-  pilR.forEach(function (pr) { cuts.push(pr.left + pr.width / 2 - wr.left); });
-  cuts.push(0, W);
-  cuts = cuts.filter(function (c) { return c >= 0 && c <= W; }).sort(function (a, b) { return a - b; });
+  // Everything is measured before anything below is written: each read after
+  // a write restyled and laid out the page again, three times a resize
+  // (MO-17). The far walls' boxes are theirs before the fold turns them.
+  var wr = wall.getBoundingClientRect(), box = {};
+  Object.keys(folds).forEach(function (name) {
+    var f = folds[name], b = { W: f.clientWidth, H: f.clientHeight, pil: [] };
+    b.corn = $('.wall-cornice', f).offsetHeight;
+    b.dado = $('.wall-dado', f).offsetHeight;
+    if (f.classList.contains('near')) {
+      b.r = f.getBoundingClientRect();
+      Array.prototype.forEach.call(f.querySelectorAll('.pilaster'), function (n) {
+        var r = n.getBoundingClientRect();
+        b.pil.push({ x: r.left + r.width / 2 - b.r.left, w: r.width * 0.8 });
+      });
+    }
+    box[name] = b;
+  });
+  lastPiers = [];
+
+  // The far wall: all of it is behind the clock but its courses.
+  lay(folds.far, box.far, { name: 'far', u: u, axis: box.far.W / 2, out: 1, cuts: [], piers: [] });
+
+  // The canted walls. Along each, x runs from the screen's side to the other,
+  // so the west wall is measured from its near end and the east from its far.
+  ['west', 'east'].forEach(function (name) {
+    var b = box[name], west = name === 'west', gh = plan.gateW * 1.9, top = b.H - gh;
+    lay(folds[name], b, {
+      name: name.charAt(0), u: u, axis: west ? b.W : 0, out: west ? -1 : 1, cuts: [],
+      ys: top + gh * 162 / 570, crown: top + gh * 22 / 570,
+      piers: plan.piers.map(function (p, i) {
+        return { x: west ? b.W - p.s : p.s, side: name.charAt(0), rank: i, gap: plan.gap, k: p.k,
+                 at: g.axis + (west ? -p.x : p.x),
+                 spandrel: function (y) { return plan.gateW + plan.gap - 2 * archHalf(plan.gateW, top, gh, y); } };
+      })
+    });
+  });
+
+  // The near walls, with the torchieres and, past 2800px, a case each. The
+  // stretch between a case and the last arch is a pier light's.
+  ['nw', 'ne'].forEach(function (name, i) {
+    var b = box[name], west = !i, board = (g.boards || [])[i], piers = [];
+    if (!(b.W > 24 * u)) return;
+    var gh = plan.gateW * 1.9 * plan.near, top = b.H - gh;
+    if (board) {
+      var inner = (west ? board[1] : board[0]) - (b.r.left - wr.left), edge = west ? b.W : 0;
+      var gap = Math.abs(edge - inner), nu = u * plan.near;
+      if (gap > 14 * nu) {
+        piers.push({ x: (inner + edge) / 2, side: name.charAt(1), rank: 'case', gap: gap, k: plan.near,
+                     at: b.r.left - wr.left + (inner + edge) / 2,
+                     spandrel: function () { return gap - 4 * nu; } });
+      }
+    }
+    lay(folds[name], b, {
+      name: name.charAt(1) + 'n', u: u * plan.near, axis: west ? b.W : 0, out: west ? -1 : 1, framed: true,
+      ys: top + gh * 162 / 570, crown: top + gh * 22 / 570,
+      cuts: b.pil.map(function (p) { return p.x; }), blocks: b.pil, piers: piers
+    });
+  });
+}
+
+/* One wall's dressing, in its own pixels. `axis` is the edge toward the
+   clock and `out` the way out from it, so both sides of a symmetric hall are
+   named alike only in rank and never in side. */
+function lay(f, b, o) {
+  var W = b.W, H = b.H, u = o.u;
+  if (!W || !H) return;
+  slabs($('.dado-slabs', f), 'd-slab', 172 * u, 'dado', o.axis);
+
+  // Bays of damask, cut at every pier and pilaster
+  var bays = $('.wall-bays', f);
+  bays.textContent = '';
+  var cuts = [0, W].concat(o.cuts, o.piers.map(function (p) { return p.x; }))
+    .filter(function (c) { return c >= 0 && c <= W; }).sort(function (a, c) { return a - c; });
   for (var c = 0; c < cuts.length - 1; c++) {
     var a0 = cuts[c], a1 = cuts[c + 1];
     if (a1 - a0 < 4) continue;
-    var mid = (a0 + a1) / 2;
-    var outside = Math.abs(mid - axis) > reachEdge + 14 * u;
-    // named by its place counted out from the axis, so both halves of a
-    // symmetric wall are named alike only in rank, never in side
-    var nm = 'bay-' + (mid < axis ? 'w' : 'e') + Math.round(Math.abs(mid - axis) / (40 * u));
-    bays.appendChild(bay(a0, a1, nm, outside && a1 - a0 > 96 * u));
+    var nm = 'bay-' + o.name + Math.round(Math.abs((a0 + a1) / 2 - o.axis) / (40 * u));
+    bays.appendChild(bay(a0, a1, nm, o.framed && a1 - a0 > 96 * u));
   }
 
   // Console blocks: the frieze is broken over every pier light and every
   // pilaster by a cast gilt block, so the cornice keeps the wall's bays
   // instead of running one stamp from end to end. Each block's motif is
   // its own (off its place counted out from the axis).
-  if (corn) {
-    var old = corn.querySelectorAll('.cn-block');
-    for (var ob = 0; ob < old.length; ob++) old[ob].remove();
-    var at = pierXs.map(function (p) { return { x: p.x, w: 24 * u }; });
-    pilR.forEach(function (b0) {
-      at.push({ x: b0.left + b0.width / 2 - wr.left, w: b0.width * 0.8 });
-    });
-    at.forEach(function (c) {
-      if (c.x < -20 || c.x > W + 20) return;
-      var nm = 'console-' + (c.x < axis ? 'w' : 'e') + Math.round(Math.abs(c.x - axis) / (20 * u));
-      var blk = el('span', 'cn-block');
-      blk.dataset.motif = pick(['fan', 'lozenge', 'steps'], nm, 0);
-      blk.style.left = f2(c.x - c.w / 2) + 'px';
-      blk.style.width = f2(c.w) + 'px';
-      corn.appendChild(blk);
-    });
-  }
+  var corn = $('.wall-cornice', f);
+  corn.textContent = '';
+  o.piers.map(function (p) { return { x: p.x, w: 24 * u }; }).concat(o.blocks || []).forEach(function (c) {
+    if (c.x < -20 || c.x > W + 20) return;
+    var blk = el('span', 'cn-block');
+    blk.dataset.motif = pick(['fan', 'lozenge', 'steps'], 'console-' + o.name + Math.round(Math.abs(c.x - o.axis) / (20 * u)), 0);
+    blk.style.left = f2(c.x - c.w / 2) + 'px';
+    blk.style.width = f2(c.w) + 'px';
+    corn.appendChild(blk);
+  });
 
   // Pier lights
-  var piers = $('.wall-piers', wall);
-  if (!piers) {
-    piers = el('div', 'wall-piers');
-    wall.appendChild(piers);
-  }
+  var piers = $('.wall-piers', f), top = b.corn + 12 * u, bottom = H - b.dado + 1;
   piers.textContent = '';
-  var top = cornH + 12 * u, bottom = H - dadoH + 1;
-  var headFoot = Math.min(ys - 4 * u, crownY + (ys - crownY) * 0.62);
-  lastPiers = [];
-  pierXs.forEach(function (p) {
-    var name = 'pier-' + p.side + '-' + p.rank;
-    lastPiers.push({ x: wr.left + p.x, top: wr.top + top, w: Math.max(7 * u, Math.min(p.gap * 0.34, 20 * u)) + 5.2 * u });
-    var spandrel;
-    if (p.board) {
-      spandrel = function () { return p.gap - 4 * u; };
-    } else {
-      spandrel = function (y) { return r.spacing - 2 * archHalf(r.gateW, gateTop, gh, y); };
-    }
-    piers.appendChild(pier({ x: p.x, gap: p.gap, top: top, bottom: bottom,
-      headFoot: p.board ? headFoot : headFoot, spandrel: spandrel, u: u, name: name }));
+  o.piers.forEach(function (p) {
+    var foot = Math.min(o.ys - 4 * u, o.crown + (o.ys - o.crown) * 0.62);
+    piers.appendChild(pier({ x: p.x, gap: p.gap, top: top, bottom: bottom, headFoot: foot,
+      spandrel: p.spandrel, u: u, name: 'pier-' + p.side + '-' + p.rank }));
+    lastPiers.push({ x: p.at, k: p.k, len: H - top, w: Math.max(7 * u, Math.min(p.gap * 0.34, 20 * u)) + 5.2 * u });
   });
 }
 
@@ -758,9 +765,12 @@ function layoutWall(g) {
    cheap screen-space layers, not copies of anything, and all of them are
    lamps: opacity --lamp-on, so by day the floor gives back no light. */
 var lastPiers = [];
-function streak(host, x, w, len, kind, attrs) {
+/* `k` is how near the lamp stands (apse.js): its wall meets the floor that
+   much further down the screen, and its image starts there. */
+function streak(host, x, w, len, kind, k, attrs) {
   var s = el('div', 'fl-streak st-' + kind);
   s.style.left = f2(x - w / 2) + 'px';
+  s.style.top = 'calc(var(--eye) * ' + (k - 1).toFixed(4) + ')';
   s.style.width = f2(w) + 'px';
   s.style.height = f2(len) + 'px';
   for (var k in attrs || {}) s.dataset[k] = attrs[k];
@@ -830,7 +840,8 @@ function layoutFloorAtRest() {
   // Everything is measured before the first streak goes in. A streak
   // written between two reads made the next read restyle and lay out the
   // page again, eight times a resize (MO-17).
-  var floorTop = fr.top;
+  var floorTop = fr.top, near = window.Apse.now ? window.Apse.now.near : 1;
+  var wl = $('#backwall').getBoundingClientRect().left;
   var torches = Array.prototype.map.call(
     document.querySelectorAll('#backwall .sconce .sc-body'),
     function (n) { return n.getBoundingClientRect(); });
@@ -842,7 +853,7 @@ function layoutFloorAtRest() {
       var a = gs[j];
       if (a.classList.contains('vacant') || !a.dataset.glass) continue;
       var sx = parseFloat(a.style.getPropertyValue('--slot-x'));
-      if (isFinite(sx)) fans.push({ a: a, sx: sx, gw: a.offsetWidth });
+      if (isFinite(sx)) fans.push({ a: a, sx: sx, k: parseFloat(a.style.getPropertyValue('--slot-k')) || 1, gw: a.offsetWidth });
     }
   }
   host.dataset.key = fkey;
@@ -850,18 +861,18 @@ function layoutFloorAtRest() {
   // the torchieres
   torches.forEach(function (r) {
     if (r.right < 0 || r.left > fr.width) return;
-    streak(host, r.left + r.width / 2 - fr.left, r.width * 0.95, Math.min(H, (floorTop - r.top) * 0.95), 'torch');
+    streak(host, r.left + r.width / 2 - fr.left, r.width * 0.95, Math.min(H, (floorTop - r.top) * 0.95), 'torch', near);
   });
   // the pier lights
   lastPiers.forEach(function (p) {
-    streak(host, p.x - fr.left, p.w * 1.5, Math.min(H, (floorTop - p.top) * 0.9), 'pier');
+    streak(host, wl + p.x - fr.left, p.w * p.k * 1.5, Math.min(H, p.len * p.k * 0.9), 'pier', p.k);
   });
   // each portal's fanlight, lit only while its wing stands and its lines are open
   if (sr) {
     var axis = sr.left + sr.width / 2;
     fans.forEach(function (f) {
       var a = f.a;
-      streak(host, axis + f.sx - fr.left, f.gw * 0.42, Math.min(H, f.gw * 1.2), 'fan', {
+      streak(host, axis + f.sx - fr.left, f.gw * 0.42, Math.min(H, f.gw * 1.2), 'fan', f.k, {
         gate: a.id, wing: a.dataset.wing || '', glass: a.dataset.glass, state: a.dataset.state || ''
       });
     });
@@ -869,7 +880,7 @@ function layoutFloorAtRest() {
   // the marquee's returns, the brightest things in the room
   if (tk0) {
     [tr0.left + 8 * u, tr0.right - 8 * u].forEach(function (x) {
-      streak(host, x - fr.left, 22 * u, H, 'marquee');
+      streak(host, x - fr.left, 22 * u, H, 'marquee', near);
     });
   }
   syncStreaks();

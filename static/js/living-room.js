@@ -31,7 +31,7 @@ function loop(node, frames, ms, late) {
 function sync() {
   var on = M.awake();
   loops.forEach(function (a) { if (on) a.play(); else a.pause(); });
-  if (pass && pass.playState !== 'finished') { if (on) pass.play(); else pass.pause(); }
+  pass.forEach(function (a) { if (a && a.playState !== 'finished') { if (on) a.play(); else a.pause(); } });
 }
 
 /* ---- the velvet rope -------------------------------------------------------
@@ -111,8 +111,8 @@ function brush(x, y) {
 }
 
 /* ---- the depth of the room --------------------------------------------------
-   The arches turn to the pointer; the rest of the room stands at its own
-   distance and slides past them the other way, the near rope most. Each plane
+   The walls and the arches are moved by the eye (living-apse.js). What stands
+   out from them slides past the other way, the near rope most. Each plane
    comes to rest on a whole pixel, so nothing is left soft where it stops. */
 function plane(nodes, x, y) {
   if (nodes.length) planes.push({ nodes: nodes, dx: x * ui, dy: (y || 0) * ui, x: new M.Spring(34, 10.5), y: new M.Spring(34, 10.5) });
@@ -163,12 +163,11 @@ function light() {
     var r = s.querySelector('.sc-body').getBoundingClientRect();
     dress(s, function (k) { return put(s, 'i', 'rm-lamp rm-' + k); }, r.left + r.width / 2, r.top + r.height * 0.25);
   });
-  var w = wall.getBoundingClientRect();
   find('.pier', wall).forEach(function (p) {
     var body = p.querySelector('.pr-body'), onyx = p.querySelector('.pr-onyx'), halo = p.querySelector('.pr-halo');
     var core = p.querySelector('.pr-lamp');
     if (!onyx || !halo || !core) return;
-    var g = function (n) { return parseFloat(p.style.getPropertyValue(n)) || 0; };
+    var r = body.getBoundingClientRect();
     dress(p, function (k) {
       // the pier's own silhouette and its own bloom, cut again
       var s = body.cloneNode(false), d = ' d="' + onyx.getAttribute('d') + '"';
@@ -179,7 +178,7 @@ function light() {
         (k === 'dim' ? '' : '<path' + d + ' fill="' + core.getAttribute('fill') + '"/>');
       p.appendChild(s);
       return s;
-    }, w.left + g('--px'), w.top + g('--ptop'));
+    }, r.left + r.width / 2, r.top);
   });
 }
 /* When light.js's wave, thrown from the same place, reaches a lamp: its own
@@ -229,18 +228,42 @@ function waver() {
 }
 /* One glint at a time along the gilt, and by day one soft band of sun down
    the wall. Both lie under the pilasters and the bay plates, and above no
-   lettering at all. */
-var glint = null, sun = null, pass = null, glintT = 0, turns = 0;
-function run(node, dir, ms, top) {
-  var a = '-40vw 0px', b = '102vw 0px';
-  return M.play(node, [{ translate: dir < 0 ? b : a, opacity: 0 }, { opacity: top, offset: 0.14 }, { opacity: top, offset: 0.86 },
-                       { translate: dir < 0 ? a : b, opacity: 0 }], { duration: ms, easing: IN_OUT });
+   lettering at all. Each of the five walls carries its own stretch of them,
+   handed on at the corners: `at` and `run` are a wall's place on the way
+   across the hall and its share of it. */
+var walls = [], pass = [], glintT = 0, turns = 0;
+function run(kind, dir, ms, top) {
+  return walls.map(function (w) {
+    var a = '-105% 0px', b = (100 * w.wide + 5) + '% 0px', from = dir < 0 ? 1 - w.at - w.run : w.at;
+    return M.play(w[kind], [{ translate: dir < 0 ? b : a, opacity: top }, { translate: dir < 0 ? a : b, opacity: top }],
+      { duration: Math.max(1, ms * w.run * 1.3), delay: ms * from * 0.8, easing: 'linear' });
+  });
 }
 function glide(dir, ms) {
-  if (pass) pass.cancel();
-  pass = run(glint, dir, ms, 1);
+  pass.forEach(function (a) { if (a) a.cancel(); });
+  pass = run('glint', dir, ms, 1);
 }
-function daylight(dir, ms, top) { if (!night()) run(sun, dir, ms, top); }
+function daylight(dir, ms, top) { if (!night()) run('sun', dir, ms, top); }
+/* The band is as wide on every wall as on the canted ones. */
+function measure() {
+  var all = 0;
+  walls = ['nw', 'west', 'far', 'east', 'ne'].map(function (n) {
+    var f = wall.querySelector('.wall-fold[data-fold="' + n + '"]'), w = f ? f.clientWidth : 0;
+    return { f: f, w: w };
+  }).filter(function (w) { return w.w > 2; });
+  var band = Math.min(window.innerWidth * 0.3, 620);
+  walls.forEach(function (w) {
+    w.at = all;
+    all += w.w;
+    ['glint', 'sun'].forEach(function (k) {
+      var host = w.f.querySelector(k === 'glint' ? '.wall-cornice' : '.wall-bays');
+      w[k] = w.f.querySelector('.rm-' + k) || put(host, 'div', 'rm-' + k);
+      w[k].style.width = band + 'px';
+    });
+    w.wide = w.w / band;
+  });
+  walls.forEach(function (w) { w.at /= all; w.run = w.w / all; });
+}
 function again() {
   clearTimeout(glintT);
   if (!M.full()) return;
@@ -258,9 +281,10 @@ function again() {
 function strike() {
   loops.forEach(function (a) { a.cancel(); });
   loops = [];
-  if (pass) pass.cancel();
+  pass.forEach(function (a) { if (a) a.cancel(); });
   if (sunk) sunk.cancel();
-  pass = sunk = null;
+  pass = [];
+  sunk = null;
 }
 function build() {
   wall = document.getElementById('backwall');
@@ -272,21 +296,13 @@ function build() {
     level();
     ui = parseFloat(getComputedStyle(root).getPropertyValue('--ui')) || 1;
     streaks = floor.querySelector('.fl-streaks');
-    if (!glint) {
-      glint = put(wall, 'div', 'rm-glint');
-      sun = put(wall, 'div', 'rm-sun');
-      var aisle = wall.querySelector('.aisle-wall');
-      wall.insertBefore(sun, aisle);
-      wall.insertBefore(glint, aisle);
-    }
+    measure();
     hang();
     light();
     waver();
     planes = [];
     if (M.fine) {
-      plane(find('.pilaster', wall), 2);
       plane(find('.sconce .sc-body', wall), 3, 1);
-      plane(find('.pier', wall), 3);
       plane(streaks ? [streaks] : [], 5);
       plane([rail], 11, 3);
     }
