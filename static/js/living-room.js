@@ -44,30 +44,27 @@ function hang() {
   var svg = rail.querySelector('.st-ropes');
   svg = svg && svg.ownerSVGElement;
   if (!svg) return;
+  // The drawing is a whole number of pixels high and the rail is not, so it is
+  // drawn a hair under size, about its middle. Each rope keeps that same frame.
+  var r = rail.getBoundingClientRect(), k = Math.min(1, r.height / svg.viewBox.baseVal.height);
   find('.st-span', svg).forEach(function (g) {
-    var at = g.dataset.hang.split(' ').map(Number), pad = 8 * ui, w = at[1] - at[0] + pad * 2;
     var box = put(rail, 'div', 'rm-rope'), own = svg.cloneNode(false);
     rail.insertBefore(box, svg);
-    box.style.left = (at[0] - pad).toFixed(1) + 'px';
-    box.style.width = w.toFixed(1) + 'px';
-    own.setAttribute('viewBox', [at[0] - pad, 0, w, rail.clientHeight].join(' '));
-    own.removeAttribute('width');
-    own.removeAttribute('height');
-    own.style.transformOrigin = box.style.transformOrigin = '50% ' + at[2] + 'px';
+    own.style.transformOrigin = box.style.transformOrigin = '50% ' + (+g.dataset.hang.split(' ')[2] * k).toFixed(2) + 'px';
     own.appendChild(g);
     box.appendChild(own);
   });
-  var r = rail.getBoundingClientRect(), left = r.left + window.scrollX, top = r.top + window.scrollY;
+  var left = r.left + window.scrollX, top = r.top + window.scrollY;
   find('.rm-rope', rail).forEach(function (box, i, all) {
     var at = box.querySelector('.st-span').dataset.hang.split(' ').map(Number), dir = i % 2 ? -1 : 1;
     ropes.push({ node: box.firstChild, x0: left + at[0], x1: left + at[1], y: top + at[2] + at[3] * 0.5,
                  side: at[0] < r.width / 2 ? 0 : 1, wait: -1, blow: 0,
                  swing: new M.Spring(23, 1.5), sag: new M.Spring(52, 3.2) });
-    var a = 11 + (i * 37 % 5), pose = function (q, s, o) {
+    var a = 15 + (i * 37 % 6), pose = function (q, s, o) {
       return { transform: 'skewX(' + (q * a * dir).toFixed(2) + 'deg) scaleY(' + s + ')', offset: o };
     };
-    loop(box, [pose(0, 1, 0), pose(1, 1.05, 0.17), pose(-0.8, 0.95, 0.38), pose(0.55, 1.07, 0.58),
-               pose(-0.7, 0.97, 0.8), pose(0, 1, 1)], 11600 + (i * 2371) % 4700, (i * 830) % 2100);
+    loop(box, [pose(0, 1, 0), pose(1, 1.12, 0.17), pose(-0.8, 0.9, 0.38), pose(0.55, 1.14, 0.58),
+               pose(-0.7, 0.94, 0.8), pose(0, 1, 1)], 11600 + (i * 2371) % 4700, (i * 830) % 2100);
   });
 }
 /* A knock runs on through the posts: each rope is drawn a little after the
@@ -76,7 +73,7 @@ var swinging = M.job(function (dt) {
   var busy = false;
   ropes.forEach(function (r, i) {
     var a = ropes[i - 1], b = ropes[i + 1];
-    if (r.wait >= 0 && (r.wait -= dt) < 0) knock(r, r.blow, Math.abs(r.blow) * 0.005);
+    if (r.wait >= 0 && (r.wait -= dt) < 0) knock(r, r.blow, Math.abs(r.blow) * 0.0125);
     r.swing.to = ((a && a.side === r.side ? a.swing.x : 0) + (b && b.side === r.side ? b.swing.x : 0)) * 0.2;
     r.swing.step(dt);
     r.sag.step(dt);
@@ -90,8 +87,8 @@ var swinging = M.job(function (dt) {
   return busy;
 });
 function knock(r, swing, sag) {
-  r.swing.v = Math.max(-190, Math.min(190, r.swing.v + swing));
-  r.sag.v = Math.max(-1.5, Math.min(1.5, r.sag.v + sag));
+  r.swing.v = Math.max(-230, Math.min(230, r.swing.v + swing));
+  r.sag.v = Math.max(-2.8, Math.min(2.8, r.sag.v + sag));
 }
 /* The pointer brushes a rope with the way it moved since it was last seen,
    so a fast pass that leaves no event over the rope still catches it. */
@@ -104,7 +101,7 @@ function brush(x, y) {
       var off = (py - r.y) * (y - r.y) <= 0 ? 0 : Math.min(Math.abs(py - r.y), Math.abs(y - r.y));
       if (off > reach) return;
       var near = 1 - off / reach;
-      knock(r, dx * 2.6 * near, dy * 0.016 * near);
+      knock(r, dx * 3.4 * near, dy * 0.034 * near);
       hit = true;
     });
     if (hit) swinging();
@@ -344,12 +341,12 @@ whenLive(function () {
     if (!from || !M.awake()) return;
     if (d.beat === 'break') {
       if (night()) dip();
-      jolt(from, 46, -dir);
+      jolt(from, 80, -dir);
     }
     if (d.beat === 'make') {
       if (night()) surge(from, 920);
       daylight(dir, 1900, 1);
-      jolt(from, 128, dir);
+      jolt(from, 210, dir);
       glide(dir, 2100);
       again();
     }
@@ -358,7 +355,7 @@ whenLive(function () {
     if (d.how !== 'landed' || !dial || !M.awake()) return;
     if (night()) surge(dial, 1250);
     daylight(1, 2600, 1);
-    jolt(dial, 60, 0);
+    jolt(dial, 110, 0);
   });
   M.hear('ledger', function (d) { if (d.beat === 'open' || d.beat === 'close') sync(); });
   M.hear('prefs', function (d) { if (d.beat === 'open' || d.beat === 'close') sync(); });
