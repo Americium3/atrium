@@ -1555,6 +1555,8 @@ html[lang="zh"] [data-pref="theme"] .p-desc { font-size: max(10px, calc(10.5px *
   pointer-events: none;
   forced-color-adjust: none;
 }
+/* The tall well of the three-column sheet: the dial stands nearer its legends. */
+@media (max-height: 960px) and (min-width: 960px) { .p-rotary { bottom: calc(44px * var(--ui)); } }
 .p-rotary-plate { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .p-rotary .pr-sh { fill: rgba(0, 0, 0, 0.5); }
 .p-rotary .pr-plate { stroke: var(--br-0); stroke-width: 0.8; }
