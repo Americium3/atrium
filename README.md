@@ -19,7 +19,10 @@ Atrium serves `http://127.0.0.1:8769` and currently fronts:
 
 ### The room
 
-The hall is the foyer of a 1930s picture palace. The wall is damask hung bay
+The hall is the foyer of a 1930s picture palace, and it is a room: the wall
+behind the clock is folded, and a side wall comes forward from each end of it
+with that side's arches in it, all drawn from one point of view that leans a
+little the way your pointer goes. The wall is damask hung bay
 by bay under a relief frieze and a dentil cornice, with antique-mirror
 pilasters, torchieres in the outer bays and lit onyx pier lights between the
 arches. The floor is waxed terrazzo in one perspective plane, with a foyer
@@ -38,8 +41,7 @@ or cards are the same. `DESIGN.md` has the full material law.
 On a wide screen the hall opens into three bays: an aisle either side of the
 stage under one continuous wall and standing on one continuous floor. The
 aisles open only where the full-size row of arches still has room beside two
-cases (from 2800px; near 3100px at the default engraving size, and at every
-size on a 3440 screen). Narrower than that they fold away, rather than
+cases (from 2800px; between 3100 and 3200px at the default engraving size). Narrower than that they fold away, rather than
 shrink the arches to make room.
 
 ### Statistics
@@ -106,7 +108,7 @@ warning (qBittorrent down, the sync daemon stalled) is engraved on the apron
 above the lamp. Clicking an OPEN gate opens the target in a named tab (one
 tab per service, reused); clicking a DARK gate pins its launcher hint on the
 curtain instead of opening a dead tab. Hover lifts the curtain off the
-stage; keyboard focus traces the arch in a ring of marquee bulbs.
+stage; keyboard focus traces the arch in a ring of bulbs.
 
 ### The row
 
@@ -143,14 +145,17 @@ are session-only and never touched by the mode lever. Both wings' news
 always arrives. Escape, the scrim, the close knob and the hatch all close
 it.
 
-### The marquee
+### The call bells
 
-The marquee is a status band on milk glass between two rows of bulbs. It
-carries the lines open, then each gate's live figure after its hall's name
-(`AUTOPILOT · 4 AIRING TODAY`), and scrolls the six newest dispatches you
-haven't read yet, then says how many more wait in the Ledger (`2 MORE IN THE
-LEDGER`). When something is new at night the bulbs chase; when nothing is
-new the band stands still and every bulb burns evenly.
+A brass bell hangs from the canopy for every service, the Salon's on the left
+and the Bureau's on the right, whichever wing is lit. A quiet bell is brass
+and a name. When something is waiting in a service (updates pending, orders
+to review, letters to send, or dispatches you haven't read) its bell lights,
+sways, and carries the count on its plate; when something new arrives it
+rings once. Rest on a bell and a paper leaf drops with the newest thing
+waiting. Press it and that opens in the service's own tab. A service that is
+down has a dark bell, and pressing it takes you to its arch and the card that
+says how to start it.
 
 ### The signal desk
 
@@ -172,7 +177,7 @@ the border bulbs chase. The centre doors swing in as you come up to them,
 you walk under the canopy, and through the etched glass and the open doorway
 you see the foyer, whose far wall is the hall. It comes up to full light as
 you cross the threshold, its fanlights lighting from the clock outward and
-the marquee chasing once. By day the street starts under a cloud; the sun
+the call bells ringing for whatever is waiting. By day the street starts under a cloud; the sun
 comes out, a glint runs along the gilt letters, the swinging glass flashes,
 and the low sun follows you in through the doors while your eye adjusts to
 the foyer.
@@ -185,10 +190,10 @@ Chinese.
 
 ### Depth
 
-A one-point-perspective floor converges behind the stage, the wings tilt
-inward like an altarpiece, every gate casts its shadow on the wall, and the
-whole stage tilts subtly with the pointer (fine pointers only; off under
-reduced motion, though the static depth stays). One key light governs every
+The floor, the folded wall, the arches, the clock's niche and the bells all
+take their place and size from one eye on the clock's axis. The eye leans with
+the pointer and each arch turns a little to look at it (fine pointers only; off
+under reduced motion, though the depth stays). One key light governs every
 shadow and every lit edge.
 
 ## Preferences
@@ -211,6 +216,9 @@ Nothing is exposed in the main chrome:
   dial for when that still isn't right for where you sit.
 - Motion: Full / Reduced / Follow system (the default, and it reacts
   live when the OS setting changes)
+- Sound: Off / Effects (the default) / Full house, which adds the quiet of a
+  large room. Every sound is made in the page as it is needed, and nothing
+  sounds before your first press.
 - Replay entrance: plays the entrance once on the next load (the quiet
   fade if motion is reduced)
 
@@ -229,12 +237,12 @@ Tab walks everything. On top of that:
 | L | Open or close the Ledger |
 | ↑ ↓ | Walk the dispatches while the Ledger is open |
 | P | Open Preferences |
-| M | Sound off, and back to the setting it had (works with the Ledger open too) |
+| M | Sound off, and back to the setting it had (works from anywhere, Preferences included) |
 | ? | Show or hide the key plate |
 | Esc | Close the top layer |
 
-Nothing fires with a modifier held, over Preferences or while the entrance
-is playing.
+Nothing fires with a modifier held or while the entrance is playing, and over
+Preferences only M and Esc do.
 
 ## Architecture
 
@@ -255,9 +263,17 @@ almanac.py           the one call that leaves this machine (Open-Meteo,
 static/              vanilla HTML/CSS/JS frontend, no build step
   css/atrium.css     the hall; palace-gates / -room / -cabinetry / -desk.css
                      dress each surface in the v6 material law
+  css/palace-apse    the folded wall; palace-bells the call bells;
+                     living-*.css what moves on each surface
   js/app.js          state, polling, layout, keys; palace.js (gates),
                      room.js (masthead, wall, floor), cabinetry.js (cases),
-                     desk.js (signal desk) and clock.js draw the rest
+                     desk.js (signal desk), bells.js and clock.js draw the
+                     rest
+  js/apse.js         the plan of the room: one eye, five walls
+  js/motion.js       the one frame loop, the springs, the hall's events
+  js/living-*.js     what moves on each surface, one file to a surface
+  js/light.js        the WebGL layer: lamplight, dust, ripples in the wax
+  js/sound.js        every sound, synthesised; no audio files
   assets/tex/        baked textures (see below)
 state/               runtime state (seq cursors, almanac override), gitignored
 ```
@@ -486,8 +502,8 @@ python tests/test_web_assets.py   # scripts parse; every id, file and texture ex
 ## Adding a future web UI
 
 Add one entry to `SERVICES` in `server.py` (id, name, short, wing, url,
-addr, sigil, desc_key, launch_hint, order). `short` is the name the marquee
-sets before the gate's live figure. The gate renders immediately with the
+addr, sigil, desc_key, launch_hint, order). `short` is the name engraved on
+the plate of its call bell. The gate renders immediately with the
 fallback sigil and a status lamp, and a hall already open picks it up on
 its next poll once the hub has restarted. A service taken out of
 `SERVICES` leaves the open hall the same way. Then:
