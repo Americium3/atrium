@@ -1266,7 +1266,11 @@ function buildFx(fx) {
   grad(add(ml, 'defs'), 'sw-dial-lamp-g', true, { cx: 0.5, cy: 0.6, r: 0.55 },
        [[0, 'var(--dial-lamp)'], [0.7, 'var(--dial-lamp)', 0.55], [1, 'var(--dial-lamp)', 0.1]]);
   add(add(ml, 'g', { transform: dialXf }), 'circle', { cx: 0, cy: 0, r: MR, fill: U('sw-dial-lamp-g') });
-  var nd = layer(fx, 'sw-needle sw-drive sw-raw');
+  // It turns as a box round its drawing: an svg turned by `rotate` is moved
+  // by the page and not by the compositor (cabinetry.js).
+  var nb = document.createElement('div'), nd = layer(nb, '');
+  nb.className = 'sw-needle sw-drive sw-raw';
+  fx.appendChild(nb);
   grad(add(nd, 'defs'), 'sw-cap', true, { cx: 0.36, cy: 0.3, r: 0.8 }, [[0, 'var(--bz-4)'], [0.5, 'var(--bz-2)'], [1, 'var(--bz-0)']]);
   var ng = add(nd, 'g', { transform: dialXf });
   var needle = 'M-0.75 3.5L-0.3 -11.2L0 -12.4L0.3 -11.2L0.75 3.5Z';

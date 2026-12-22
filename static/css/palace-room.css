@@ -511,8 +511,8 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
    the crossfade layers fade, by opacity: the wordmark's nickel face. */
 /* The aisle walls are layers of their own, so the frame the leaf swaps in
    rasters the walls' own leaf and not the whole wall's tiles around them
-   (damask, dado and cornice). */
-.aisle-wall { will-change: transform; }
+   (damask, dado and cornice), for as long as a throw is on. */
+:root.astir .aisle-wall { will-change: transform; }
 
 /* ==========================================================================
    THE BACK WALL
@@ -848,7 +848,8 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
    0.35s curve from the throw every streak went down together, an inner
    bay's still at 41% when its lamp was out and an outer bay's a third gone
    before its lamp began to dim (MO-19). */
-.st-fan { --so: 0.36; opacity: 0; transition: opacity 0.35s ease; will-change: opacity; }
+.st-fan { --so: 0.36; opacity: 0; transition: opacity 0.35s ease; }
+:root.astir .st-fan { will-change: opacity; }
 .st-fan:not(.on) { transition: opacity var(--gate-dim, 0ms) ease-in var(--slot-delay, 0ms); }
 .st-fan.on[data-state="open"] {
   opacity: calc(var(--lamp-on) * var(--so));

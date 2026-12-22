@@ -408,10 +408,11 @@ function moon() {
     ' A ' + r + ' ' + r + ' 0 0 ' + (1 ^ wane) + ' ' + half + ' ' + (half + r) +
     ' A ' + q[9] + ' ' + r + ' 0 0 ' + (q[13] ^ wane) + ' ' + half + ' ' + (half - r) + ' Z")';
   var view = { viewBox: disc.getAttribute('viewBox') };
-  var under = sv('svg', view), over = sv('svg', view, 'al-disc cs-orb-top');
+  var rock = mk('', 'span'), under = sv('svg', view), over = sv('svg', view, 'al-disc cs-orb-top');
   seas.removeAttribute('clip-path');
   under.appendChild(seas);
-  lit.appendChild(under);
+  rock.appendChild(under);
+  lit.appendChild(rock);
   ['.m-bezel', '.mn-xtal', '.d-glint'].forEach(function (s) {
     [].forEach.call(disc.querySelectorAll(s), function (n) { if (n.tagName !== 'stop') over.appendChild(n); });
   });
@@ -419,7 +420,7 @@ function moon() {
   orb.appendChild(disc);
   orb.appendChild(lit);
   orb.appendChild(over);
-  loop('moon', under, [
+  loop('moon', rock, [
     { rotate: '-9deg', translate: '-4% 1.5%', easing: 'ease-in-out' },
     { rotate: '3deg', translate: '1% -2.5%', easing: 'ease-in-out' },
     { rotate: '9deg', translate: '4.5% 0.5%', easing: 'ease-in-out' },
@@ -461,26 +462,10 @@ var STRIKE = [[0, 1], [0.03, 0.1], [0.13, 0.1], [0.15, 0.62], [0.2, 0.2], [0.33,
 var SAG = [[0, 1], [0.05, 0.4], [0.09, 0.62], [0.16, 0.14], [0.75, 0.18], [1, 1]];
 var SURGE = [[0, 0.16], [0.1, 1], [0.2, 0.55], [0.32, 1], [1, 1]];
 
-/* ---- the door's glass -----------------------------------------------------
-   The reflection is the room's, so it goes the other way from the reader.
-   The knock of the throw shakes it. */
-var bands = [], glass = new Motion.Spring(70, 8.5, 0), span = innerWidth;
-var slide = Motion.job(function (dt) {
-  if (!on) return false;
-  var x = glass.step(dt).toFixed(2) + 'px';
-  bands.forEach(function (n) { n.style.translate = x; });
-  return !glass.still(0.05);
-});
-function knock(v) { if (on) { glass.v += v; slide(); } }
-
 /* ---- hanging and taking down ---------------------------------------------- */
 function dress() {
   boards.forEach(function (b) {
-    var r = b.querySelector('.cs-reflect'), top = b.querySelector('.cs-top');
-    if (r && !r.firstChild) {
-      r.classList.add('cs-loose');
-      bands.push(r.appendChild(mk('cs-band fx')));
-    }
+    var top = b.querySelector('.cs-top');
     if (top && !top.querySelector('.cs-flare')) top.appendChild(mk('cs-flare fx'));
   });
 }
@@ -495,7 +480,6 @@ function check() {
     lift();
     Object.keys(loops).forEach(drop);
     Object.keys(dials).forEach(function (k) { dials[k].run = null; });
-    bands.forEach(function (n) { n.style.translate = ''; });
   }
   if (on === was) return;
   Object.keys(loops).forEach(function (n) {
@@ -519,7 +503,6 @@ window.whenLive(function () {
     layPlate(true);
     lamps('live', STRIKE, 1500, 260);
     kickAll(120);
-    knock(240);
   }
   var eye = new MutationObserver(check);
   boards.concat(concourse).forEach(function (n) {
@@ -531,22 +514,14 @@ window.whenLive(function () {
   ['ledger', 'prefs', 'layout', 'motionchange'].forEach(function (n) { Motion.hear(n, check); });
   document.addEventListener('visibilitychange', check);
   wide.addEventListener('change', check);
-  window.addEventListener('resize', function () { span = innerWidth; });
 
   Motion.hear('throw', function (d) {
     if (d.beat === 'break') { lamps('break', SAG, 1300, 0); kickAll(-60); }
-    if (d.beat === 'make') { lamps('make', SURGE, 800, 0); kickAll(85); knock(320); }
+    if (d.beat === 'make') { lamps('make', SURGE, 800, 0); kickAll(85); }
   });
   // The bell is heavy enough to feel through the wall.
-  Motion.hear('hour', function () { kickAll(32); knock(90); });
+  Motion.hear('hour', function () { kickAll(32); });
   // Something fell to earth: a dispatch.
   Motion.hear('dispatch', meteor);
-  if (Motion.fine) {
-    window.addEventListener('pointermove', function (e) {
-      if (!on) return;
-      glass.to = (0.5 - e.clientX / span) * 44;
-      slide();
-    }, { passive: true });
-  }
 });
 })();

@@ -7,10 +7,9 @@
 .g-tab-r { transform-origin: 100% 0; }
 .g-valance { transform-origin: 50% 0; }
 
-/* The parts that slide in the turn stand as layers from the landing on, so
-   a turn only moves them and never paints the arch again. */
-:root.is-live:not([data-motion="reduced"]) .gate:not(.vacant)
-  :is(.g-tab, .g-valance, .g-name, .sigil, .g-crystal, .g-desc) { will-change: transform; }
+/* The cloth stands as layers from the landing on, so a swing only turns it
+   and never paints the arch again. */
+:root.is-live:not([data-motion="reduced"]) .gate.active:not(.vacant) :is(.g-tab, .g-valance) { will-change: transform; }
 
 /* The breath: the folds gather and give by a few pixels, each house on its
    own phase (--gl-phase, living-gates.js). Tied back by day the cloth is a
@@ -80,14 +79,5 @@
 
 /* The DARK card swings from its head, where the tacks are. */
 .g-notice { transform-origin: 50% 0; }
-
-/* A hovered arch is a little easier to stay on than to come on to. It turns
-   and settles past its place, and a pointer resting on the arris would drop
-   in and out of it for as long as that took. It also keeps a press at the
-   crown inside the arch while the arch gives under it. */
-.g-hit { transform-origin: 50% 100%; }
-@media (hover: hover) {
-  .gate:not(.vacant):hover .g-hit { scale: 1.035 1.022; }
-}
 
 @media (forced-colors: active) { .g-veil, .gl-sheen, .gl-arcs { display: none; } }

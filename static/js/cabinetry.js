@@ -419,28 +419,33 @@ function dial(key) {
   // the same grid cell (.wk-hands), and the needle's two sheets are layers
   // the compositor turns, as the clock's hands are. The shadow's offset is
   // in its sheet's transform ahead of the turn, so it always falls down and
-  // to the right, whatever the reading.
+  // to the right, whatever the reading. What turns is a plain box round each
+  // sheet and never the svg itself: Chrome runs `rotate` on an svg on the
+  // page's own thread, and one trembling needle had the whole hall styled
+  // and put together again in every frame.
   var needle = 'M50 12.2 L51.25 47.6 L51.6 50 L50.9 57.2 L49.1 57.2 L48.4 50 L48.75 47.6 Z';
   var tail = { cx: 50, cy: 59.4, r: 3.5 };
   var hands = hx('div', 'wk-hands');
   var sheet = function (cls) {
     return sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true', focusable: 'false' }, cls);
   };
-  var shadow = sheet('wk-rotor nd-shadow');
+  var turning = function (cls, drawing) {
+    var box = hx('div', cls), s = sheet();
+    s.appendChild(drawing);
+    box.appendChild(s);
+    hands.appendChild(box);
+  };
   var sh = sv('g', null, 'g-needle');
   sh.appendChild(sv('path', { d: needle }));
   sh.appendChild(sv('circle', tail));
-  shadow.appendChild(sh);
-  hands.appendChild(shadow);
-  var turn = sheet('wk-rotor');
+  turning('wk-rotor nd-shadow', sh);
   var body = sv('g', null, 'g-needle nd-body');
   body.appendChild(sv('path', { d: needle }, 'nd-lacq'));
   body.appendChild(sv('path', { d: 'M50 12.2 L50.95 38 L49.05 38 Z' }, 'nd-tip'));
   body.appendChild(sv('circle', tail, 'nd-weight'));
   body.appendChild(sv('circle', { cx: 50, cy: 59.4, r: 1.3 }, 'nd-rivet'));
   body.appendChild(sv('path', { d: 'M49.55 20 L49.35 47' }, 'nd-hi'));
-  turn.appendChild(body);
-  hands.appendChild(turn);
+  turning('wk-rotor', body);
   var cap = sheet('wk-cap');
   cap.appendChild(sv('circle', { cx: 50, cy: 50, r: 4.4, fill: 'url(#' + id + '-hub)' }, 'd-hub'));
   cap.appendChild(sv('circle', { cx: 48.7, cy: 48.6, r: 1.1 }, 'd-hubglint'));

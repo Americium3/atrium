@@ -213,11 +213,11 @@ window.whenLive(function () {
   });
 
   /* ==== THE MEDALLIONS ====================================================
-     Turned by hand: a knob leans to where the pointer is on it, goes in
+     Turned by hand: a knob gives a little when it is taken hold of, goes in
      under a press, and springs past its stop when it is let go. */
   function knob(btn, disc, ring, lean) {
     if (!btn || !disc) return null;
-    var turn = new M.Spring(210, 11), sink = new M.Spring(520, 24), mid = 0, half = 1;
+    var turn = new M.Spring(210, 11), sink = new M.Spring(520, 24);
     function put() {
       disc.style.rotate = turn.x.toFixed(2) + 'deg';
       disc.style.scale = (1 - sink.x * 0.075).toFixed(4);
@@ -247,13 +247,7 @@ window.whenLive(function () {
     }
     btn.addEventListener('pointerenter', function (e) {
       if (e.pointerType === 'touch') return;
-      var r = btn.getBoundingClientRect();
-      mid = r.left + r.width / 2;
-      half = r.width / 2;
       to(lean, 190);
-    });
-    btn.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'touch') to(lean + Math.max(-1, Math.min(1, (e.clientX - mid) / half)) * 11);
     });
     btn.addEventListener('pointerleave', function () { hold(false); to(0); });
     btn.addEventListener('pointerdown', function (e) { if (e.button === 0) hold(true); });

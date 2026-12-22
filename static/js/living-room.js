@@ -9,7 +9,7 @@ if (!M || !window.whenLive) return;
 var root = document.documentElement;
 var IN_OUT = 'cubic-bezier(.37,0,.63,1)', OUT = 'cubic-bezier(.2,.7,.3,1)';
 var wall, floor, rail, streaks, ui = 1;
-var ropes = [], lamps = [], planes = [], loops = [], board = null, dial = null;
+var ropes = [], lamps = [], loops = [], board = null, dial = null;
 
 function find(sel, host) { return Array.prototype.slice.call((host || document).querySelectorAll(sel)); }
 function night() { return root.dataset.theme === 'onyx'; }
@@ -22,15 +22,18 @@ function put(host, tag, cls) {
 }
 /* A loop on the compositor. Every one leaves from the resting pose, so a room
    dressed again after a resize never jumps, and falls out of step with its
-   neighbours by its own length and its own late start. */
-function loop(node, frames, ms, late) {
+   neighbours by its own length and its own late start. A `dark` one is a
+   lamp's, and stands by day: a loop on something that is not drawn is not
+   the compositor's any more, and has the page run every frame for nothing. */
+function loop(node, frames, ms, late, dark) {
   frames.forEach(function (f) { f.easing = IN_OUT; });
   var a = M.play(node, frames, { duration: ms, delay: late, iterations: Infinity });
-  if (a) loops.push(a);
+  if (a) loops.push({ a: a, dark: dark });
+  if (a && dark && !night()) a.pause();
 }
 function sync() {
   var on = M.awake();
-  loops.forEach(function (a) { if (on) a.play(); else a.pause(); });
+  loops.forEach(function (l) { if (on && (!l.dark || night())) l.a.play(); else l.a.pause(); });
   pass.forEach(function (a) { if (a && a.playState !== 'finished') { if (on) a.play(); else a.pause(); } });
 }
 
@@ -110,37 +113,6 @@ function brush(x, y) {
   py = y;
 }
 
-/* ---- the depth of the room --------------------------------------------------
-   The walls and the arches are moved by the eye (living-apse.js). What stands
-   out from them slides past the other way, the near rope most. Each plane
-   comes to rest on a whole pixel, so nothing is left soft where it stops. */
-function plane(nodes, x, y) {
-  if (nodes.length) planes.push({ nodes: nodes, dx: x * ui, dy: (y || 0) * ui, x: new M.Spring(34, 10.5), y: new M.Spring(34, 10.5) });
-}
-var lookX = 0, lookY = 0;
-var sliding = M.job(function (dt) {
-  var busy = false;
-  planes.forEach(function (p) {
-    p.x.to = Math.round(-lookX * p.dx);
-    p.y.to = Math.round(-lookY * p.dy);
-    if (p.x.still(0.02) && p.y.still(0.02)) {
-      if (p.x.x === p.x.to && p.y.x === p.y.to) return;
-      p.x.rest();
-      p.y.rest();
-    } else {
-      p.x.step(dt);
-      p.y.step(dt);
-      busy = true;
-    }
-    var at = p.x.x.toFixed(2) + 'px ' + p.y.x.toFixed(2) + 'px';
-    p.nodes.forEach(function (n) { n.style.translate = at; });
-  });
-  return busy;
-});
-function level() {
-  planes.forEach(function (p) { p.nodes.forEach(function (n) { n.style.translate = ''; }); });
-}
-
 /* ---- the lamps ----------------------------------------------------------------
    .lamp's own opacity is the house lights' (--lamp-on), so a lamp is moved by
    what is laid on it: a warmth that breathes, a flash the current sends, and
@@ -155,7 +127,7 @@ function dress(host, art, x, y) {
   var i = l.i;
   loop(l.breath, [{ opacity: 0, offset: 0 }, { opacity: 0.62, offset: 0.24 }, { opacity: 0.2, offset: 0.46 },
                   { opacity: 0.5, offset: 0.7 }, { opacity: 0, offset: 1 }],
-    9200 + (i * 2371) % 4300, (i * 1370) % 4100);
+    9200 + (i * 2371) % 4300, (i * 1370) % 4100, true);
 }
 function light() {
   lamps = [];
@@ -215,17 +187,7 @@ function surge(from, ms) {
   sunk = null;
 }
 
-/* ---- the wax, the cornice and the day ------------------------------------------
-   A lamp's image in the wax wanders and draws out, each on its own time. */
-function waver() {
-  if (!streaks) return;
-  find('.fl-streak', streaks).forEach(function (s, i) {
-    var d = i % 2 ? -1 : 1, w = (1.6 + (i * 7 % 5) * 0.45) * ui * d;
-    var pose = function (x, sx, sy, o) { return { translate: (w * x).toFixed(2) + 'px 0px', scale: sx + ' ' + sy, offset: o }; };
-    loop(s, [pose(0, 1, 1, 0), pose(1, 1.07, 0.95, 0.2), pose(-0.7, 0.93, 1.04, 0.43), pose(0.5, 1.09, 0.97, 0.62),
-             pose(-1, 0.95, 1.05, 0.83), pose(0, 1, 1, 1)], 8200 + (i * 1787) % 5100, (i * 610) % 2600);
-  });
-}
+/* ---- the cornice and the day ------------------------------------------------- */
 /* One glint at a time along the gilt, and by day one soft band of sun down
    the wall. Both lie under the pilasters and the bay plates, and above no
    lettering at all. Each of the five walls carries its own stretch of them,
@@ -279,7 +241,7 @@ function again() {
 
 /* ---- dressing the room ----------------------------------------------------------- */
 function strike() {
-  loops.forEach(function (a) { a.cancel(); });
+  loops.forEach(function (l) { l.a.cancel(); });
   loops = [];
   pass.forEach(function (a) { if (a) a.cancel(); });
   if (sunk) sunk.cancel();
@@ -293,26 +255,17 @@ function build() {
   if (!wall || !rail || !M.full()) return;
   window.atRest(function () {
     strike();
-    level();
     ui = parseFloat(getComputedStyle(root).getPropertyValue('--ui')) || 1;
     streaks = floor.querySelector('.fl-streaks');
     measure();
     hang();
     light();
-    waver();
-    planes = [];
-    if (M.fine) {
-      plane(find('.sconce .sc-body', wall), 3, 1);
-      plane(streaks ? [streaks] : [], 5);
-      plane([rail], 11, 3);
-    }
     var b = document.querySelector('#signal-desk .assembly'), c = document.getElementById('clock');
     board = b && b.getBoundingClientRect();
     c = c && c.getBoundingClientRect();
     dial = c && { x: c.left + c.width / 2 + window.scrollX, y: c.top + c.height / 2 + window.scrollY };
   });
   sync();
-  sliding();
 }
 var buildT = 0;
 function rebuild() {
@@ -342,14 +295,10 @@ whenLive(function () {
     if (rail.querySelector('.st-ropes .st-span')) rebuild();
   }).observe(rail, { childList: true });
   M.hear('layout', function (d) { if (!d.same) rebuild(); });
-  window.addEventListener('resize', function () { level(); rebuild(); });
+  window.addEventListener('resize', rebuild);
 
   window.addEventListener('pointermove', function (e) {
     brush(e.pageX, e.pageY);
-    if (!planes.length || e.pointerType === 'touch') return;
-    lookX = (e.clientX / window.innerWidth - 0.5) * 2;
-    lookY = (e.clientY / window.innerHeight - 0.5) * 2;
-    sliding();
   }, { passive: true });
 
   M.hear('throw', function (d) {
@@ -376,12 +325,11 @@ whenLive(function () {
   M.hear('ledger', function (d) { if (d.beat === 'open' || d.beat === 'close') sync(); });
   M.hear('prefs', function (d) { if (d.beat === 'open' || d.beat === 'close') sync(); });
   document.addEventListener('visibilitychange', sync);
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('atrium:motionchange', function () {
     if (M.full()) { build(); again(); return; }
     clearTimeout(glintT);
     strike();
-    level();
-    planes = [];
     ropes.forEach(function (r) { r.node.style.transform = ''; });
   });
 });

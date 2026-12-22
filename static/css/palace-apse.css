@@ -37,15 +37,12 @@
   --cornice-h: calc(var(--frieze-h) + 24px * var(--ui));
   top: calc((var(--wall-h) - var(--eye, 0px)) * (1 - var(--near, 1)));
   bottom: calc(var(--eye, 0px) * (1 - var(--near, 1)));
-  /* It runs on past the screen's edge by as much as the eye can lean
-     (living-apse.js), so no lean ever shows where it ends. */
-  --bleed: calc(20px * var(--ui0));
-  width: calc(var(--axis, 50%) - var(--edge, 0px) + var(--bleed));
+  width: calc(var(--axis, 50%) - var(--edge, 0px));
 }
-.wall-fold[data-fold="nw"] { left: calc(var(--bleed) * -1); }
-.wall-fold[data-fold="ne"] { right: calc(var(--bleed) * -1); width: calc(100% - var(--axis, 50%) - var(--edge, 0px) + var(--bleed)); }
-.near .wall-l { left: var(--bleed); }
-.near .wall-r { right: var(--bleed); }
+.wall-fold[data-fold="nw"] { left: 0; }
+.wall-fold[data-fold="ne"] { right: 0; width: calc(100% - var(--axis, 50%) - var(--edge, 0px)); }
+.near .wall-l { left: 0; }
+.near .wall-r { right: 0; }
 
 /* The turn of the wall, in light. By night the lamps are out on the near
    walls and between the arches, so the corner by the clock is the darkest

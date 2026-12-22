@@ -11,13 +11,6 @@
 }
 @media (forced-colors: active) { .fx-light { display: none; } }
 
-/* ----- Depth -----------------------------------------------------------------
-   The parts that slide with the pointer (living-room.js) are layers of their
-   own only where there is a pointer to slide them. */
-@media (hover: hover) and (pointer: fine) {
-  :root.is-live[data-motion="full"] :is(.sconce .sc-body, .fl-streaks, .fl-rail) { will-change: translate; }
-}
-
 /* ----- The rope ----------------------------------------------------------------
    A box to each rope, hung behind the posts' drawing. */
 .rm-rope { position: absolute; inset: 0; pointer-events: none; }

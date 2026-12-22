@@ -259,15 +259,13 @@
 .cs-lamp .la-spill { opacity: var(--lamp-on, 0); }
 .la-sp0 { stop-color: #fff3d8; } .la-sp1 { stop-color: #ffc877; }
 
-/* The cone: the lamp's throw down the case. Its own layer in the board's
-   stacking context, so its screen blend reaches the wood and the glass. */
+/* The cone: the lamp's throw down the case, laid over the wood and the glass. */
 .cs-cone {
   position: absolute;
   left: 4cqw; right: 4cqw; top: 3.6cqw; height: 70%;
   background:
     radial-gradient(ellipse 30% 24% at 50% 0%, var(--lamp-cone), transparent 100%),
     radial-gradient(ellipse 50% 70% at 50% 0%, var(--lamp-cone-2), transparent 100%);
-  mix-blend-mode: screen;
   opacity: var(--lamp-on, 0);
   pointer-events: none;
   z-index: 4;
