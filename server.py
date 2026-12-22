@@ -7,6 +7,10 @@ their state (notably: never POST /api/notifications/read on Autopilot —
 it would consume the user's panel banners — and never POST anything on
 Ground Station or Outreach).
 
+One service has no server of its own: Tau Ceti HIIT is a page the hub serves
+at /tauceti/ and whose training log the hub keeps (tauceti.py). That log is
+the only thing in this process with a write route.
+
 Time contract: every dispatch `ts` is epoch **milliseconds**.
 """
 
@@ -29,6 +33,7 @@ from pathlib import Path
 import httpx
 
 import almanac
+import tauceti
 
 try:                                    # host instrumentation is optional
     import psutil
@@ -36,7 +41,8 @@ except ImportError:                     # pragma: no cover - environment depende
     psutil = None
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import (HTMLResponse, JSONResponse, PlainTextResponse,
+                               RedirectResponse)
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -135,6 +141,8 @@ OUTREACH_URL = "http://127.0.0.1:8802"
 PRESSROOM_URL = "http://127.0.0.1:8765"
 ARSENAL_URL = "http://127.0.0.1:8770"
 BOURSE_URL = "http://127.0.0.1:8771"
+# Served by this process, so it follows an override port with the hub.
+TAUCETI_URL = f"http://{HOST}:{PORT}/tauceti/"
 
 GS_DATA_DIR = Path(r"X:\A-Code\Github\pdx-mod-hub\data")
 AP_DATA_DIR = Path(r"X:\A-Code\Github\anime-rss-auto")
@@ -150,7 +158,7 @@ log = logging.getLogger("atrium")
 # Service registry — a new web UI is one entry here (adapter + custom sigil
 # are optional: without an adapter the gate is lamp-only, no dispatches).
 # `bell` hangs a call bell for it in the hall, and `short` is the name on the
-# bell's plate. The owner keeps three (2026-12-22): Ground Station, Arsenal
+# bell's plate. The owner keeps four (2026-12-22): Ground Station, Arsenal
 # and Outreach have none.
 # --------------------------------------------------------------------------
 
@@ -229,6 +237,19 @@ SERVICES = [
         "launch_hint": r"X:\A-Code\Github\bourse\run_server_hidden.vbs",
         "bell": True,
         "order": 6,
+    },
+    {
+        "id": "tauceti",
+        "name": "TAU CETI HIIT",
+        "short": "TAU CETI",
+        "wing": "salon",
+        "url": TAUCETI_URL,
+        "addr": f"{HOST}:{PORT}/tauceti",
+        "sigil": "tauceti",
+        "desc_key": "tauceti",
+        "launch_hint": r"X:\A-Code\Github\atrium\run_hub_hidden.vbs",
+        "bell": True,
+        "order": 7,
     },
 ]
 
@@ -1228,6 +1249,32 @@ async def tick_pressroom(client: httpx.AsyncClient) -> None:
         _poll_failed(src, exc)
 
 
+TAUCETI_BOOK = tauceti.Book(STATE_DIR / "tauceti")
+TAUCETI_PHONE = tauceti.Phone(STATE_DIR / "tauceti")
+
+
+def _tauceti_page_state() -> dict:
+    state = TAUCETI_BOOK.read()
+    return {"state": state, "phone": TAUCETI_PHONE.status(state)}
+
+
+async def tick_tauceti() -> None:
+    """The hub's own room: nothing to call, one log to read. No Ledger lines;
+    a session the owner has just finished is no news to them."""
+    src = SOURCES["tauceti"]
+    try:
+        t0 = time.perf_counter()
+        page = await asyncio.to_thread(_tauceti_page_state)
+        src.stat = tauceti.reading(page["state"])
+        met = page["phone"]["at"]
+        late = met is not None and now_ms() - met > tauceti.PHONE_LATE_MS
+        src.state, src.note = "open", "phone_late" if late else None
+        src.latency_ms = round((time.perf_counter() - t0) * 1000)
+    except OSError as exc:
+        _poll_failed(src, exc)
+        src.stat = {}
+
+
 # --------------------------------------------------------------------------
 # The works — instrumentation for the west-aisle board.
 #
@@ -1457,6 +1504,7 @@ async def refresher() -> None:
             fast = [tick_autopilot(client), tick_groundstation(client),
                     tick_outreach(client), tick_pressroom(client),
                     tick_arsenal(client), tick_bourse(client),
+                    tick_tauceti(),
                     # its count of updates: one local read of about 10 ms
                     _gs_refresh_state(client)]
             if tick_no % SLOW_EVERY == 0:
@@ -1610,6 +1658,98 @@ async def api_almanac():
     # forecast service's request rate — and a hall nobody has opened above
     # 2200px asks for nothing at all.
     return JSONResponse(await almanac.snapshot(STATE_DIR))
+
+
+# --------------------------------------------------------------------------
+# Tau Ceti HIIT — the page, and the log it reads and writes
+# --------------------------------------------------------------------------
+
+@app.get("/tauceti")
+async def tauceti_door():
+    return RedirectResponse("/tauceti/")
+
+
+@app.get("/tauceti/")
+async def tauceti_page(request: Request):
+    return _serve_page(STATIC_DIR / "tauceti" / "index.html", request)
+
+
+@app.get("/api/tauceti/state")
+async def api_tauceti_state():
+    try:
+        return JSONResponse(await asyncio.to_thread(_tauceti_page_state))
+    except OSError as exc:
+        log.warning("tauceti: the log could not be read: %s", exc)
+        return JSONResponse({"error": "unreadable"}, status_code=503)
+
+
+@app.post("/api/tauceti/state")
+async def api_tauceti_merge(request: Request):
+    """Merge a copy of the log into the book and answer with the whole book.
+
+    There is no route that replaces the log or takes anything out of it. The
+    JSON content type is required because a page on another site cannot send
+    it without asking first, and this hub answers no such question."""
+    body = await _tauceti_body(request)
+    if isinstance(body, JSONResponse):
+        return body
+    try:
+        await asyncio.to_thread(TAUCETI_BOOK.merge_in, body)
+        answer = await asyncio.to_thread(_tauceti_page_state)
+    except OSError as exc:
+        log.warning("tauceti: the log could not be written: %s", exc)
+        return JSONResponse({"error": "unwritable"}, status_code=503)
+    await tick_tauceti()             # the bell is answered now, not in a minute
+    return JSONResponse(answer)
+
+
+@app.post("/api/tauceti/phone")
+async def api_tauceti_phone(request: Request):
+    """The carrier's report: the phone's copy holds this log as of now. The
+    log is merged first, so a report can never claim a session the book
+    has not got."""
+    body = await _tauceti_body(request)
+    if isinstance(body, JSONResponse):
+        return body
+    try:
+        await asyncio.to_thread(TAUCETI_BOOK.merge_in, body)
+        await asyncio.to_thread(TAUCETI_PHONE.met, tauceti.clean(body), now_ms())
+        answer = await asyncio.to_thread(_tauceti_page_state)
+    except OSError as exc:
+        log.warning("tauceti: the phone's report could not be kept: %s", exc)
+        return JSONResponse({"error": "unwritable"}, status_code=503)
+    await tick_tauceti()
+    return JSONResponse(answer)
+
+
+async def _tauceti_body(request: Request) -> dict | JSONResponse:
+    """A log off the wire, or the refusal to send back."""
+    refused = _foreign(request)
+    if refused:
+        return refused
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw += chunk
+        if len(raw) > tauceti.MAX_BODY:
+            return JSONResponse({"error": "too large"}, status_code=413)
+    try:
+        body = json.loads(raw)
+    except (ValueError, RecursionError):
+        body = None
+    if not isinstance(body, dict):
+        return JSONResponse({"error": "not a log"}, status_code=400)
+    return body
+
+
+def _foreign(request: Request) -> JSONResponse | None:
+    """Refuse a write that did not come from a page of this hub's own."""
+    origin = request.headers.get("origin")
+    if origin and origin not in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"):
+        return JSONResponse({"error": "foreign origin"}, status_code=403)
+    kind = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if kind != "application/json":
+        return JSONResponse({"error": "send application/json"}, status_code=415)
+    return None
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

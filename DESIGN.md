@@ -1298,7 +1298,7 @@ the lamp and takes the address line's place while it stands.
 
 ## App marks (v7)
 
-Each service's mark is a 1930s enamelled badge. The six are cut from one
+Each service's mark is a 1930s enamelled badge. The seven are cut from one
 die, the way a cinema circuit's commissionaires wore one badge with their
 own house's device in it. The die is a plain turned gilt lip in six tones
 with one groove cut inside it, translucent enamel fired over an
@@ -1423,6 +1423,21 @@ motif.
   each with its claw. The perch's foot rim is fired in the curtain's own
   olive gold, a dye the drawing reads from `HUE`. Olive enamel over the
   page's lozenge lattice; a ticker-amber stone.
+- Tau Ceti HIIT: a runner's helmet on its collar, turned to the lamp with
+  the chin a little raised. The app trains its owner as a runner, a figure in
+  a pale shell with one bright visor, and the owner asked for the look of the
+  2026 Marathon: acid lime, magenta, bone and black in hard flat fields. The
+  mark takes that palette and none of the game's devices. The shell is one
+  solid lofted through the section of a full-face helmet (half width, reach
+  to the face, reach to the nape at each height, a little squarer than an
+  ellipse), and the visor, its gasket, the crown strip and the chin guard are
+  regions of that one skin, so they wrap it. The visor is a lens of its own
+  and takes the lamp along its head. The ear cup is turned, and on its face is
+  a four-pointed star for the star the app is named after. Neck, collar and
+  foot are turned about one axis. Chartreuse enamel over clous de Paris, the
+  small pyramids of a watch dial, set square like the pixels of the app's own
+  sky; a magenta tourmaline. The app's page wears the same helmet as a flat
+  three-colour favicon.
 
 Each mark also has a small cut, `#mark-<id>-s`, drawn from the same
 geometry with fewer planes and its struts and legs drawn heavier: nothing
@@ -1444,8 +1459,8 @@ screen every gate does. It is also the drawing for a 16, 32 or 48px
 favicon.
 
 The page carries every path to a tenth of a unit, in relative steps where
-those are shorter, which keeps the six marks and their small cuts to about
-305 KB of `index.html`, a quarter of it Arsenal's gun and carriage. A
+those are shorter, which keeps the seven marks and their small cuts to about
+375 KB of `index.html`, a quarter of it Arsenal's gun and carriage. A
 turned solid lays each tone as one path between two steps. They stay inline, so they are drawn in the page's
 first frame. The hall is served on 127.0.0.1 only, where the bytes cost
 nothing and a compressor's time does, so the page goes out as it is.
@@ -1635,13 +1650,19 @@ where, and take me there. The arches show one wing at a time and the Ledger
 keeps what is past; neither says it.
 
 - A bell to each service that is given one (`bell` in `server.py`), in either
-  wing, whichever is lit (R11). The owner keeps three (2026-12-22): Anime
-  Autopilot, the Press Room and Bourse. The Salon's are gilt and the Bureau's
+  wing, whichever is lit (R11). The owner keeps four (2026-12-22): Anime
+  Autopilot, Tau Ceti HIIT, the Press Room and Bourse. The Salon's are gilt and the Bureau's
   nickel, each with its service's fanlight glass as an enamel band.
 - What rings one is work standing in the service, by its own count (Bourse's
   orders to review), or with none, its unread dispatches. A count that asks
   nothing of anyone (shows airing) rings no bell. `callOf()` in `app.js` is
   the one place this is decided.
+- Tau Ceti's work is today's session. Its bell calls from midnight until one
+  is in (finished, or at least half cleared: the app's own rule for a day),
+  and at the hour the owner usually starts, the middle one of the last
+  fourteen sessions, the count goes from 1 to 2 so it rings once more and its
+  plate changes from TRAIN TODAY to TIME TO TRAIN. A session just finished
+  sends no dispatch: it is no news to the one who did it.
 - Four states. `quiet`: brass and a name. `calling`: lit from inside by
   night, its plate turned to oxblood enamel by day, with the count on it.
   `dark`: the metal dead and the word DARK. `checking`: the same, unnamed as
@@ -1773,7 +1794,7 @@ Endpoints:
 - `GET /api/status`: served **from adapter caches** (no on-demand probing):
   `{services: {id: {state: 'checking'|'open'|'dark', latency_ms, note}},
   generated, warm}`. `note` is a key the page letters (`qb_down`,
-  `daemon_stale`, `digest_stale`, `fallback`, `slow`); `slow` comes with
+  `daemon_stale`, `digest_stale`, `fallback`, `slow`, `phone_late`); `slow` comes with
   `latency_ms: null` on a gate that stays OPEN (see Robustness).
 - `GET /api/feed`: `{dispatches: [{id, origin, wing, kind, params, ts,
   url}], generated, warm}`
@@ -1781,7 +1802,7 @@ Endpoints:
   autopilot `{watching, airing}`, groundstation `{mods, pending}`, outreach
   `{invited, target}` plus `{ready, total}` while the queue is known,
   pressroom `{stories, sections, date}`, arsenal `{tools}`, bourse `{date,
-  orders}`. A source not read yet is `{}`, and so are Arsenal and Bourse
+  orders}`, tauceti `{plan, call, done, streak, tier}`. A source not read yet is `{}`, and so are Arsenal and Bourse
   while dark. The page prints no figure on a dark gate either way.
 - `GET /api/works`: host instrumentation for the west board:
   `{cpu:{pct,cores,threads}, mem:{pct,used_gb,total_gb}, gpu:{pct,used_gb,total_gb,
@@ -1801,6 +1822,15 @@ Endpoints:
   one GET per 15 min, or 120 s after a miss, since a service that is down
   stays down past one board poll, or at once when the cached forecast is
   dated for another local day; serialized on a lock.
+
+- `GET /tauceti/`: Tau Ceti HIIT's page, and its log: `GET
+  /api/tauceti/state` answers `{state, phone:{at, pending}}`; `POST` to the
+  same merges a copy of the log into it and answers with the whole; `POST
+  /api/tauceti/phone` does so and records that the phone's copy holds the
+  same. These two are the hub's only write routes. They take
+  `application/json` alone and refuse any `Origin` but the hub's own, so no
+  page on another site can reach them, and neither can take a session out.
+  `phone.at` over 12 hours old puts the note `phone_late` on the arch.
 
 Time contract: feed `ts` is **epoch milliseconds**. Normalization:
 Ground Station `ts*1000`; Autopilot ledger `ts*1000` (epoch seconds on the

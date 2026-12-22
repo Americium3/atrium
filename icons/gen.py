@@ -1,4 +1,4 @@
-"""The six app marks and their house curtains, from one source.
+"""The seven app marks and their house curtains, from one source.
 
 Each mark is a 1930s enamelled badge cut from one die: a plain turned gilt
 lip with one groove, translucent enamel fired over an engine-turned ground,
@@ -9,8 +9,8 @@ Inside the die each app carries one charge, seen from the same place (level
 with it or a few degrees above) and lit by the one key light, up and to the
 left: a desk globe on its stand, an earth station's dish, a shelf of bound
 volumes, a card gripped in a cubit arm, a field gun on its carriage laid
-with the gunner's square in its muzzle, a canary on its perch. Each stands
-on something of its own. Each is drawn from the real object, its geometry and
+with the gunner's square in its muzzle, a canary on its perch, a runner's
+helmet on its collar. Each stands on something of its own. Each is drawn from the real object, its geometry and
 proportions taken from photographs, never pieced together from circles and
 rectangles, and never lettered. Its form is then cut into three or four flat
 planes of tone along the key light, the way a woodcut or a Deco poster cuts
@@ -120,6 +120,12 @@ HUE = {
         'velvet': {'name': 'olive gold', 'onyx': '#73662b', 'ivory': '#9b8848'},
         'ink': 'sepia',
     },
+    'tauceti': {
+        'name': 'Tau Ceti HIIT', 'short': 'Tau Ceti',
+        'deep': '#2a3806', 'field': '#93b016', 'lit': '#cbe63c', 'pop': '#e0247c',
+        'velvet': {'name': 'chartreuse', 'onyx': '#596d13', 'ivory': '#7f9430'},
+        'ink': 'bottle',
+    },
 }
 # The inks a day card can be printed in, as palace-gates.css draws them.
 # None is the clock's blue: the quiet blue is a Prussian ink, and steel
@@ -131,7 +137,7 @@ INKS = {'oxblood': '#6a1d19', 'bottle': '#1d4633', 'prussian': '#173d4f', 'gunme
 HOUSE_VELVET = {'name': 'claret', 'onyx': '#c22b3b', 'ivory': '#c83a4a'}
 
 # The hall's own mark keeps its July drawing (a keystone on gold); it is not
-# one of the six and is not hung over any gate.
+# one of the seven and is not hung over any gate.
 ATRIUM = {'field': '#c9a227', 'deep': '#8a6c12', 'ink': '#1a1409', 'pop': '#fff8e1'}
 
 MARKS = list(HUE)                       # registry order
@@ -145,7 +151,8 @@ TARGETS = {
     'atrium':        str(ROOT / 'static' / 'brand'),
     'arsenal':       r'X:\A-Code\Github\arsenal\static\brand',
     # Bourse has no brand directory yet, and The Press Room never had one:
-    # their marks reach the hall only.
+    # their marks reach the hall only. Tau Ceti HIIT lives in this repository
+    # and its page carries its own favicon (static/tauceti/index.html).
 }
 SYMBOL_TARGETS = {
     'autopilot': r'X:\A-Code\Github\anime-rss-auto\static\index.html',
@@ -154,7 +161,7 @@ CHROME_BG = {'autopilot': '#1a0e06'}
 SPLASH_BG = {'atrium': '#0c0a07'}
 
 # --------------------------------------------------------------------------
-# Metals. One badge gilt for all six, fixed like the hall's --br brass, so a
+# Metals. One badge gilt for all seven, fixed like the hall's --br brass, so a
 # mark reads as its own object in a gold (Salon) or a nickel (Bureau) bezel.
 # Six tones: glaze, shade, body, crest, relief body, lip.
 # --------------------------------------------------------------------------
@@ -485,7 +492,7 @@ def facet_poly(outer, inner, pal=GILT, shade_all=0.0):
 
 
 # --------------------------------------------------------------------------
-# The die: shared by all six
+# The die: shared by all seven
 # --------------------------------------------------------------------------
 R_LIP, R_GROOVE, R_FIELD = 47.4, 43.6, 42.2
 C = 48.0
@@ -3510,6 +3517,188 @@ def subject_bourse(m, h, small=False):
 
 
 # --------------------------------------------------------------------------
+# Tau Ceti HIIT: the runner's helmet
+# --------------------------------------------------------------------------
+# The app trains its owner as a runner: a figure in a pale shell with one
+# bright visor, in the acid lime, magenta, bone and black of the shooter the
+# owner had in mind when they asked for it (Marathon, 2026). The charge is
+# that runner's helmet, an original one, on its collar, looking up into the
+# lamp. It carries none of that game's own devices.
+#
+# The shell is one solid, lofted through the section of a full-face helmet:
+# at every height half a width, a reach to the face and a reach to the nape,
+# rounded a little squarer than an ellipse, as a moulded shell is. The
+# visor, its gasket, the crown strip and the chin guard are regions of that
+# one skin, so they wrap it as they would the real thing. The ear cup is
+# turned, and on its face is the star the app is named for, the one light
+# in Cetus a runner would steer by.
+# (height, half width, reach to the face, reach to the nape)
+TAUCETI_SHELL = [(1.02, 0, 0, 0), (1.0, .20, .17, .26), (.94, .36, .40, .50), (.82, .53, .64, .74), (.62, .67, .82, .92),
+                 (.38, .75, .92, 1.01), (.12, .78, .96, 1.03), (-.14, .77, .95, .97), (-.38, .72, .93, .84),
+                 (-.60, .64, .90, .66), (-.80, .53, .84, .48), (-.94, .42, .74, .36), (-1.0, .30, .58, .24), (-1.02, 0, 0, 0)]
+TAUCETI_SQUARE = 2.25                                    # the section's superellipse: 2 is an ellipse
+TAUCETI_PLACE = (47.5, 39.0, 23.0, -42.0, -4.0)          # centre, scale, turn, and the chin a little raised
+TAUCETI_STAND = (48.5, 81.4)                             # the collar's foot
+TAUCETI_VISOR = (.10, 1.18, .225, .215)                  # height, half length round the shell, half depth, corner
+TAUCETI_BONE = ['#5d5f58', '#a9a99d', '#dedccf', '#faf8ee']
+TAUCETI_BONE_CUTS = [.1, .36, .74]
+TAUCETI_IRON = ['#0b0b0d', '#1b1c20', '#33353b', '#5d6067']
+TAUCETI_IRON_CUTS = [.16, .42, .76]
+TAUCETI_GLASS = ['#5a0a35', '#b0135f', '#ef2b83', '#ff9cc6']
+TAUCETI_GLASS_CUTS = [.2, .42, .86]
+TAUCETI_STAR = '#d6f04a'
+_TAUCETI = {}                                            # the lofted table and the traced skin, solved once
+
+
+def tauceti_loft(n=600, reach=40):
+    """The shell's three reaches by height: a monotone cubic through each
+    column of TAUCETI_SHELL, then softened along the height so the lamp's
+    isolines run clean over it."""
+    rows = TAUCETI_SHELL[::-1]
+    ys = [r[0] for r in rows]
+
+    def column(c):
+        vs = [r[c] for r in rows]
+        d = [(vs[i + 1] - vs[i]) / (ys[i + 1] - ys[i]) for i in range(len(ys) - 1)]
+        tan = [d[0]] + [0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in zip(d, d[1:])] + [d[-1]]
+        out, i = [], 0
+        for k in range(n + 1):
+            y = ys[0] + (ys[-1] - ys[0]) * k / n
+            while i < len(ys) - 2 and y > ys[i + 1]:
+                i += 1
+            h = ys[i + 1] - ys[i]
+            t = (y - ys[i]) / h
+            out.append(max(1e-3, (2 * t ** 3 - 3 * t * t + 1) * vs[i] + (t ** 3 - 2 * t * t + t) * h * tan[i]
+                           + (3 * t * t - 2 * t ** 3) * vs[i + 1] + (t ** 3 - t * t) * h * tan[i + 1]))
+        return out
+    cols = [column(c) for c in (1, 2, 3)]
+    table = []
+    for k in range(n + 1):
+        w = min(k, n - k, reach)
+        g = [math.exp(-(j / max(.6, w / 2.5)) ** 2 / 2) for j in range(-w, w + 1)]
+        table.append(tuple(sum(q * col[k + j - w] for j, q in enumerate(g)) / sum(g) for col in cols))
+    return ys[0], ys[-1], table
+
+
+def tauceti_skin(x, y, z):
+    """Under zero inside the shell, over it outside."""
+    if 'loft' not in _TAUCETI:
+        _TAUCETI['loft'] = tauceti_loft()
+    y0, y1, table = _TAUCETI['loft']
+    u = (y - y0) / (y1 - y0) * (len(table) - 1)
+    if u <= 0 or u >= len(table) - 1:
+        return 3 + abs(y)
+    a, b, k = table[int(u)], table[int(u) + 1], u - int(u)
+    w = a[0] + (b[0] - a[0]) * k
+    i = 1 if z > 0 else 2
+    r = a[i] + (b[i] - a[i]) * k
+    return ((abs(x) / w) ** TAUCETI_SQUARE + (abs(z) / r) ** TAUCETI_SQUARE) ** (1 / TAUCETI_SQUARE) - 1
+
+
+def tauceti_at(v, px, py):
+    """What the eye meets at a point of the mark: how far inside the shell
+    the ray passes (under zero is a hit), the point of the shell, and its
+    normal in the view. A ray that misses gives the point it passed nearest,
+    so a region drawn on the skin runs on past the outline, where the
+    outline's own clip cuts it clean."""
+    key = (round(px, 4), round(py, 4))
+    if key in _TAUCETI:
+        return _TAUCETI[key]
+    x, y = (px - v.cx) / v.s, (v.cy - py) / v.s
+
+    def world(z):
+        b, c = y * v.cp_ + z * v.sp_, z * v.cp_ - y * v.sp_
+        return (x * v.cy_ - c * v.sy_, b, x * v.sy_ + c * v.cy_)
+    low, near, hit, last, n = 9.0, 0.0, None, 1.5, 30
+    for i in range(n + 1):
+        z = 1.5 - 3.0 * i / n
+        g = tauceti_skin(*world(z))
+        if g < low:
+            low, near = g, z
+        if g < 0 and hit is None:
+            a, b = last, z
+            for _ in range(16):
+                mid = (a + b) / 2
+                if tauceti_skin(*world(mid)) < 0:
+                    b = mid
+                else:
+                    a = mid
+            hit = b
+        last = z
+    p = world(near if hit is None else hit)
+    e = .03
+    grad = tuple(tauceti_skin(*(c + (e if j == i else 0) for j, c in enumerate(p)))
+                 - tauceti_skin(*(c - (e if j == i else 0) for j, c in enumerate(p))) for i in range(3))
+    _TAUCETI[key] = (low, p, v.nrm(S.norm(grad)))
+    return _TAUCETI[key]
+
+
+def tauceti_visor(p):
+    """Signed distance from the visor's edge along the skin, the azimuth, and
+    how far up the glass (-1 its foot, 1 its head). It dips a little to the
+    face, as a visor cut for a brow does."""
+    height, hu, hv, r = TAUCETI_VISOR
+    phi = math.atan2(p[0], p[2])
+    up = p[1] - height + .05 * math.cos(phi)
+    a, b = abs(phi * .92) - hu + r, abs(up) - hv + r
+    return math.hypot(max(a, 0), max(b, 0)) + min(max(a, b), 0) - r, phi, up / hv
+
+
+def subject_tauceti(m, h, small=False):
+    """A runner's helmet on its collar, turned to the lamp with the chin a
+    little raised: one charge, and the face behind the visor nobody's."""
+    cx, cy, k, yaw, pitch = TAUCETI_PLACE
+    v = S.View(cx, cy, k, yaw=yaw, pitch=pitch)
+    step = .7 if small else .5
+    box = (cx - 1.25 * k, cy - 1.2 * k, cx + 1.25 * k, cy + 1.2 * k)
+    sil = S.region_d(lambda x, y: tauceti_at(v, x, y)[0], box, step, .06)
+
+    # the collar and the neck, turned about one upright axis
+    vs = S.View(TAUCETI_STAND[0], TAUCETI_STAND[1], k, yaw=0, pitch=PITCH)
+    rim = [vs.proj((1.02 * math.cos(2 * math.pi * i / 60), 0, 1.02 * math.sin(2 * math.pi * i / 60)))[:2] for i in range(60)]
+    m.add(shadow(poly_d(rim), 1.2, 1.4, .5))
+    m.add(shadow(sil, 1.2, 1.6, .5))
+    iron, bone, glass = ((TAUCETI_IRON, TAUCETI_IRON_CUTS), (TAUCETI_BONE, TAUCETI_BONE_CUTS), (TAUCETI_GLASS, TAUCETI_GLASS_CUTS))
+    for prof, (tones, cuts) in (
+            ([(0, .10, 1.02, 1.02), (.10, .16, 1.02, .95)], iron),
+            ([(.16, .34, .95, .76), (.34, .44, .76, .62)], bone),
+            ([(.44, .56, .60, .60)], glass),
+            ([(.56, .68, .47, .50), (.68, .70, .46, .46), (.70, .82, .47, .49), (.82, .84, .45, .45), (.84, 1.1, .46, .48)], iron)):
+        m.add(bourse_turn(vs, 'y', prof, tones, cuts, small=small))
+
+    # the shell, and what is let into its skin
+    def light(x, y):
+        return lam(tauceti_at(v, x, y)[2])
+
+    def through(x, y):
+        # the glass is a lens of its own: round the head, and over from head to foot
+        _, phi, up = tauceti_visor(tauceti_at(v, x, y)[1])
+        e = max(-1, min(1, up)) * 1.05
+        return lam(v.nrm((math.sin(phi) * math.cos(e), math.sin(e), math.cos(phi) * math.cos(e))))
+    m.add(planes(m, 'shell', sil, light, box, bone[0], bone[1], step, .12))
+    clip = m.clip('head', '<path d="%s"/>' % sil)
+    m.add('<g clip-path="%s">' % clip)
+    for name, edge, (tones, cuts), lit in (
+            ('strip', lambda p: max(abs(p[0]) - .13, .30 - p[1]), iron, light),
+            ('chin', lambda p: p[1] + .50 + .20 * math.cos(math.atan2(p[0], p[2])), iron, light),
+            ('gasket', lambda p: tauceti_visor(p)[0] - .07, iron, light),
+            ('visor', lambda p: tauceti_visor(p)[0], glass, through)):
+        d = S.region_d(lambda x, y: edge(tauceti_at(v, x, y)[1]), box, step, .05)
+        m.add(planes(m, name, d, lit, box, tones, cuts, step, .1))
+    m.add('</g>')
+
+    # the ear cup, turned about the axis through both ears, and its star
+    o = v.proj((.74, -.10, -.30))
+    ve = S.View(o[0], o[1], k, yaw=yaw, pitch=pitch)
+    m.add(bourse_turn(ve, 'x', [(0, .12, .30, .30), (.12, .16, .30, .25)], iron[0], iron[1], cap=False, small=small))
+
+    def on_cup(r, a):
+        return ve.proj((.16, r * math.cos(a), r * math.sin(a)))[:2]
+    m.add('<path d="%s" fill="%s"/>' % (S.pts_d([on_cup(.25, a * math.pi / 24) for a in range(48)]), TAUCETI_IRON[2]))
+    m.add('<path d="%s" fill="%s"/>' % (S.pts_d([on_cup(.062 if i % 2 else .21, i * math.pi / 4) for i in range(8)]), TAUCETI_STAR))
+
+
+# --------------------------------------------------------------------------
 # The enamel: each app's colour fired over its own engine turning
 # --------------------------------------------------------------------------
 def enamel_glaze(m, h):
@@ -3587,6 +3776,16 @@ def ground_lattice(m, h):
             'translate(48 51)')
 
 
+def ground_hobnail(m, h):
+    """Tau Ceti: clous de Paris, the little pyramids a watch dial is turned
+    with, set square like the pixels of the app's own sky."""
+    enamel_glaze(m, h)
+    q, e = 2.2, .3
+    turning(m, q, q, '<path d="%s" fill="%s" fill-opacity=".24"/><path d="%s" fill="%s" fill-opacity=".14"/>'
+            % (poly_d([(e, e), (q - e, e), (q / 2, q / 2)]), h['lit'],
+               poly_d([(q - e, e), (q - e, q - e), (e, q - e)]), h['deep']), 'rotate(45 48 48)')
+
+
 SUBJECTS = {
     'autopilot': (ground_barleycorn, subject_autopilot, 'round'),
     'groundstation': (ground_lined, subject_groundstation, 'round'),
@@ -3594,6 +3793,7 @@ SUBJECTS = {
     'pressroom': (ground_halftone, subject_pressroom, 'round'),
     'arsenal': (ground_perlage, subject_arsenal, 'round'),
     'bourse': (ground_lattice, subject_bourse, 'round'),
+    'tauceti': (ground_hobnail, subject_tauceti, 'round'),
 }
 # Each charge sits inside a circle of about 39 units, so the enamel shows
 # all round it and nothing is cropped by the fillet. A charge can be laid by
