@@ -1,1 +1,286 @@
-/* The living house (DESIGN.md v8): the masthead and the marquee. */
+/* The living house (DESIGN.md v8): the masthead and the marquee.
+   What living-masthead.js moves is drawn here, each part in its resting
+   state, which is out of sight: a part whose animation never runs shows
+   nothing. The bulbs' overlays keep the bulbs' own pitch (13 units) and
+   radius, so they light the lamps that are there and not beside them. */
+
+.fx.lm { position: absolute; pointer-events: none; }
+/* Nothing here has a still counterpart: with motion reduced, or in the
+   system's own colours, the masthead is the one that was drawn. */
+:root[data-motion="reduced"] .fx.lm { display: none; }
+@media (forced-colors: active) { .fx.lm { display: none; } }
+
+/* ==========================================================================
+   THE MARQUEE'S BULBS
+   ========================================================================== */
+/* ----- The swell: three standing drawings that take turns ----------------- */
+.mq-lamps { inset: 0; opacity: var(--lamp-on); }
+.mq-swell {
+  inset: 0;
+  background-size: calc(312px * var(--ui)) 100%;   /* 24 bulbs, one wave */
+  background-repeat: repeat-x;
+  opacity: 0;
+}
+
+/* ----- The run: a window of light, and the bulbs it passes ---------------- */
+.mq-run {
+  top: 0; bottom: 0; left: 0; width: calc(260px * var(--ui));
+  overflow: hidden;
+  opacity: 0;
+  /* a head with a tail behind it */
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.55) 45%, #000 74% 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.55) 45%, #000 74% 92%, transparent);
+}
+.mq-run.back {
+  -webkit-mask-image: linear-gradient(270deg, transparent, rgba(0, 0, 0, 0.55) 45%, #000 74% 92%, transparent);
+  mask-image: linear-gradient(270deg, transparent, rgba(0, 0, 0, 0.55) 45%, #000 74% 92%, transparent);
+}
+.mq-hot {
+  top: 0; bottom: 0; left: 0; width: var(--mq-w, 100%);
+  background:
+    radial-gradient(circle calc(8.4px * var(--ui)) at 50% 50%, #fff 0 46%, rgba(255, 240, 200, 0.96) 58%,
+      rgba(255, 204, 122, 0.62) 76%, rgba(255, 178, 84, 0.18) 100%)
+    0 50% / calc(13px * var(--ui)) 100% repeat-x;
+}
+/* By day the bulbs are out, and what passes along them is the sun in their
+   glass: a hard point high on each envelope and its caustic at the foot. */
+:root[data-theme="ivory"] .mq-hot {
+  background:
+    radial-gradient(circle calc(2.3px * var(--ui)) at 41% 38%, #fff 0 58%, rgba(255, 255, 255, 0) 100%)
+      0 50% / calc(13px * var(--ui)) 100% repeat-x,
+    radial-gradient(circle calc(4.2px * var(--ui)) at 50% 50%, rgba(255, 251, 236, 0.72) 0 40%, rgba(255, 246, 218, 0.5) 80%, rgba(255, 246, 218, 0) 100%)
+      0 50% / calc(13px * var(--ui)) 100% repeat-x;
+}
+/* The day's idle glint is always on its way or parked off the row's end. */
+.mq-glint { opacity: 1; translate: -100% 0; }
+:root[data-theme="onyx"] .mq-glint { display: none; }
+
+/* ----- The dip: the bulbs with the current cut ---------------------------- */
+.mq-dip {
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(circle calc(5px * var(--ui)) at 50% 50%, #8a5a24 0 22%, #5b3812 55%, #3a240c 82%, rgba(30, 18, 6, 0) 100%)
+      0 50% / calc(13px * var(--ui)) 100% repeat-x,
+    linear-gradient(rgba(12, 7, 2, 0.55), rgba(12, 7, 2, 0.55));
+}
+:root[data-theme="ivory"] .mq-dip { display: none; }
+
+/* ----- The three bulbs in each return ------------------------------------- */
+.mq-end { top: 0; bottom: 0; width: calc(22px * var(--ui)); z-index: 3; }
+.mq-end-l { left: 0; }
+.mq-end-r { right: 0; }
+.mq-bulb {
+  left: 50%; top: 50%;
+  width: calc(20px * var(--ui)); height: calc(20px * var(--ui));
+  margin: calc(-10px * var(--ui)) 0 0 calc(-10px * var(--ui));
+  background: radial-gradient(circle closest-side, #fff 0 34%, rgba(255, 238, 196, 0.95) 48%, rgba(255, 200, 116, 0.5) 66%, rgba(255, 178, 84, 0) 100%);
+  opacity: 0;
+}
+.mq-bulb:first-child { top: 16.6%; }
+.mq-bulb:last-child { top: 83.4%; }
+:root[data-theme="ivory"] .mq-bulb {
+  background:
+    radial-gradient(circle calc(2.6px * var(--ui)) at 41% 40%, #fff 0 60%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle calc(5px * var(--ui)) at 50% 50%, rgba(255, 251, 236, 0.75) 0 50%, rgba(255, 246, 218, 0) 100%);
+}
+
+/* ----- The chase's figures ------------------------------------------------
+   Each is a tile of n bulbs, laid from one tile left of the row so that a
+   step either way is a whole number of pitches. A bulb is one gradient the
+   width of the tile, set down at its own place by its background position:
+   --on burns full, --off is the same bulb with its lamp out, and the comet's
+   tail cools between them. A chase is seen by its dark bulbs as much as by
+   its bright ones: against a row burning evenly, brighter alone was lost. */
+.t-chase {
+  --p: calc(13px * var(--ui));
+  --on: radial-gradient(circle calc(7.4px * var(--ui)) at calc(6.5px * var(--ui)) 50%,
+    #fff 0 46%, rgba(255, 240, 204, 0.95) 58%, rgba(255, 204, 124, 0.5) 74%, rgba(255, 184, 92, 0) 100%);
+  --off: radial-gradient(circle calc(5px * var(--ui)) at calc(6.5px * var(--ui)) 50%,
+    rgba(150, 88, 30, 0.72) 0 24%, rgba(112, 62, 18, 0.78) 80%, rgba(80, 44, 12, 0) 100%);
+}
+#ticker[data-fig] .t-chase { background-repeat: repeat-x; }
+#ticker[data-fig="thirds"] .t-chase {
+  background-image: var(--on), var(--off), var(--off);
+  background-position: 0 50%, var(--p) 50%, calc(var(--p) * 2) 50%;
+  background-size: calc(var(--p) * 3) 100%;
+}
+#ticker[data-fig="wink"] .t-chase {
+  left: calc(var(--p) * -2);
+  background-image: var(--on), var(--off);
+  background-position: 0 50%, var(--p) 50%;
+  background-size: calc(var(--p) * 2) 100%;
+}
+/* the two rows wink across each other */
+#ticker[data-fig="wink"] .t-bot .t-chase { background-position: var(--p) 50%, 0 50%; }
+#ticker[data-fig="blocks"] .t-chase {
+  left: calc(var(--p) * -8);
+  background-image: var(--on), var(--on), var(--on), var(--on), var(--off), var(--off), var(--off), var(--off);
+  background-position: 0 50%, var(--p) 50%, calc(var(--p) * 2) 50%, calc(var(--p) * 3) 50%,
+    calc(var(--p) * 4) 50%, calc(var(--p) * 5) 50%, calc(var(--p) * 6) 50%, calc(var(--p) * 7) 50%;
+  background-size: calc(var(--p) * 8) 100%;
+}
+#ticker[data-fig="comet"] .t-chase {
+  --t1: radial-gradient(circle calc(6px * var(--ui)) at calc(6.5px * var(--ui)) 50%,
+    #fff 0 38%, rgba(255, 232, 180, 0.9) 60%, rgba(255, 196, 110, 0) 100%);
+  --t2: radial-gradient(circle calc(5px * var(--ui)) at calc(6.5px * var(--ui)) 50%,
+    rgba(255, 226, 164, 0.7) 0 50%, rgba(255, 190, 100, 0.5) 80%, rgba(255, 180, 90, 0) 100%);
+  --t3: radial-gradient(circle calc(5px * var(--ui)) at calc(6.5px * var(--ui)) 50%,
+    rgba(236, 160, 70, 0.62) 0 50%, rgba(206, 126, 44, 0.62) 80%, rgba(180, 104, 30, 0) 100%);
+  --t4: radial-gradient(circle calc(5px * var(--ui)) at calc(6.5px * var(--ui)) 50%,
+    rgba(190, 114, 42, 0.68) 0 50%, rgba(152, 88, 28, 0.7) 80%, rgba(120, 66, 18, 0) 100%);
+  left: calc(var(--p) * -12);
+  background-image: var(--on), var(--t1), var(--t2), var(--t3), var(--t4),
+    var(--off), var(--off), var(--off), var(--off), var(--off), var(--off), var(--off);
+  /* The head leads: the top row runs right, so its tail lies to the left. */
+  background-position: calc(var(--p) * 11) 50%, calc(var(--p) * 10) 50%, calc(var(--p) * 9) 50%, calc(var(--p) * 8) 50%,
+    calc(var(--p) * 7) 50%, calc(var(--p) * 6) 50%, calc(var(--p) * 5) 50%, calc(var(--p) * 4) 50%,
+    calc(var(--p) * 3) 50%, calc(var(--p) * 2) 50%, var(--p) 50%, 0 50%;
+  background-size: calc(var(--p) * 12) 100%;
+}
+#ticker[data-fig="comet"] .t-bot .t-chase {
+  background-position: 0 50%, var(--p) 50%, calc(var(--p) * 2) 50%, calc(var(--p) * 3) 50%,
+    calc(var(--p) * 4) 50%, calc(var(--p) * 5) 50%, calc(var(--p) * 6) 50%, calc(var(--p) * 7) 50%,
+    calc(var(--p) * 8) 50%, calc(var(--p) * 9) 50%, calc(var(--p) * 10) 50%, calc(var(--p) * 11) 50%;
+}
+
+/* ----- The crawl's brake --------------------------------------------------
+   The band used to stop dead under a pointer. The script brakes it now, so
+   the sheet's own hold stands aside for a pointer; a keyboard reader's hold
+   is still the sheet's, and still at once. */
+#ticker.rolling.coasts[data-reader]:not(:focus-visible) .t-track { animation-play-state: running; }
+
+/* ==========================================================================
+   THE FASCIA
+   ========================================================================== */
+/* The board's light on the stone it hangs on, spent before the lettering. */
+.mf-lift {
+  left: 0; right: 0; bottom: 0; height: calc(var(--mast-drop, 0px) + 30px * var(--ui));
+  background: linear-gradient(0deg, rgba(255, 176, 88, 0.42), rgba(255, 170, 82, 0.34) 62%, rgba(255, 160, 74, 0.12) 82%, rgba(255, 150, 66, 0));
+  opacity: 0;
+}
+:root[data-theme="ivory"] .mf-lift { display: none; }
+
+/* The lantern's light on the stone behind it, and the beams that turn in it.
+   Both hang on the lantern's own centre: --sill is its height over the
+   masthead's foot, and the fascia runs on past that by --mast-drop. */
+.mf-halo {
+  left: 50%; bottom: calc(1px + var(--mast-drop, 0px) + var(--sill, 30px) - 80px * var(--ui));
+  width: calc(400px * var(--ui)); height: calc(160px * var(--ui));
+  margin-left: calc(-200px * var(--ui));
+  background: radial-gradient(closest-side, rgba(255, 184, 98, 0.42), rgba(255, 164, 78, 0.20) 45%, rgba(255, 150, 66, 0.06) 75%, rgba(255, 150, 66, 0));
+  opacity: 0;
+}
+:root[data-theme="ivory"] .mf-halo {
+  background: radial-gradient(closest-side, rgba(255, 254, 248, 0.95), rgba(255, 252, 240, 0.5) 50%, rgba(255, 252, 240, 0));
+}
+.mf-beams {
+  left: 50%; bottom: calc(1px + var(--mast-drop, 0px) + var(--sill, 30px));
+  width: 0; height: 0;
+  opacity: 0.5;
+}
+/* White light on white stone needs most of its strength to be seen at all. */
+:root[data-theme="ivory"] .mf-beams { opacity: 0.85; }
+.mb-arm { left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.mb {
+  left: 0; top: calc(var(--reach, 0px) * -0.105);
+  width: var(--reach, 0px); height: calc(var(--reach, 0px) * 0.21);
+  background: var(--beam) 0 0 / 100% 100% no-repeat;
+  transform-origin: 0 50%;
+}
+#masthead:has(.m-crown.stowed) :is(.mf-halo, .mf-beams) { display: none; }
+
+/* ----- The bright point along the two mouldings ---------------------------
+   A highlight and not a glow: it lies on the bead and never leaves the
+   moulding's own height. It is the leaf's own metal, whichever wing's. */
+.mf-gleam, .mu-gleam {
+  top: 0; left: 0; width: calc(360px * var(--ui)); height: calc(7px * var(--ui));
+  opacity: 0;
+  background:
+    radial-gradient(12% 34% at 50% 28%, #fff 0 30%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(50% 52% at 50% 32%, color-mix(in srgb, var(--lead-5) 45%, #fff) 0 10%, transparent 100%);
+}
+.mu-slot { inset: 0; overflow: hidden; }
+.mu-gleam {
+  background:
+    radial-gradient(12% 30% at 50% 34%, #fff 0 30%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(50% 40% at 50% 36%, color-mix(in srgb, var(--lead-5) 45%, #fff) 0 10%, transparent 100%);
+}
+
+/* ==========================================================================
+   THE CROWN
+   ========================================================================== */
+/* Laid over what shows of the fanlight: 37.5 units either side of the axis,
+   and from the soffit of the front arch at 55 down to 92, in the crown's 220
+   by 116 drawing. Above that the arches stand in front of the glass, and
+   gilt does not glow. */
+.mc-lit { inset: 0; }
+.mc-core, .mc-pane {
+  left: 33%; right: 33%; top: 51%; bottom: 17.2%;
+  border-radius: 50% 50% 0 0 / 9% 9% 0 0;
+}
+.mc-core {
+  background: radial-gradient(64% 92% at 50% 48%, rgba(255, 250, 232, 0.92), rgba(255, 228, 168, 0.60) 50%, rgba(255, 190, 100, 0.16) 100%);
+  opacity: 0;
+}
+.mc-hot {
+  left: 8%; right: 8%; top: -14%; bottom: -12%;
+  background: radial-gradient(closest-side, rgba(255, 252, 240, 0.95), rgba(255, 232, 178, 0.62) 30%, rgba(255, 190, 104, 0.24) 60%, rgba(255, 170, 84, 0));
+  transform-origin: 50% 60%;
+  opacity: 0;
+}
+.mc-pane { overflow: hidden; }
+:root[data-theme="onyx"] .mc-pane { display: none; }
+.mc-shine {
+  inset: 0;
+  background: linear-gradient(108deg, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0.62) 42%, rgba(255, 255, 255, 0.30) 52%, rgba(255, 255, 255, 0.50) 58%, rgba(255, 255, 255, 0) 74%);
+  translate: -130% 0;
+}
+
+/* ==========================================================================
+   THE WORD
+   ==========================================================================
+   The same word as the drawn faces, in the same place and cut to one
+   letter: the face as it is when a lamp is on it. It stands over both
+   faces, so it needs an order of its own; the nickel one comes last. */
+.wm-face {
+  left: 0; top: 0; z-index: 1;
+  white-space: nowrap;
+  transform: translateY(-0.045em);
+  clip-path: inset(-0.3em calc(100% - var(--cr, 0em)) -0.3em var(--cl, 0em));
+  color: transparent;
+  text-shadow: none;
+  -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(180deg, #ffdf8e 6%, #fff1c6 34%, #fffdf4 62%, #fff 82%, #ffe7ae 100%);
+  opacity: 0;
+}
+.wm-face::before { content: "ATRIUM" / ""; }
+:root[data-wing="bureau"] .wm-face { background-image: linear-gradient(180deg, #d9dde0 6%, #f3f4f3 34%, #fff 62% 84%, #e6e6e2 100%); }
+/* By day it is the sun on the leaf, and the metal keeps its colour: a white
+   letter on white marble would go out instead of lighting. */
+:root[data-theme="ivory"] .wm-face { background-image: linear-gradient(180deg, #fff0bd 6%, #f7cf6c 32%, #e2a63a 60%, #f0be58 82%, #b87a1e 100%); }
+:root[data-theme="ivory"][data-wing="bureau"] .wm-face { background-image: linear-gradient(180deg, #fff 6%, #dfe2e2 32%, #a9adae 60%, #cfd2d2 82%, #82868a 100%); }
+
+/* ==========================================================================
+   THE MEDALLIONS
+   ========================================================================== */
+/* The parts the script turns, all about the medallion's own centre. */
+.hatch-knurl, .hatch-housing, #prefs-btn .md-bezel, #monogram .md-guilloche, #monogram .md-glint {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+}
+/* The jewel's answer to a dispatch: a flash in the stone and one ring. */
+.lj-flash {
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0 22%, rgba(255, 226, 158, 0.85) 38%, rgba(255, 168, 66, 0.35) 64%, rgba(255, 150, 50, 0));
+  opacity: 0;
+}
+.lj-ring {
+  inset: calc(-1px * var(--ui));
+  border-radius: 50%;
+  border: calc(1.1px * var(--ui)) solid #ffcf86;
+  opacity: 0;
+}
+:root[data-theme="ivory"] .lj-flash { background: radial-gradient(closest-side, #fff 0 34%, rgba(255, 250, 232, 0.7) 52%, rgba(255, 250, 232, 0)); }
+:root[data-theme="ivory"] .lj-ring { border-color: #b4641a; }

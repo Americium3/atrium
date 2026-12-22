@@ -878,35 +878,69 @@ function layoutFloorAtRest() {
 /* ==========================================================================
    THE MARQUEE'S CHASER
    ==========================================================================
-   Every third bulb burns brighter and the pattern steps one bulb pitch at a
-   time: the chase layer is a strip rasterised once (will-change), moved in
-   whole pitches by a data attribute three times a second, never an
-   animation asking for sixty frames. It runs only when the board has
-   something new to announce: with nothing unread the band stands still and
-   so do its bulbs, all burning evenly. Night and full motion only, and
-   never in a hidden tab. */
+   The chase layer is a strip rasterised once (will-change), moved in whole
+   bulb pitches by a timer, never an animation asking for sixty frames. It
+   runs only when the board has something new to announce: with nothing
+   unread there is only the slow swell every night has (living-masthead.js).
+   Night and full motion only, and never in a hidden tab.
+
+   A sign painter never sets one chase and walks away, so the band has a
+   programme: each figure is a tile of n bulbs (its lamps are drawn in
+   living-masthead.css under data-fig), a step every ms, and a direction for
+   each row. Between two figures the pattern goes out for a breath and the
+   bulbs burn evenly, so no figure is ever seen cutting into another. */
+var FIGURES = [
+  { name: 'thirds', n: 3, ms: 300, top: 1, bot: -1, steps: 24 },
+  { name: 'comet', n: 12, ms: 110, top: 1, bot: -1, steps: 60 },
+  { name: 'thirds', n: 3, ms: 300, top: -1, bot: 1, steps: 18 },
+  { name: 'blocks', n: 8, ms: 210, top: 1, bot: 1, steps: 32 },
+  { name: 'wink', n: 2, ms: 460, top: 1, bot: 1, steps: 12 }
+];
+var CHASE_BREATH = 900;
 function chaser() {
   var tk = $('#ticker'), track = $('#ticker-track');
   if (!tk || !track) return;
-  var timer = null, k = 0;
+  var rows = [$('.t-top .t-chase', tk), $('.t-bot .t-chase', tk)];
+  var timer = null, f = 0, k = 0;
   // Not behind the curtain either: the entrance's house beat chases the
   // bulbs once, and a steady chase already stepping under the curtain left
   // that sweep running over the every-third-bulb pattern.
   function wanted() {
-    return !document.hidden && root.dataset.motion === 'full' && root.dataset.theme === 'onyx' &&
+    return window.Motion.awake() && root.dataset.theme === 'onyx' &&
       root.dataset.entered === 'yes' && !!track.querySelector('.t-new');
   }
+  function put(i, way, n) {
+    // The strip starts one tile to the left of the row, so every step of
+    // either direction is a whole number of pitches between 0 and n - 1.
+    var at = ((way * k) % n + n) % n;
+    if (rows[i]) rows[i].style.transform = 'translateX(calc(13px * var(--ui) * ' + at + '))';
+  }
   function step() {
-    k = (k + 1) % 3;
-    tk.dataset.chase = String(k);
+    var g = FIGURES[f];
+    if (k >= g.steps) {
+      tk.removeAttribute('data-chase');
+      f = (f + 1) % FIGURES.length;
+      k = 0;
+      timer = setTimeout(step, CHASE_BREATH);
+      return;
+    }
+    if (!k) tk.dataset.fig = g.name;
+    k++;
+    put(0, g.top, g.n);
+    put(1, g.bot, g.n);
+    tk.dataset.chase = String(k % 3);
+    timer = setTimeout(step, g.ms);
   }
   function sync() {
     if (wanted()) {
-      if (!timer) { step(); timer = setInterval(step, 300); }
-    } else {
-      if (timer) { clearInterval(timer); timer = null; }
-      if (tk.hasAttribute('data-chase')) tk.removeAttribute('data-chase');
+      if (!timer) step();
+      return;
     }
+    if (timer) { clearTimeout(timer); timer = null; }
+    // Behind a scrim or in a hidden tab the pattern only stands still. It
+    // goes out when there is nothing left for it to say.
+    var nothing = root.dataset.theme !== 'onyx' || root.dataset.motion !== 'full' || !track.querySelector('.t-new');
+    if (nothing && tk.hasAttribute('data-chase')) tk.removeAttribute('data-chase');
   }
   if (window.MutationObserver) {
     // the board is rebuilt whole today; a dispatch marked read in place
@@ -915,6 +949,15 @@ function chaser() {
     new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion', 'data-entered'] });
   }
   document.addEventListener('visibilitychange', sync);
+  ['live', 'ledger', 'prefs'].forEach(function (name) { window.Motion.hear(name, sync); });
+  // News just in is announced with the comet, whatever was running.
+  window.Motion.hear('dispatch', function () {
+    clearTimeout(timer);
+    timer = null;
+    f = 1;
+    k = 0;
+    sync();
+  });
   sync();
 }
 
