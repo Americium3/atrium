@@ -5,7 +5,7 @@
 .fx-light {
   position: absolute;
   left: calc(50% - 50vw); width: 100vw;
-  top: 0; height: calc(100% + var(--hall-foot, 0px));
+  top: calc(var(--air) * -1); height: calc(var(--air) + 100% + var(--hall-foot, 0px));
   z-index: 1;
   pointer-events: none;
 }

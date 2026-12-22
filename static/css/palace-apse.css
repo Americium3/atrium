@@ -7,12 +7,12 @@
    screen; --run, how long each is; --depth, how far off the eye stands;
    --eye, how high above the floor line; --near, how much larger things are
    drawn at the near walls than at the clock. */
-#concourse { --wall-h: calc(var(--pad-top) + var(--stage-h)); --ui0: var(--ui); }
+#concourse { --wall-h: calc(var(--air) + var(--pad-top) + var(--stage-h)); --ui0: var(--ui); }
 #backwall {
   z-index: 1;          /* the near walls' feet stand in front of the floor */
   perspective: var(--depth, none);
   perspective-origin: var(--axis, 50%) calc(100% - var(--eye, 0px));
-  /* The near courses rise behind the marquee and are not seen over it. */
+  /* The near courses rise behind the canopy and are not seen over it. */
   clip-path: inset(0 0 -50vh);
 }
 .wall-fold { position: absolute; top: 0; bottom: 0; }

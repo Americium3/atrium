@@ -322,7 +322,7 @@ svg { display: block; }
 /* The hall is signage and scenery. A stray drag across it painted the
    browser's blue selection boxes over the engraved gate faces. Text worth
    copying (a DARK gate's launcher path) opts back in where it is drawn. */
-#masthead, #ticker, #concourse, #signal-desk { user-select: none; }
+#masthead, #bells, #concourse, #signal-desk { user-select: none; }
 /* Wing-neutral (the wing metal is reserved for exactly three surfaces). */
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* The lever's ring sits on bronze, which on ivory is a dark mid-tone the
@@ -351,9 +351,6 @@ svg { display: block; }
   color: var(--ink);
 }
 #keyplate[hidden] { display: none; }
-/* The plate lies exactly on the band. Called up while the band holds the
-   caret, it carries the band's ring, or the focus would show nowhere. */
-body:has(#ticker:focus-visible) #keyplate { outline: 2px solid var(--focus); outline-offset: 3px; }
 .kp-title {
   font-size: calc(12px * var(--ui)); letter-spacing: 0.28em;
   color: var(--gold-text);
@@ -470,10 +467,13 @@ html[lang="zh"] .display { letter-spacing: 0.26em; }
   overflow-y: clip;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  /* The room runs up to the canopy: the wall behind the bells is the
+     concourse's own (#backwall), stood taller by their strip. */
+  --air: calc(60px * var(--ui));
+  grid-template-rows: auto var(--air) minmax(0, 1fr);
   grid-template-areas:
     "masthead"
-    "ticker"
+    "bells"
     "concourse";
 }
 /* Suppressed loads only — a played entrance flipping data-entered later
@@ -612,63 +612,6 @@ html[data-boot="suppressed"] #hall { animation: hall-fade 0.3s var(--ease-out) b
   60%  { transform: scale(1.28); }
   100% { transform: scale(1); }
 }
-
-/* ----- Ticker (status band; double rules live here) ---------------------- */
-#ticker {
-  grid-area: ticker;
-  position: relative;
-  margin-top: 14px;
-  padding: 7px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
-  white-space: nowrap;
-}
-#ticker::before, #ticker::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 1px;
-  background-color: var(--line);
-}
-#ticker::before { top: 3px; }
-#ticker::after { bottom: 3px; }
-.t-track {
-  display: inline-block;
-  font-size: calc(13px * var(--ui));
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-#ticker.rolling .t-track {
-  animation: marquee var(--t-dur, 40s) linear infinite;
-  will-change: transform;
-}
-/* The hold for focus is for a keyboard reader. A mouse click also parks
-   focus on the band, and :focus-within kept it frozen, with no ring to say
-   why, until the reader clicked somewhere else (PT-6). The hold for the
-   pointer is a mouse or a pen resting on the band (data-reader, app.js),
-   not :hover, which a tap leaves stuck on the band (PT-12). */
-#ticker.rolling[data-reader] .t-track,
-#ticker.rolling:focus-visible .t-track { animation-play-state: paused; }
-#ticker.static { text-align: center; }
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-/* Reduced motion: the band is set in pages stacked in one cell, and turns
-   them with a slow crossfade. Opacity only, so every page stays in the
-   accessibility tree and the band is heard whole. */
-#ticker.paged { text-align: center; }
-#ticker.paged .t-track { display: grid; width: 100%; }
-.t-page {
-  grid-area: 1 / 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-.t-page.on { opacity: 1; }
-.t-sep { color: var(--gold); padding: 0 14px; }
-/* The loop's second copy; aria-hidden, and layout-neutral. */
-.t-twin { display: inline; }
-.t-new { color: var(--gold-text); }
 
 /* ==========================================================================
    THE HOUSE-LIGHTS BOARD: the hall's one control (DESIGN.md "The
@@ -919,7 +862,7 @@ html[data-boot="suppressed"] #signal-desk {
   /* Ends ON the stage baseline, not at the bottom of the concourse box: the
      dado's skirting is the line the gates' plinths stand on, and a wall run
      down past it put the skirting somewhere under the terrazzo. */
-  top: 0; height: calc(var(--pad-top) + var(--stage-h));
+  top: calc(var(--air) * -1); height: calc(var(--air) + var(--pad-top) + var(--stage-h));
   left: calc(50% - 50vw); width: 100vw;
   z-index: 0;
   pointer-events: none;
@@ -3050,15 +2993,6 @@ html[lang="zh"] .g-name { letter-spacing: 0.17em; }
   transition-duration: 0s !important;
   transition-delay: 0ms !important;
 }
-:root[data-motion="reduced"] #ticker.rolling .t-track {
-  animation: none; transform: none;
-}
-/* The one motion the band keeps (DESIGN: "at most a slow crossfade
-   rotation"). Without this the kill switch above turns each page into a
-   hard cut. */
-:root[data-motion="reduced"] #ticker.paged .t-page {
-  transition-duration: 0.9s !important;
-}
 /* ...except the quiet boot's fade. It is the whole of what a reduced-motion
    load gets instead of the entrance, and it is opacity only, so it moves
    nothing. Under the blanket 0.01ms above the hall cut in on one frame. */
@@ -3488,86 +3422,6 @@ html[lang="zh"] .bay-plate { font-weight: 700; letter-spacing: 0.16em; }
   background: linear-gradient(180deg, var(--metal-hi), var(--metal) 45%, color-mix(in srgb, var(--metal) 45%, #000));
 }
 
-/* ----- The ticker: the marquee -------------------------------------------
-   Black letters on milk glass lit from behind, between two rows of bulbs
-   that chase at night. By day the bulbs are clear glass and the glass is
-   unlit, and the letters are just letters. */
-#ticker {
-  margin-top: 12px;
-  padding: calc(13px * var(--ui)) 0 calc(12px * var(--ui));
-  /* One line height for the band however its line moves. The crawl's line
-     box took the body's strut (24px at --ui 1) while the paged view took
-     the track's own 13px x 1.5, so switching motion moved the whole hall
-     5px (VD-11). As a length it is inherited as is, by the track and every
-     page alike. */
-  line-height: calc(24px * var(--ui));
-  border: none;
-  background:
-    url('/static/assets/tex/grain-frost.webp') 0 0 / 160px,
-    radial-gradient(60% 140% at 50% 50%, var(--glass-milk-hi), var(--glass-milk) 55%, var(--glass-milk-lo));
-  background-blend-mode: soft-light, normal;
-  box-shadow: 0 0 0 1px var(--lead-0), 0 0 0 3px var(--lead-2), 0 0 0 4px var(--lead-0),
-              0 6px 14px rgba(0, 0, 0, 0.6), 0 0 38px var(--bulb-glow);
-}
-/* ...and the crawl's inline-block stands on the top of that line, not on
-   its baseline, which added a pixel of the strut's descent under it. */
-#ticker .t-track { vertical-align: top; }
-/* The marquee's own focus ring. At the default 3px the ring lay on the
-   frame's dark outer bead and read as one more moulding line (1.2:1 in
-   Ivory), and under the band there is no wall to set it on, only the
-   cornice. It stands just clear of the frame on a bed of the base colour,
-   as the lever's does. */
-#ticker:focus-visible {
-  outline-offset: 5px;
-  box-shadow: 0 0 0 1px var(--lead-0), 0 0 0 3px var(--lead-2), 0 0 0 4px var(--lead-0),
-              0 0 0 9px var(--base),
-              0 6px 14px rgba(0, 0, 0, 0.6), 0 0 38px var(--bulb-glow);
-}
-#ticker::before, #ticker::after { content: none; }
-.t-bulbs {
-  position: absolute; left: 0; right: 0; height: calc(9px * var(--ui));
-  overflow: hidden;
-  background:
-    radial-gradient(circle, var(--bulb-core) 0 18%, var(--bulb) 30%, color-mix(in srgb, var(--bulb) 30%, transparent) 46%, transparent 52%) 0 50% / calc(13px * var(--ui)) 100% repeat-x,
-    linear-gradient(180deg, var(--lead-1), var(--lead-3) 30%, var(--lead-2) 55%, var(--lead-0));
-  pointer-events: none;
-}
-.t-top { top: 0; }
-.t-bot { bottom: 0; }
-:root[data-theme="ivory"] .t-bulbs {
-  background:
-    radial-gradient(circle, #8c8373 0 10%, #f8f5ec 16%, #d7d0c1 38%, rgba(0, 0, 0, 0.25) 46%, transparent 52%) 0 50% / calc(13px * var(--ui)) 100% repeat-x,
-    linear-gradient(180deg, var(--lead-1), var(--lead-3) 30%, var(--lead-2) 55%, var(--lead-0));
-}
-/* The chase: every third bulb burns brighter, and the pattern steps one
-   bulb at a time. One layer, translated in whole bulb pitches. */
-.t-chase {
-  position: absolute; top: 0; bottom: 0; left: calc(-39px * var(--ui)); right: 0;
-  /* The lit bulb is the same bulb burning brighter: the same 4.1-unit
-     radius and place as the first of every three in the row under it. At
-     the gradient's default size its white core was wider than the channel
-     is tall, and the channel cut it into a flat white bar (VD-3). */
-  background: radial-gradient(circle calc(4.1px * var(--ui)) at calc(6.5px * var(--ui)) 50%,
-    #fff 0 44%, rgba(255, 240, 206, 0.95) 68%, rgba(255, 206, 130, 0.45) 88%, transparent 100%)
-    0 50% / calc(39px * var(--ui)) 100% repeat-x;
-  opacity: var(--lamp-on);
-}
-/* The chase steps one bulb pitch every 300 ms, driven by a timer that sets
-   data-chase on the ticker: three composited frames a second, where an
-   infinite steps() animation would ask for sixty. */
-#ticker[data-chase="1"] .t-top .t-chase { transform: translateX(calc(13px * var(--ui))); }
-#ticker[data-chase="2"] .t-top .t-chase { transform: translateX(calc(26px * var(--ui))); }
-#ticker[data-chase="1"] .t-bot .t-chase { transform: translateX(calc(26px * var(--ui))); }
-#ticker[data-chase="2"] .t-bot .t-chase { transform: translateX(calc(13px * var(--ui))); }
-.t-track {
-  position: relative;
-  color: var(--marquee-ink);
-  font-weight: 620;
-  letter-spacing: 0.16em;
-}
-.t-sep { color: var(--marquee-new); }
-.t-new { color: var(--marquee-new); }
-
 /* ----- The clock niche --------------------------------------------------
    A proscenium for the clock: three stepped gilt frames, each cut as four
    mitred facets that take the one light (the frame steps in, so the middle
@@ -3851,19 +3705,6 @@ html[lang="zh"] .bay-plate { font-weight: 700; letter-spacing: 0.16em; }
 .m-title h1 { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.9)); }
 :root[data-theme="ivory"] .m-title h1 { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.9)); }
 .m-sub { color: var(--apron-ink); }
-
-/* The marquee's returns: a gilt stepped jamb at each end of the attraction
-   board, a column of three bulbs in each, the letters running out behind. */
-#ticker::before, #ticker::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: auto; right: auto; height: auto;
-  width: calc(16px * var(--ui)); z-index: 2;
-  background:
-    radial-gradient(circle, var(--bulb-core) 0 16%, var(--bulb) 28%, transparent 48%) 50% 50% / 100% 33.4% repeat-y,
-    linear-gradient(90deg, var(--lead-0), var(--lead-3) 22%, var(--lead-2) 48%, var(--lead-1) 78%, var(--lead-0));
-}
-#ticker::before { left: 0; box-shadow: 3px 0 5px rgba(0, 0, 0, 0.45); }
-#ticker::after { right: 0; box-shadow: -3px 0 5px rgba(0, 0, 0, 0.45); }
-#ticker .t-track { padding-left: calc(18px * var(--ui)); }
 
 /* ----- The house by day: the screen shows its title card -----------------
    With the tabs tied back, the house is a silent-film intertitle: the

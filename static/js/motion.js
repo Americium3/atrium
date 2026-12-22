@@ -12,7 +12,9 @@
      ledger    {beat, el, n}               open, close, dwell, still, read, stamp, chip, drop
      prefs     {beat, pref, value}         open, close, set
      theme     {to, x, y}                  the iris opens, from the control pressed
+     bell      {beat, el, id}              enter, ring, answer
      dispatch  {n}                         n lines arrived since the last poll
+     tier      {tier}                      the machine asked for less (below)
      hour      {h}                         the clock strikes (0 to 23)
      plate     {open}                      the key plate
    plus atrium:motionchange, which was here first. */

@@ -652,12 +652,28 @@ var SOUNDS = {
     v.thud(t, 180, 130, 0.35, 0.07);
   } },
 
-  /* the desk, the clock, the door */
-  'dispatch': { db: -18.4, wet: 0.5, gap: 1200, play: function (v, t) {
-    v.tap(t, 'tick', 0.1, 1.3);
-    v.struck(t, hz(81), CUP, 0.5, { up: 0.003 });
-    v.struck(t + near(0.27, 0.03), hz(77), CUP, 0.5, { up: 0.003, d: 1.15 });
+  /* the call bells: small, cast, each on its own note */
+  'bell.enter': { db: -22.2, wet: 0.5, gap: 90, as: 'hover', slight: true, play: function (v, t, d) {
+    // The clapper only grazes the lip.
+    v.struck(t, hz(d.note || 81), CUP, 0.34, { up: 0.012, d: 0.6 });
   } },
+  'bell.ring': { db: -17.5, wet: 0.5, gap: 700, play: function (v, t, d) {
+    var f = hz(d.note || 81);
+    v.tap(t, 'tick', 0.1, 1.3);
+    v.struck(t, f, CUP, 0.5, { up: 0.003 });
+    v.struck(t, f / 2, BELL, 0.12, { up: 0.004, d: 0.5 });
+    // It swings back, and the clapper comes home on the other lip.
+    v.struck(t + near(0.31, 0.04), f, CUP, 0.4, { up: 0.003, d: 1.15 });
+    v.struck(t + near(0.66, 0.05), f, CUP, 0.16, { up: 0.004, d: 0.9 });
+  } },
+  'bell.answer': { db: -16.5, wet: 0.5, play: function (v, t, d) {
+    var f = hz(d.note || 81);
+    v.tap(t, 'tick', 0.3, 1.1);
+    v.struck(t, f, CUP, 0.55, { up: 0.002, d: 1.2 });
+    v.struck(t + near(0.09, 0.05), f * 1.5, CUP, 0.3, { up: 0.004, d: 1.1 });
+  } },
+
+  /* the clock, the door */
   'hour': { db: -15.5, wet: 0.55, play: function (v, t) {
     v.air(t, { f: 900, a: 0.35, up: 0.002, d: 0.03 });
     v.struck(t, hz(62), BELL, 0.42, { up: 0.004 });
@@ -924,7 +940,7 @@ function noteOf(el) {
   return chord[i % chord.length] + 12 * Math.floor(i / chord.length);
 }
 
-var opened = -1e9;      // when an arch last let its curtain fly
+var opened = -1e9;      // when a service was last opened from here
 hear('gate', function (d) {
   if (d.beat === 'enter') play('gate.enter', { note: noteOf(d.el) }, where(d.el));
   else if (d.beat === 'press') play('gate.press', d, where(d.el));
@@ -975,7 +991,15 @@ hear('theme', function (d) {
   if (room) room.dress(d.to === 'ivory', 1.5);
 });
 hear('plate', function (d) { play(d.open ? 'plate.open' : 'plate.close', d, 0); });
-hear('dispatch', function (d) { play('dispatch', d, 0.35); });
+
+/* The bells are tuned to one another, left to right as they hang. */
+var PEAL = [69, 72, 74, 77, 81, 84];
+hear('bell', function (d) {
+  var all = document.querySelectorAll('#bells .bl-hang'), i = Math.max(0, Array.prototype.indexOf.call(all, d.el));
+  var note = PEAL[i % PEAL.length] + 12 * Math.floor(i / PEAL.length);
+  play('bell.' + d.beat, { note: note }, where(d.el));
+  if (d.beat === 'answer') opened = performance.now();
+});
 hear('live', function (d) { if (d.how === 'landed') play('live', d, 0); });
 
 /* The hour, a stroke at a time so that silence can fall between two. */
@@ -1027,8 +1051,9 @@ window.addEventListener('atrium:soundchange', function () {
 });
 
 /* A hidden tab is quiet within a fifth of a second, whatever was sounding,
-   but for the one that the hall itself hid: a service opened from an arch
-   covers it mid-chord, and the chord dies away behind the new tab. Coming
+   but for the one that the hall itself hid: a service opened from its
+   arch or its bell covers it mid-chord, and the chord dies away behind the
+   new tab. Coming
    back, the hall waits for the next press, as it did the first time. */
 var LET_RING = 0.9;
 document.addEventListener('visibilitychange', function () {

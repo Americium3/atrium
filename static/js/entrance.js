@@ -25,7 +25,7 @@
 
    The foyer is built as a room: its floor, ceiling and side walls run from
    the doors back to the far wall, and the far wall is the hall. The hall is
-   not a picture of the hall: its own boxes (#masthead, #ticker, #backwall,
+   not a picture of the hall: its own boxes (#masthead, #bells, #backwall,
    #stage, the cases, #floorplane and #signal-desk) are posed by transform
    alone, the wall pieces as a plane FOYER metres behind the doors, the
    floor as the floor, re-projected through its own homography, and the
@@ -147,7 +147,7 @@ var TIMES = {
     doors: 680, doorsDur: 900, doorLag: 60,
     spill: [720, 1380],
     veil: [2110, 2600],
-    house: 2130, bayGap: 100, lampUp: 300, marquee: 2170,
+    house: 2130, bayGap: 100, lampUp: 300,
     doneFade: 2640
   },
   ivory: {
@@ -2069,7 +2069,7 @@ function windowFrames(part, kind) {
    the floor, its picture taken back through the lens that drew it; the
    board is a plane standing on the floor.
    ========================================================================= */
-var HALL = [['#masthead', 'wall'], ['#ticker', 'wall'], ['#backwall', 'wall'], ['#floorplane', 'floor'],
+var HALL = [['#masthead', 'wall'], ['#bells', 'wall'], ['#backwall', 'wall'], ['#floorplane', 'floor'],
   ['#works', 'wall'], ['#stage', 'wall'], ['#almanac', 'wall'], ['#signal-desk', 'desk']];
 function hallPieces() {
   var out = [];
@@ -2216,8 +2216,8 @@ function track(part, cam, times, total) {
 }
 
 /* The hall's lamps at the landing (night): the fanlights from the clock
-   outward, the pair in each bay together, their floor streaks with them;
-   then the marquee's bulbs chase once. A gate drawn again while the walk
+   outward, the pair in each bay together, their floor streaks with them.
+   A gate drawn again while the walk
    runs (a poll's answer) is given the same cue (E.adopt). */
 function bayOrder() {
   var clock = $('#clock');
@@ -2261,32 +2261,6 @@ function lightBay(b, total, t) {
   $$('.st-fan').forEach(function (s) { if (s.dataset.gate === b.g.id) light(s); });
 }
 function hallLamps(total, t) { bayOrder().forEach(function (b) { lightBay(b, total, t); }); }
-var E_CHASE_STEPS = 28;
-function marqueeChase(host, total, at) {
-  var tk = $('#ticker'), mq = $('.e-marquee', host);
-  if (!tk || !mq) return;
-  var r = (window.restRect || function (e) { return e.getBoundingClientRect(); })(tk);
-  mq.style.left = r.left + 'px'; mq.style.top = r.top + 'px';
-  mq.style.width = r.width + 'px'; mq.style.height = r.height + 'px';
-  var ui = parseFloat(getComputedStyle(tk).getPropertyValue('--ui')) || 1;
-  var pitch = 13 * ui;
-  var runN = Math.max(1, Math.round(r.width * 0.24 / pitch));
-  var span = runN + Math.ceil(r.width / pitch);
-  var step = Math.ceil(span / E_CHASE_STEPS);
-  var from = -runN * pitch, to = (step * E_CHASE_STEPS - runN) * pitch;
-  mq.style.setProperty('--ec-w', (runN * pitch) + 'px');
-  var dur = 560;
-  $$('.e-chase', mq).forEach(function (el, k) {
-    var a = k ? to : from, b = k ? from : to, fr = [[0, { transform: 'translateX(' + a + 'px)', opacity: 0 }],
-      [at - 1, { transform: 'translateX(' + a + 'px)', opacity: 0 }]];
-    for (var s = 0; s <= E_CHASE_STEPS; s++) {
-      var x = a + (b - a) * s / E_CHASE_STEPS;
-      fr.push([at + dur * s / E_CHASE_STEPS, { transform: 'translateX(' + f2(x) + 'px)', opacity: s === E_CHASE_STEPS ? 0 : 1, easing: 'steps(1, end)' }]);
-    }
-    run(el, fr, total);
-  });
-}
-
 /* =========================================================================
    The lights of the street (night) and the day's sun
    ========================================================================= */
@@ -2727,7 +2701,7 @@ E.warm = function (fn) {
 };
 
 /* Everything the walk's first frame would otherwise measure, measured
-   now: the fanlights' bays and the marquee, read at rest (one lift of the
+   now: the fanlights' bays, read at rest (one lift of the
    pose for all of it), and their cues laid on the clock. Called a few
    frames before start(), so the clock's first frame only starts it. */
 E.prime = function () {
@@ -2737,7 +2711,6 @@ E.prime = function () {
     var atRest = window.atRest || function (fn) { return fn(); };
     atRest(function () {
       hallLamps(S.total, S.t);
-      marqueeChase(S.host, S.total, S.t.marquee);
     });
     var now = document.timeline.currentTime || 0;
     anims.forEach(function (a) { if (a.playState === 'paused') a.startTime = now + BIG; });

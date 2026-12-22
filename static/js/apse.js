@@ -43,7 +43,7 @@ function plan(c, g, n) {
   // unit of its depth, by the eye on the axis.
   arches.forEach(function (a) { a.lean = Math.tan(TURN * Math.PI / 180 - Math.atan(a.x / depth)); });
   return { hinge: hinge, run: run, near: near, depth: depth, edge: x(run), turn: n ? TURN : 0,
-           gateW: g, gap: (PITCH - 1) * g, n: n, arches: arches, piers: piers };
+           gateW: g, gap: (PITCH - 1) * g, n: n, arches: arches, piers: piers, at: at };
 }
 
 window.Apse = { plan: plan, now: null };

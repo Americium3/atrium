@@ -74,10 +74,6 @@
   column-gap: calc(20px * var(--ui));
   padding-bottom: calc(15px * var(--ui));
 }
-/* The ticker is the board set into the fascia; it has to stand in front of
-   the stone that now runs down behind it. */
-#ticker { z-index: 2; }
-
 /* The fascia: book-matched Portoro by night, Calacatta by day, laid slab by
    slab from the clock's axis by room.js, running down behind the marquee to
    the cornice. The ::before of the old sign band is retired. Its head is the
@@ -88,7 +84,7 @@
 .m-fascia {
   position: absolute; z-index: -1;
   left: calc(50% - 50vw); width: 100vw;
-  top: calc(-1 * var(--hall-pad-top, 20px)); bottom: calc(-1px - var(--mast-drop, 0px));
+  top: calc(-1 * var(--hall-pad-top, 20px)); bottom: -1px;
   overflow: hidden;
   pointer-events: none;
   background-color: #0b0908;
@@ -495,10 +491,8 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
    masthead and the board read as Canvas, the words as CanvasText, and the
    ornament set on them keeps its colours. */
 @media (forced-colors: active) {
-  .m-crown, .m-frieze, #monogram, #ledger-btn svg, #prefs-btn svg,
-  .t-bulbs, #ticker::before, #ticker::after { forced-color-adjust: none; }
+  .m-crown, .m-frieze, #monogram, #ledger-btn svg, #prefs-btn svg { forced-color-adjust: none; }
   .m-fascia { display: none; }
-  #hall #ticker { background-image: none; }
   .m-title h1::before, .m-title h1::after { display: none; }
   .m-title h1 { color: CanvasText; text-shadow: none; }
   .m-sub, #dateline, #masthead .p-caption { text-shadow: none; }
@@ -848,7 +842,6 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
 }
 .st-torch { --sc: rgba(255, 184, 102, 0.62); --so: 0.75; }
 .st-pier { --sc: rgba(255, 168, 84, 0.58); --so: 0.8; }
-.st-marquee { --sc: rgba(255, 226, 170, 0.5); --so: 0.55; }
 /* A fanlight's streak is that lamp's own layer (syncStreaks copies its
    gate's state and beat): it comes up with the fanlight, after the arch has
    risen into its bay, and goes down with it, never ahead of it (MO-3). Going
@@ -947,75 +940,6 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
   background: radial-gradient(62% 62% at 50% 30%, var(--fls-0), var(--fls-1) 60%, transparent 100%);
   mix-blend-mode: screen;
 }
-
-/* ==========================================================================
-   THE MARQUEE
-   ========================================================================== */
-/* At night the lamps behind the glass show through it as a faint banding,
-   brighter over each lamp, a shade warmer between. */
-:root[data-theme="onyx"] #ticker {
-  background:
-    repeating-linear-gradient(90deg, transparent 0, rgba(196, 146, 72, 0.07) calc(60px * var(--ui)), transparent calc(120px * var(--ui))),
-    url('/static/assets/tex/grain-frost.webp') 0 0 / 160px,
-    radial-gradient(72% 170% at 50% 50%, var(--glass-milk-hi), var(--glass-milk) 55%, var(--glass-milk-lo));
-  background-blend-mode: normal, soft-light, normal;
-}
-/* With nothing new on the board the chaser stops and every bulb burns
-   evenly; the chase layer only shows while it runs. */
-#ticker:not([data-chase]) .t-chase { opacity: 0; }
-/* By day the bulbs are out: clear glass in a brass socket. They were an
-   opaque cream disc with a grey ring and a dark dot, and in a row read as
-   upholstery tacks (AR-40). The envelope is now glass the channel shows
-   through, darker in the socket's throat behind the filament, with a bright
-   rim where the glass turns away and a dark line at its edge; inside it
-   the filament's small loop on its lead-in wires; one crisp skylight
-   specular at the upper left and a faint caustic at the foot; round it the
-   socket's brass collar. --bR is the envelope's radius. */
-:root[data-theme="ivory"] .t-bulbs,
-:root[data-theme="ivory"] #ticker::before, :root[data-theme="ivory"] #ticker::after {
-  --clear-bulb:
-    radial-gradient(circle calc(var(--bR) * 0.3) at calc(50% - var(--bR) * 0.38) calc(50% - var(--bR) * 0.4), #fff 0 62%, rgba(255, 255, 255, 0) 100%),
-    radial-gradient(ellipse calc(var(--bR) * 0.36) calc(var(--bR) * 0.13) at calc(50% + var(--bR) * 0.28) calc(50% + var(--bR) * 0.62), rgba(255, 250, 232, 0.8), rgba(255, 250, 232, 0) 100%),
-    radial-gradient(ellipse calc(var(--bR) * 0.34) calc(var(--bR) * 0.14) at 50% calc(50% - var(--bR) * 0.12), rgba(74, 46, 14, 0) 0 38%, rgba(74, 46, 14, 0.9) 55% 76%, rgba(74, 46, 14, 0) 95%),
-    radial-gradient(ellipse calc(var(--bR) * 0.06) calc(var(--bR) * 0.4) at calc(50% - var(--bR) * 0.3) calc(50% + var(--bR) * 0.26), rgba(74, 46, 14, 0.6), rgba(74, 46, 14, 0) 100%),
-    radial-gradient(ellipse calc(var(--bR) * 0.06) calc(var(--bR) * 0.4) at calc(50% + var(--bR) * 0.3) calc(50% + var(--bR) * 0.26), rgba(74, 46, 14, 0.6), rgba(74, 46, 14, 0) 100%),
-    radial-gradient(circle var(--bR) at 50% 50%, rgba(255, 250, 238, 0.06) 0 52%, rgba(255, 252, 242, 0.28) 78%, rgba(255, 255, 250, 0.62) 88%, rgba(60, 42, 14, 0.72) 94%, rgba(60, 42, 14, 0) 100%),
-    radial-gradient(circle calc(var(--bR) * 0.7) at 50% 50%, rgba(36, 24, 8, 0.42), rgba(36, 24, 8, 0) 100%),
-    radial-gradient(circle calc(var(--bR) * 1.18) at 50% 50%, rgba(40, 28, 8, 0) 0 80%, rgba(40, 28, 8, 0.75) 83%, var(--lead-4) 88%, var(--lead-1) 95%, rgba(40, 28, 8, 0) 100%);
-}
-/* The channel is a vertical ramp, so it can take the bulbs' tile as it is. */
-:root[data-theme="ivory"] .t-bulbs {
-  --bR: calc(3.7px * var(--ui));
-  background: none;
-  background-image: var(--clear-bulb), linear-gradient(180deg, var(--lead-1), var(--lead-3) 30%, var(--lead-2) 55%, var(--lead-0));
-  background-size: calc(13px * var(--ui)) 100%;
-  background-position: 0 50%;
-  background-repeat: repeat-x;
-}
-/* The returns: a stepped gilt jamb at each end, a column of three bulbs
-   set in it, its outer face stepping back in two setbacks. */
-#ticker::before, #ticker::after {
-  width: calc(22px * var(--ui));
-  background:
-    radial-gradient(circle, var(--bulb-core) 0 14%, var(--bulb) 26%, color-mix(in srgb, var(--bulb) 30%, transparent) 40%, transparent 46%) 50% 50% / calc(16px * var(--ui)) 33.4% repeat-y,
-    linear-gradient(180deg, rgba(255, 244, 214, 0.45) 0 1px, transparent 1px calc(100% - 2px), rgba(0, 0, 0, 0.55) calc(100% - 2px)),
-    linear-gradient(90deg, var(--lead-0), var(--lead-5) 12%, var(--lead-3) 26%, var(--lead-2) 52%, var(--lead-1) 80%, var(--lead-0));
-}
-:root[data-theme="ivory"] #ticker::before, :root[data-theme="ivory"] #ticker::after {
-  --bR: calc(4.8px * var(--ui));
-  background: none;
-  background-image: var(--clear-bulb),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 1px, transparent 1px calc(100% - 2px), rgba(60, 40, 10, 0.45) calc(100% - 2px)),
-    linear-gradient(90deg, var(--lead-0), var(--lead-5) 12%, var(--lead-3) 26%, var(--lead-2) 52%, var(--lead-1) 80%, var(--lead-0));
-  /* eight layers of bulb in their tile, then the jamb whole */
-  background-size: calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%,
-    calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%,
-    calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%, 100% 100%, 100% 100%;
-  background-position: 50% 50%;
-  background-repeat: repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, no-repeat, no-repeat;
-}
-#ticker::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
-#ticker .t-track { padding-left: calc(26px * var(--ui)); }
 
 /* ==========================================================================
    FINDINGS ON NEIGHBOURING SURFACES (smallest fixes; see notes-room.md)

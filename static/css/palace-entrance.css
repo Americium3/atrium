@@ -87,11 +87,11 @@ html[data-entered="no"] #entrance.done-fade { pointer-events: none; cursor: auto
    stands (html.e-hold), so the walk moves textures and draws nothing. A
    measurement taken while the walk runs lifts the pose for its length
    (html.e-rest, window.atRest in palace.js). */
-html.e-hold :is(#masthead, #ticker, #backwall, #floorplane, #works, #stage, #almanac, #signal-desk) {
+html.e-hold :is(#masthead, #bells, #backwall, #floorplane, #works, #stage, #almanac, #signal-desk) {
   will-change: transform;
   transform-origin: 0 0;
 }
-html.e-rest :is(#masthead, #ticker, #backwall, #floorplane, #works, #stage, #almanac, #signal-desk) {
+html.e-rest :is(#masthead, #bells, #backwall, #floorplane, #works, #stage, #almanac, #signal-desk) {
   transform: none !important;
 }
 
@@ -116,17 +116,3 @@ html.e-rest :is(#masthead, #ticker, #backwall, #floorplane, #works, #stage, #alm
   mask-image: linear-gradient(270deg, transparent 0, #000 26px);
 }
 
-/* ----- The marquee's one chase (the hall's own, at the landing) ------------ */
-.e-marquee { position: absolute; overflow-x: clip; overflow-y: visible; }
-/* Sized and moved in whole bulb pitches, from the bulbs' own origin
-   (marqueeChase() in entrance.js writes the lengths and the steps). */
-.e-chase {
-  position: absolute; left: 0; width: var(--ec-w, 24%);
-  height: calc(21px * var(--ui));
-  background:
-    radial-gradient(circle, #fff 0 24%, rgba(255, 238, 196, 0.95) 38%, rgba(255, 200, 120, 0.45) 56%, transparent 66%) 0 50% / calc(13px * var(--ui)) calc(9px * var(--ui)) repeat-x,
-    radial-gradient(50% 50% at 50% 50%, rgba(255, 196, 110, 0.5), transparent 100%);
-  opacity: 0;
-}
-.e-chase-t { top: calc(-6px * var(--ui)); }
-.e-chase-b { bottom: calc(-6px * var(--ui)); }

@@ -85,6 +85,7 @@
 <link rel="stylesheet" href="/static/css/palace-gates.css">
 <link rel="stylesheet" href="/static/css/palace-room.css">
 <link rel="stylesheet" href="/static/css/palace-apse.css">
+<link rel="stylesheet" href="/static/css/palace-bells.css">
 <link rel="stylesheet" href="/static/css/palace-cabinetry.css">
 <link rel="stylesheet" href="/static/css/palace-desk.css">
 <link rel="stylesheet" href="/static/css/palace-entrance.css">
@@ -258,18 +259,16 @@
      The reader stands on the pavement in front of the picture palace and
      walks in. Night: the canopy lights, ATRIUM letter by letter, the centre
      pair swings in as the reader comes, and the hall comes up to full light
-     as they cross, its fanlights and marquee last. Day: a cloud slides off
+     as they cross, its fanlights last. Day: a cloud slides off
      the sun, a glint runs along the gilt letters, and the low sun follows
      the reader in through the doors. static/js/entrance.js dresses the
      street in #entrance and the foyer behind the doors in #e-foyer; #e-veil
-     is how the inside looks from the street, #e-sun the day's sun in it;
-     the marquee's one chase is the hall's.
+     is how the inside looks from the street, #e-sun the day's sun in it.
 ====================================================================== -->
 <div id="e-foyer" aria-hidden="true"></div>
 <div id="e-veil" aria-hidden="true"></div>
 <div id="e-sun" aria-hidden="true"></div>
 <div id="entrance" aria-hidden="true">
-  <div class="e-marquee"><i class="e-chase e-chase-t"></i><i class="e-chase e-chase-b"></i></div>
   <div class="e-plate"></div>
 </div>
 
@@ -335,13 +334,9 @@
     </div>
   </header>
 
-  <div id="ticker" role="marquee" aria-live="off" tabindex="0" data-i18n-aria="ariaTicker">
-    <!-- The marquee: milk glass between two rows of chaser bulbs. The bulbs
-         and the chase are scenery; the track is the only thing read. -->
-    <div class="t-bulbs t-top" aria-hidden="true"><div class="t-chase"></div></div>
-    <div class="t-track" id="ticker-track"></div>
-    <div class="t-bulbs t-bot" aria-hidden="true"><div class="t-chase"></div></div>
-  </div>
+  <!-- The call bells (bells.js): one to a service, the Salon's hung on the
+       left and the Bureau's on the right, whichever wing is lit. -->
+  <nav id="bells" data-i18n-aria="ariaBells"><ul class="bl-row"></ul></nav>
 
   <!-- ====================================================================
        The concourse: left aisle · stage · right aisle, standing on one
@@ -775,6 +770,7 @@
 <script src="/static/js/palace.js"></script>
 <script src="/static/js/cabinetry.js"></script>
 <script src="/static/js/apse.js"></script>
+<script src="/static/js/bells.js"></script>
 <script src="/static/js/room.js"></script>
 <script src="/static/js/clock.js"></script>
 <script src="/static/js/desk.js"></script>
@@ -785,6 +781,7 @@
 <script src="/static/js/light.js"></script>
 <script src="/static/js/living-room.js"></script>
 <script src="/static/js/living-apse.js"></script>
+<script src="/static/js/living-bells.js"></script>
 <script src="/static/js/living-gates.js"></script>
 <script src="/static/js/living-masthead.js"></script>
 <script src="/static/js/living-works.js"></script>

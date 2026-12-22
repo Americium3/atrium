@@ -395,9 +395,7 @@ function buildFascia() {
 /* ----- The canopy's layout ------------------------------------------------
    The crown stands on the clock's axis; each frieze panel takes the stretch
    of fascia between its neighbours, less a margin, and is not hung at all
-   when the stretch is too short to read as a panel rather than a tab. The
-   fascia also runs down behind the marquee to the cornice, so the board is
-   set into the building rather than floating in front of the page. */
+   when the stretch is too short to read as a panel rather than a tab. */
 function fitMasthead() { return window.atRest(fitMastheadAtRest); }
 function fitMastheadAtRest() {
   var m = $('#masthead');
@@ -406,8 +404,6 @@ function fitMastheadAtRest() {
   if (!mr.width) return;
   var u = ui();
   buildFascia();
-  var con = $('#concourse');
-  if (con) m.style.setProperty('--mast-drop', Math.max(0, con.getBoundingClientRect().top - mr.bottom) + 'px');
   var cr = $('.m-crown', m), fl = $('.m-frieze-l', m), fr = $('.m-frieze-r', m);
   var title = $('.m-title', m), right = $('.m-right', m), date = $('#dateline');
   if (!cr || !title || !right) return;
@@ -651,7 +647,7 @@ function layoutWall(g) {
   // Everything is measured before anything below is written: each read after
   // a write restyled and laid out the page again, three times a resize
   // (MO-17). The far walls' boxes are theirs before the fold turns them.
-  var wr = wall.getBoundingClientRect(), box = {};
+  var wr = wall.getBoundingClientRect(), box = {}, air = $('#bells').clientHeight;
   Object.keys(folds).forEach(function (name) {
     var f = folds[name], b = { W: f.clientWidth, H: f.clientHeight, pil: [] };
     b.corn = $('.wall-cornice', f).offsetHeight;
@@ -668,14 +664,14 @@ function layoutWall(g) {
   lastPiers = [];
 
   // The far wall: all of it is behind the clock but its courses.
-  lay(folds.far, box.far, { name: 'far', u: u, axis: box.far.W / 2, out: 1, cuts: [], piers: [] });
+  lay(folds.far, box.far, { name: 'far', u: u, air: air, axis: box.far.W / 2, out: 1, cuts: [], piers: [] });
 
   // The canted walls. Along each, x runs from the screen's side to the other,
   // so the west wall is measured from its near end and the east from its far.
   ['west', 'east'].forEach(function (name) {
     var b = box[name], west = name === 'west', gh = plan.gateW * 1.9, top = b.H - gh;
     lay(folds[name], b, {
-      name: name.charAt(0), u: u, axis: west ? b.W : 0, out: west ? -1 : 1, cuts: [],
+      name: name.charAt(0), u: u, air: air, axis: west ? b.W : 0, out: west ? -1 : 1, cuts: [],
       ys: top + gh * 162 / 570, crown: top + gh * 22 / 570,
       piers: plan.piers.map(function (p, i) {
         return { x: west ? b.W - p.s : p.s, side: name.charAt(0), rank: i, gap: plan.gap, k: p.k,
@@ -701,7 +697,7 @@ function layoutWall(g) {
       }
     }
     lay(folds[name], b, {
-      name: name.charAt(1) + 'n', u: u * plan.near, axis: west ? b.W : 0, out: west ? -1 : 1, framed: true,
+      name: name.charAt(1) + 'n', u: u * plan.near, air: air * plan.near, axis: west ? b.W : 0, out: west ? -1 : 1, framed: true,
       ys: top + gh * 162 / 570, crown: top + gh * 22 / 570,
       cuts: b.pil.map(function (p) { return p.x; }), blocks: b.pil, piers: piers
     });
@@ -743,8 +739,9 @@ function lay(f, b, o) {
     corn.appendChild(blk);
   });
 
-  // Pier lights
-  var piers = $('.wall-piers', f), top = b.corn + 12 * u, bottom = H - b.dado + 1;
+  // Pier lights. Their heads stop short of the cornice by the bells' own
+  // height (--air): one hangs over each.
+  var piers = $('.wall-piers', f), top = b.corn + 12 * u + o.air, bottom = H - b.dado + 1;
   piers.textContent = '';
   o.piers.forEach(function (p) {
     var foot = Math.min(o.ys - 4 * u, o.crown + (o.ys - o.crown) * 0.62);
@@ -758,8 +755,8 @@ function lay(f, b, o) {
    THE FLOOR: every lamp in the room comes back off the wax
    ==========================================================================
    The portals and the clock carry their own reflections. Everything else
-   that gives light (the torchieres, the pier lights, each lit fanlight,
-   the marquee's returns) answers as a streak in the floor straight under
+   that gives light (the torchieres, the pier lights, each lit fanlight)
+   answers as a streak in the floor straight under
    it: hung from the skirting, as wide as its source, broken into ripples by
    the wax, brightest toward the viewer where its image would lie. They are
    cheap screen-space layers, not copies of anything, and all of them are
@@ -832,8 +829,7 @@ function layoutFloorAtRest() {
   var fr = fp.getBoundingClientRect();
   var H = fr.height, u = ui();
   if (!H) return;
-  var tk0 = $('#ticker'), tr0 = tk0 ? tk0.getBoundingClientRect() : { left: 0, right: 0 };
-  var fkey = [f2(fr.left), f2(fr.top), f2(fr.width), f2(H), u, f2(tr0.left), f2(tr0.right),
+  var fkey = [f2(fr.left), f2(fr.top), f2(fr.width), f2(H), u,
               JSON.stringify(lastPiers), document.querySelectorAll('#backwall .sconce').length,
               document.querySelectorAll('#gates .gate').length].join('|');
   if (host.dataset.key === fkey) { syncStreaks(); return; }
@@ -877,99 +873,7 @@ function layoutFloorAtRest() {
       });
     });
   }
-  // the marquee's returns, the brightest things in the room
-  if (tk0) {
-    [tr0.left + 8 * u, tr0.right - 8 * u].forEach(function (x) {
-      streak(host, x - fr.left, 22 * u, H, 'marquee', near);
-    });
-  }
   syncStreaks();
-}
-
-/* ==========================================================================
-   THE MARQUEE'S CHASER
-   ==========================================================================
-   The chase layer is a strip rasterised once (will-change), moved in whole
-   bulb pitches by a timer, never an animation asking for sixty frames. It
-   runs only when the board has something new to announce: with nothing
-   unread there is only the slow swell every night has (living-masthead.js).
-   Night and full motion only, and never in a hidden tab.
-
-   A sign painter never sets one chase and walks away, so the band has a
-   programme: each figure is a tile of n bulbs (its lamps are drawn in
-   living-masthead.css under data-fig), a step every ms, and a direction for
-   each row. Between two figures the pattern goes out for a breath and the
-   bulbs burn evenly, so no figure is ever seen cutting into another. */
-var FIGURES = [
-  { name: 'thirds', n: 3, ms: 300, top: 1, bot: -1, steps: 24 },
-  { name: 'comet', n: 12, ms: 110, top: 1, bot: -1, steps: 60 },
-  { name: 'thirds', n: 3, ms: 300, top: -1, bot: 1, steps: 18 },
-  { name: 'blocks', n: 8, ms: 210, top: 1, bot: 1, steps: 32 },
-  { name: 'wink', n: 2, ms: 460, top: 1, bot: 1, steps: 12 }
-];
-var CHASE_BREATH = 900;
-function chaser() {
-  var tk = $('#ticker'), track = $('#ticker-track');
-  if (!tk || !track) return;
-  var rows = [$('.t-top .t-chase', tk), $('.t-bot .t-chase', tk)];
-  var timer = null, f = 0, k = 0;
-  // Not behind the curtain either: the entrance's house beat chases the
-  // bulbs once, and a steady chase already stepping under the curtain left
-  // that sweep running over the every-third-bulb pattern.
-  function wanted() {
-    return window.Motion.awake() && root.dataset.theme === 'onyx' &&
-      root.dataset.entered === 'yes' && !!track.querySelector('.t-new');
-  }
-  function put(i, way, n) {
-    // The strip starts one tile to the left of the row, so every step of
-    // either direction is a whole number of pitches between 0 and n - 1.
-    var at = ((way * k) % n + n) % n;
-    if (rows[i]) rows[i].style.transform = 'translateX(calc(13px * var(--ui) * ' + at + '))';
-  }
-  function step() {
-    var g = FIGURES[f];
-    if (k >= g.steps) {
-      tk.removeAttribute('data-chase');
-      f = (f + 1) % FIGURES.length;
-      k = 0;
-      timer = setTimeout(step, CHASE_BREATH);
-      return;
-    }
-    if (!k) tk.dataset.fig = g.name;
-    k++;
-    put(0, g.top, g.n);
-    put(1, g.bot, g.n);
-    tk.dataset.chase = String(k % 3);
-    timer = setTimeout(step, g.ms);
-  }
-  function sync() {
-    if (wanted()) {
-      if (!timer) step();
-      return;
-    }
-    if (timer) { clearTimeout(timer); timer = null; }
-    // Behind a scrim or in a hidden tab the pattern only stands still. It
-    // goes out when there is nothing left for it to say.
-    var nothing = root.dataset.theme !== 'onyx' || root.dataset.motion !== 'full' || !track.querySelector('.t-new');
-    if (nothing && tk.hasAttribute('data-chase')) tk.removeAttribute('data-chase');
-  }
-  if (window.MutationObserver) {
-    // the board is rebuilt whole today; a dispatch marked read in place
-    // (its class dropped) must stop the chase just the same
-    new MutationObserver(sync).observe(track, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion', 'data-entered'] });
-  }
-  document.addEventListener('visibilitychange', sync);
-  ['live', 'ledger', 'prefs'].forEach(function (name) { window.Motion.hear(name, sync); });
-  // News just in is announced with the comet, whatever was running.
-  window.Motion.hear('dispatch', function () {
-    clearTimeout(timer);
-    timer = null;
-    f = 1;
-    k = 0;
-    sync();
-  });
-  sync();
 }
 
 window.Room = {
@@ -978,7 +882,7 @@ window.Room = {
   layoutWall: layoutWall, layoutFloor: layoutFloor
 };
 
-function boot() { buildMasthead(); chaser(); }
+function boot() { buildMasthead(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
 })();

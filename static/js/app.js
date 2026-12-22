@@ -41,7 +41,6 @@ var STR = {
     minAgoSr: '{n} {n|minute|minutes} ago', hAgoSr: '{n} {n|hour|hours} ago',
     dAgoSr: '{n} {n|day|days} ago',
     linesOpen: 'LINES OPEN {n}/{m}',
-    tickerMore: '{n} MORE IN THE LEDGER',
     hubLost: 'NO WORD FROM THE HUB',
     ledgerUnreadable: 'The Ledger could not be read',
     ledgerLoading: 'Reading the Ledger',
@@ -149,7 +148,11 @@ var STR = {
     soundSaid: 'Sound: {to}',
     replay: 'REPLAY ENTRANCE',
     replayDesc: 'Reloads the hall to play it once more',
-    ariaTicker: 'Status band',
+    ariaBells: 'Call bells',
+    'bell.updates': '{n} {n|UPDATE|UPDATES}', 'bell.orders': '{n} {n|ORDER|ORDERS}',
+    'bell.send': '{n} TO SEND', 'bell.news': '{n} NEW',
+    bellQuiet: 'Nothing waiting', bellDark: 'DARK', bellDarkMore: 'Press to see how to light it',
+    allDarkSign: 'NO SERVICE IS LIT',
     ariaLever: 'Bureau wing',
     ariaDesk: 'House-lights board: wing switch',
     markAll: 'MARK ALL READ',
@@ -199,7 +202,6 @@ var STR = {
     justNow: '刚刚', minAgo: '{n} 分钟前', hAgo: '{n} 小时前', dAgo: '{n} 天前',
     minAgoSr: '{n} 分钟前', hAgoSr: '{n} 小时前', dAgoSr: '{n} 天前',
     linesOpen: '线路畅通 {n}/{m}',
-    tickerMore: '消息总台另有 {n} 条',
     hubLost: '中枢没有回音',
     ledgerUnreadable: '消息总台暂时读不出来',
     ledgerLoading: '正在读取消息总台',
@@ -311,7 +313,11 @@ var STR = {
     soundSaid: '声音：{to}',
     replay: '重播入场动画',
     replayDesc: '重新载入大厅，再演一遍',
-    ariaTicker: '状态带',
+    ariaBells: '唤铃',
+    'bell.updates': '{n} 项更新', 'bell.orders': '{n} 笔待审',
+    'bell.send': '{n} 封待发', 'bell.news': '{n} 条新消息',
+    bellQuiet: '没有等待处理的事', bellDark: '未点亮', bellDarkMore: '按下查看如何点亮',
+    allDarkSign: '全部熄灯',
     ariaLever: '事务翼',
     ariaDesk: '场灯开关台：翼区闸刀',
     markAll: '全部标为已读',
@@ -472,16 +478,15 @@ function markRead(id) {
   markReadMany([id]);
 }
 
-/* The drawer's plaques are the only surface that carries a per-dispatch mark
-   now, so a read updates there and in the badge. The ticker is left to its
-   own poll: it is a marquee, and rebuilding the track mid-scroll snaps it
-   back to the start — a jump the hall would then have to explain. */
+/* A read shows on the dispatch's plaque, in the hatch's count, and on the
+   bell that was rung for it. */
 function syncReadMarks() {
   feed.forEach(function (d) {
     var li = plaqueEls[d.id];
     if (li) li.classList.toggle('new', isNew(d));
   });
   updateLedgerBadge();
+  renderBells();
 }
 
 /* Where the pointer last really was. Chrome answers content moving under a
@@ -696,7 +701,7 @@ function whenStreet(fn) {
    draws them. A resize under the pose, or anything that re-letters an SVG
    in the posed hall, marks it, and the landing sets that text again at
    rest (the next frame lays it out; nothing else moves). */
-var HALL_POSED = '#masthead, #ticker, #backwall, #floorplane, #works, #stage, #almanac, #signal-desk';
+var HALL_POSED = '#masthead, #bells, #backwall, #floorplane, #works, #stage, #almanac, #signal-desk';
 var posedText = false, posedMO = null;
 function watchPosedText() {
   if (!window.MutationObserver) return;
@@ -920,7 +925,7 @@ function landEntrance() {
 }
 
 /* Lands the hall, wherever the entrance had got to: every animation of the
-   street, the hall's scale, its lamps and the marquee's chase is cancelled
+   street, the hall's scale, its lamps is cancelled
    at once, so the hall stands at rest with its lamps as the room has them,
    nothing left half done. */
 function finishEntrance() {
@@ -1261,7 +1266,7 @@ function el(tag, cls, text) {
    reserved gate at its right-hand end; the day a new service registers in
    that wing it takes the slot, and the reserved gate is gone. Placeholders
    live only here, in the stage's view of the registry: status, stats, the
-   Ledger and the ticker all keep reading the real `services`. */
+   Ledger and the bells all keep reading the real `services`. */
 function slots() {
   var out = services.slice();
   var wings = [];
@@ -2464,6 +2469,7 @@ function buildAislesAtRest() {
   // The room's own dressing: book-matched dado, pier lights between the
   // arches, each bay's own damask. Laid from the solved plan.
   if (window.Room) {
+    window.Bells.lay({ axis: axis - bw.left, plan: plan });
     window.Room.layoutWall({ axis: axis - bw.left, plan: plan,
       boards: ['#works', '#almanac'].map(function (sel) {
         var b = $(sel);
@@ -2481,7 +2487,7 @@ function buildAislesAtRest() {
 
 /* The hall stands on one screen. The floor's reservation (--floor-min) was a
    share of the viewport height, with a short-screen step at 860px, but the
-   masthead and the marquee above the stage grow with --ui and no height
+   masthead and the bells' strip above the stage grow with --ui and no height
    query can see them: at SIGNBOARD on a 3440x900 screen they stood 190px
    tall, the stage plus the reservation overran the screen by 11px, and
    every height from 861 to 926 scrolled (LY-1). So the budget is solved
@@ -2496,10 +2502,10 @@ function buildAislesAtRest() {
    it is given (fitDesk) instead.
    When the floor cannot have that much, the arch module gives up the
    difference through --gate-vcap, which caps --gate-w: the order DESIGN
-   spends the height in is masthead, marquee, arches, floor, and the lever
+   spends the height in is masthead, bells, arches, floor, and the lever
    is the one thing on the floor that has to work.
    Every term is a layout value that the cap and the floor do not move
-   (the stage's top is the masthead's and the marquee's, the headroom is
+   (the stage's top is the masthead's and the bells', the headroom is
    the viewport's), so writing them cannot feed back into the solve. */
 var FLOOR_HARD = 62, DESK_REACH = 198, DESK_K_MIN = 0.78, FLOOR_SHARE = 0.31;
 function budgetHall() {
@@ -2553,7 +2559,7 @@ if (window.ResizeObserver) {
   // Observers run after layout and before paint, so a scrollbar never gets
   // a frame. (The stage is not watched: the cap written here resizes it.)
   var budgetRO = new ResizeObserver(function () { budgetHall(); });
-  ['#masthead', '#ticker'].forEach(function (s) { var n = $(s); if (n) budgetRO.observe(n); });
+  ['#masthead', '#bells'].forEach(function (s) { var n = $(s); if (n) budgetRO.observe(n); });
 }
 window.addEventListener('resize', budgetHall);
 
@@ -4257,7 +4263,7 @@ function statText(svc) {
   var s = stats[svc.id] || {};
   var st = statuses[svc.id];
   // A dark gate says nothing: three services used to keep their last figure
-  // on a dark gate and in the ticker, two dropped it, and nothing said which
+  // on a dark gate, two dropped it, and nothing said which
   // was which.
   if (st && st.state === 'dark') return '';
   // A stale edition keeps its counts here. The apron's note already says the
@@ -5013,7 +5019,7 @@ function ledgerHandBack(hatch) {
    aria-hidden, hold nothing to focus, and the layer covers them, and inert
    on them made the whole terrazzo plane be rastered again for nothing
    (MO-14). The live regions are in the stage, so they go with it. */
-var HALL_BEHIND = ['#masthead', '#ticker', '#works', '#stage', '#almanac', '#signal-desk'];
+var HALL_BEHIND = ['#masthead', '#bells', '#works', '#stage', '#almanac', '#signal-desk'];
 function syncBehind() {
   var up = !prefs.hidden;
   var l = $('#ledger');
@@ -5091,303 +5097,127 @@ function selectChip(chip) {
 }
 
 /* ========================================================================
-   Ticker — status band + only-what's-new; never wing-filtered (R11)
+   The call bells: who is waiting for the reader, in either wing
    ------------------------------------------------------------------------
-   The band is rebuilt only where nobody is reading it. A poll that changed
-   one figure used to tear the track down mid-scroll: a paused band swapped
-   the segment under the pointer, and a rolling one jumped to another
-   dispatch. Now a changed band waits for the loop to come round (the one
-   moment the track stands at its own start), for the pointer or the focus
-   to leave, or, under reduced motion, for the next page turn. A band that
-   says the same thing as before changes nothing at all.
+   The arches show one wing at a time and the Ledger keeps what is past.
+   The bells answer the question the hall is opened with: is anything
+   waiting, where, and take me there. One hangs for every registered
+   service, whichever wing is lit (R11). bells.js draws them.
    ======================================================================== */
-/* Crawl speed in px/s at --ui 1, so the band keeps its pace whatever the
-   engraving size. It was 0.32 s per character counted over BOTH copies of
-   the loop, which ran it at half the rate it meant: 1.6 characters a second,
-   three minutes before the last unread dispatch came on screen. */
-var TICKER_PX_S = 50;
-/* Reduced motion: the band stands still and turns a page this often. */
-var TICKER_PAGE_MS = 6000;
-/* The band carries this many unread dispatches and counts the rest into the
-   Ledger. A week's window can hold sixty, and at the crawl's pace a band
-   carrying them all would take minutes to come round. */
-var TICKER_NEW_MAX = 6;
-var tickerKey = null;      // what the band on screen says
-var tickerLang = null;     // ...and in which language
-var tickerBox = '';        // the band width and engraving it was laid out for
-var tickerPending = null;  // a newer band waiting for its moment
-var tickerPageT = null;
-
-function tickerModel() {
-  var segs = [];
-  var open = 0, known = 0;
-  services.forEach(function (s) {
-    var st = statuses[s.id];
-    if (st && st.state !== 'checking') { known++; if (st.state === 'open') open++; }
-  });
-  // A hub that stopped answering is the first thing the band says; a count
-  // of open lines it cannot vouch for is not said at all. A hall with every
-  // line dark says so here, in words, where the count would stand. That
-  // line used to be set on the stage, where the clock stands: it lay behind
-  // the niche, and only a stray letter or two reached the wall (CRB-3).
-  if (hubLost) segs.push(t('hubLost'));
-  else if (known && known === services.length && !open) segs.push(t('allDark'));
-  else if (known) segs.push(t('linesOpen', { n: open, m: services.length }));
-  services.forEach(function (s) {
-    var txt = statText(s);
-    // Each figure names its hall. "9 WATCHING" ran under the Bureau's arches
-    // with nothing on screen to say watching what.
-    if (txt) segs.push({ hall: s.short || s.name, text: txt });
-  });
-  // A dispatch keeps its title and its detail apart: they are often in two
-  // scripts, and each is tagged for its own voice (AT-11).
-  var unread = feed.filter(isNew);
-  var fresh = unread.slice(0, TICKER_NEW_MAX).map(function (d) {
-    var h = headline(d);
-    return [h.head, h.detail];
-  });
-  // The rest are counted, not dropped: the band used to stop at the sixth
-  // while the hatch's tooltip counted seven, and nothing said where the
-  // seventh had gone.
-  var more = unread.length - fresh.length;
-  var paged = root.dataset.motion === 'reduced';
-  var said = segs.map(function (g) { return g.hall ? g.hall + '\u0003' + g.text : g; });
-  return {
-    segs: segs, fresh: fresh, more: more, paged: paged,
-    key: [lang, paged ? 'r' : 'f', said.join('\u0001'),
-          fresh.map(function (f) { return f.join(' · '); }).join('\u0001'),
-          more].join('\u0002')
-  };
-}
-
-/* now: the reader asked for this (language, motion, a new band width), so it
-   lands at once instead of waiting for the loop. */
-function renderTicker(now) {
-  var a = arguments;
-  return window.atRest(function () { return renderTickerAtRest.apply(null, a); });
-}
-function renderTickerAtRest(now) {
-  var ticker = $('#ticker');
-  var m = tickerModel();
-  // A language switch re-letters the whole hall at once; the band with it.
-  if (tickerLang !== lang) now = true;
-  if (!now && m.key === tickerKey) { tickerPending = null; return; }
-  if (!now && tickerKey !== null && tickerHeld(ticker)) { tickerPending = m; return; }
-  applyTicker(m);
-}
-
-/* Is somebody reading the band right now? A rolling band always is, until
-   its loop comes round; a still one is while a reader is on it; a paged one
-   is between page turns. */
-function tickerHeld(ticker) {
-  var track = $('#ticker-track');
-  if (ticker.classList.contains('rolling') && track.getAnimations &&
-      track.getAnimations().some(function (a) { return a.playState !== 'finished'; })) return true;
-  if (tickerReader(ticker)) return true;
-  return !!tickerPageT;
-}
-/* A reader is a mouse or a pen resting on the band (data-reader, set below)
-   or the keyboard's focus. A tap is neither: it leaves :hover stuck on the
-   band until the next tap somewhere else, and that froze the crawl and held
-   every new band (PT-12). A click's focus is not one either (PT-6), and a
-   press no longer takes focus at all: any key after it made that focus
-   :focus-visible and froze the band until the next click (PT-13). */
-function tickerReader(ticker) {
-  return ticker.hasAttribute('data-reader') || ticker.matches(':focus-visible');
-}
-
-function applyTicker(m) {
-  var ticker = $('#ticker');
-  var track = $('#ticker-track');
-  tickerPending = null;
-  tickerKey = m.key;
-  tickerLang = lang;
-  tickerBox = ticker.clientWidth + '|' + uiScale();
-  clearTimeout(tickerPageT);
-  tickerPageT = null;
-  ticker.classList.remove('rolling', 'static', 'paged');
-  track.textContent = '';
-  function sep() {
-    // The diamond is ornament; a screen reader hears a pause instead of
-    // "black diamond", and the segments no longer run together.
-    var s = el('span', 't-sep');
-    var d = el('span', '', '\u25c6');
-    d.setAttribute('aria-hidden', 'true');
-    s.appendChild(d);
-    s.appendChild(el('span', 'sr-only', '; '));
-    return s;
+/* What a bell is rung for: the work standing in its service, by the
+   service's own count, or, with none, the dispatches from it nobody has
+   read. A count that asks nothing of anyone (shows airing, tools on the
+   rack) rings no bell. */
+function callOf(svc) {
+  var st = statuses[svc.id], s = stats[svc.id] || {};
+  if (!st || st.state === 'checking') return { state: 'checking', leaf: t('lampChecking') };
+  if (st.state === 'dark') return { state: 'dark', call: t('bellDark'), leaf: t('bellDarkMore') };
+  var news = feed.filter(function (d) { return d.origin === svc.id && isNew(d); });
+  var n = 0, key = '';
+  if (svc.id === 'groundstation') { n = s.pending; key = 'bell.updates'; }
+  else if (svc.id === 'bourse') { n = s.orders; key = 'bell.orders'; }
+  else if (svc.id === 'outreach') { n = Math.min(s.ready || 0, s.target || 20) - (s.invited || 0); key = 'bell.send'; }
+  var head = news.length ? headline(news[0]) : null;
+  var last = head ? head.head + (head.detail ? ' \u00b7 ' + head.detail : '') : '';
+  if (n > 0) return { state: 'calling', n: n, call: t(key, { n: n }), leaf: last || statText(svc), url: svc.url, news: news };
+  if (news.length) {
+    // Each press answers the newest thing waiting, as following its card in
+    // the Ledger would: it opens there, and that one is read.
+    return { state: 'calling', n: news.length, call: t('bell.news', { n: news.length }), leaf: last,
+             url: news[0].url, id: news[0].id, news: news };
   }
-  // A CJK title in the English hall (or a Latin one in the Chinese) is
-  // tagged, so a screen reader switches voice instead of spelling it.
-  function tag(n, s) {
-    var cjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(s);
-    if (cjk !== (lang === 'zh')) n.lang = cjk ? 'zh' : 'en';
-    return n;
+  return { state: 'quiet', leaf: statText(svc) || t('bellQuiet'), url: svc.url };
+}
+
+var bellsHung = null;      // the registry they were hung for
+var bellsHeard = null;     // per service, what each was last known to be rung for
+function renderBells() {
+  var sig = JSON.stringify(services);
+  if (sig !== bellsHung) {
+    bellsHung = sig;
+    var look = window.Palace.identities(slots());
+    window.Bells.hang(services, function (svc) { return look[svc.id] && look[svc.id].glass; })
+      .forEach(wireBell);
+    buildAisles();
   }
-  function seg(s, cls) {
-    if (s && s.hall) {
-      // The hall's name is signage and stays English, so in the Chinese hall
-      // it is tagged apart from the figure that follows it.
-      var g = el('span', cls || '');
-      var name = el('span', 't-hall', s.hall);
-      if (lang !== 'en') name.lang = 'en';
-      g.appendChild(name);
-      g.appendChild(document.createTextNode(' \u00b7 '));
-      g.appendChild(seg(s.text));
-      return g;
+  var heard = {}, first = !bellsHeard;
+  services.forEach(function (svc) {
+    var li = $('#bells .bell[data-id="' + CSS.escape(svc.id) + '"]');
+    if (!li) return;
+    var m = callOf(svc), a = $('.bl-hang', li), leaf = $('.bl-leaf', li);
+    li.dataset.state = m.state;
+    a.href = m.url || svc.url;
+    $('.bl-call', li).textContent = m.call || '';
+    leaf.textContent = m.leaf || '';
+    a.setAttribute('aria-label', [svc.name, m.call, m.leaf, m.state === 'dark' || m.state === 'checking' ? '' : t('opensTab')]
+      .filter(Boolean).join(t('srStop') + ' '));
+    // Rung by something new, never by a count that fell, a page just
+    // loaded, or a service that has only come back.
+    var was = first ? null : bellsHeard[svc.id];
+    var ids = (m.news || []).map(function (d) { return d.id; });
+    var known = m.state === 'quiet' || m.state === 'calling';
+    heard[svc.id] = known ? { n: m.n || 0, ids: ids } : was || null;
+    if (!known || !was) return;
+    var fresh = ids.some(function (id) { return was.ids.indexOf(id) < 0; }) || (!ids.length && (m.n || 0) > was.n);
+    if (fresh) say('bell', { beat: 'ring', el: a, id: svc.id });
+  });
+  if (feedState === 'ok' && !hubLost) bellsHeard = heard;
+  // A hub that stopped answering, and a hall with every line dark, are said
+  // in words under the name of the house.
+  var open = services.some(function (s) { return statuses[s.id] && statuses[s.id].state !== 'dark'; });
+  var alarm = hubLost ? 'hubLost' : services.length && Object.keys(statuses).length && !open ? 'allDarkSign' : '';
+  var sub = $('.m-sub');
+  if (!sub) return;
+  var line = t(alarm || 'subtitle');
+  if (sub.textContent === line) return;
+  sub.textContent = line;
+  sub.classList.toggle('alarm', !!alarm);
+  window.Room.fitMasthead();
+}
+
+function wireBell(li) {
+  var a = $('.bl-hang', li);
+  function svcOf() { return services.filter(function (s) { return s.id === li.dataset.id; })[0]; }
+  a.addEventListener('pointerenter', function (e) {
+    if (e.pointerType !== 'touch') say('bell', { beat: 'enter', el: a, id: li.dataset.id });
+  });
+  a.addEventListener('focus', function () {
+    if (a.matches(':focus-visible')) say('bell', { beat: 'enter', el: a, id: li.dataset.id, key: true });
+  });
+  a.addEventListener('auxclick', function (e) {
+    var m = callOf(svcOf());
+    if (e.button === 1 && m.id) markRead(m.id);
+  });
+  a.addEventListener('click', function (e) {
+    var svc = svcOf(), m = callOf(svc);
+    if (m.state === 'dark') {
+      // Nothing to open: the hall goes to its arch, which says how to
+      // light it.
+      e.preventDefault();
+      if (e.detail < 2) toDarkGate(svc);
+      return;
     }
-    return tag(el('span', cls || '', s), s);
-  }
-  // A dispatch is two runs, title and detail, each tagged on its own, as the
-  // Ledger's plaques are. Tagged whole, an English detail went to the
-  // Chinese voice with its title, and an English title in the Chinese hall
-  // went untagged because its detail was Chinese.
-  function dispatchSeg(f) {
-    var n = el('span', 't-new');
-    n.appendChild(tag(el('span', '', f[0]), f[0]));
-    n.appendChild(document.createTextNode(' \u00b7 '));
-    n.appendChild(tag(el('span', '', f[1]), f[1]));
-    return n;
-  }
-  var items = m.segs.map(function (s) { return seg(s); })
-    .concat(m.fresh.map(dispatchSeg));
-  if (m.more > 0) items.push(seg(t('tickerMore', { n: m.more })));
-  if (!items.length) items = [seg('—')];
-  items.forEach(function (n) {
-    if (track.childNodes.length) track.appendChild(sep());
-    track.appendChild(n);
-  });
-  // Decided before any class goes on: the line is measured as it would
-  // stand still, so a band that has to roll is never set static first and
-  // then restarted a frame later (which snapped it back every poll).
-  var room = ticker.clientWidth - 8;
-  var overflows = track.getBoundingClientRect().width > room;
-  if (m.paged) {
-    if (overflows) pageTicker(ticker, track, items, room, sep);
-    else ticker.classList.add('static');
-    return;
-  }
-  if (!m.fresh.length && !overflows) { ticker.classList.add('static'); return; }
-  // Append the trailing separator FIRST, then clone — the track becomes
-  // (A◆)(A◆) so the -50% loop lands exactly on the period (a clone taken
-  // before the separator would jump by half a separator every cycle).
-  track.appendChild(sep());
-  var copy = track.getBoundingClientRect().width;
-  // The loop needs a second copy of the band; a screen reader does not.
-  var twin = el('span', 't-twin');
-  twin.setAttribute('aria-hidden', 'true');
-  Array.prototype.slice.call(track.childNodes).forEach(function (n) {
-    twin.appendChild(n.cloneNode(true));
-  });
-  track.appendChild(twin);
-  ticker.style.setProperty('--t-dur',
-    Math.max(8, copy / (TICKER_PX_S * uiScale())).toFixed(2) + 's');
-  ticker.classList.add('rolling');
-}
-
-/* Reduced motion: the band cannot crawl, and frozen at its start it showed
-   one screenful and cut the next title mid-word, so the rest of the unread
-   dispatches never appeared at all. It is set in pages that each fit the
-   band, broken only between segments, and turns one every TICKER_PAGE_MS
-   with a slow crossfade (the one motion DESIGN allows it). Every page stays
-   in the accessibility tree, so a screen reader still hears the whole band
-   once. A single segment wider than the band gets a page of its own and an
-   ellipsis rather than a cut. */
-function pageTicker(ticker, track, items, room, sep) {
-  var probe = sep();
-  track.appendChild(probe);
-  var sepW = probe.getBoundingClientRect().width;
-  var widths = items.map(function (n) { return n.getBoundingClientRect().width; });
-  // A page is set with a separator's width of margin at either end: packed
-  // to the very edge it read as a line that had been cut, not set.
-  room -= 2 * sepW;
-  var pages = [], cur = [], used = 0;
-  items.forEach(function (n, i) {
-    var w = widths[i] + (cur.length ? sepW : 0);
-    if (cur.length && used + w > room) { pages.push(cur); cur = []; used = 0; w = widths[i]; }
-    cur.push(n);
-    used += w;
-  });
-  if (cur.length) pages.push(cur);
-  track.textContent = '';
-  pages.forEach(function (list, i) {
-    var page = el('span', 't-page' + (i === 0 ? ' on' : ''));
-    list.forEach(function (n, j) {
-      if (j) page.appendChild(sep());
-      page.appendChild(n);
-    });
-    // Between pages a screen reader hears the same pause as between
-    // segments; nothing is drawn.
-    if (i < pages.length - 1) page.appendChild(el('span', 'sr-only', '; '));
-    track.appendChild(page);
-  });
-  ticker.classList.add('paged');
-  if (pages.length > 1) turnTickerPage();
-}
-
-function turnTickerPage() {
-  tickerPageT = setTimeout(function () {
-    var ticker = $('#ticker');
-    tickerPageT = null;
-    // Pauses for a reader, like the crawl, and never turns unseen.
-    if (document.hidden || tickerReader(ticker)) { turnTickerPage(); return; }
-    // A newer band comes in on a page turn, the paged band's loop boundary.
-    if (tickerPending) { applyTicker(tickerPending); return; }
-    var pages = Array.prototype.slice.call(document.querySelectorAll('#ticker-track .t-page'));
-    var at = pages.findIndex(function (p) { return p.classList.contains('on'); });
-    pages.forEach(function (p, i) { p.classList.toggle('on', i === (at + 1) % pages.length); });
-    turnTickerPage();
-  }, TICKER_PAGE_MS);
-}
-
-(function () {
-  var ticker = $('#ticker'), track = $('#ticker-track');
-  if (!ticker || !track) return;
-  // The loop has come round: the track stands at its own start, which is
-  // the one moment a new band can go up without anything on screen jumping.
-  // Not under a resting pointer: the band brakes there and leans with the
-  // hand (living-masthead.js), so it can cross its start while it is read.
-  track.addEventListener('animationiteration', function (e) {
-    if (e.target === track && tickerPending && !ticker.hasAttribute('data-reader')) applyTicker(tickerPending);
-  });
-  // A still band that was held for a reader goes up when they leave it.
-  function released() {
-    if (!tickerPending || ticker.classList.contains('rolling')) return;
+    if (e[NEW_TAB_KEY] || e.shiftKey) { if (m.id) markRead(m.id); return; }
+    e.preventDefault();
+    if (e.detail > 1) return;
+    say('bell', { beat: 'answer', el: a, id: svc.id });
+    // The bell is let sound before the service's tab covers the hall.
     setTimeout(function () {
-      if (tickerPending && !tickerHeld(ticker)) applyTicker(tickerPending);
-    }, 0);
-  }
-  ticker.addEventListener('pointerenter', function (e) {
-    if (e.pointerType !== 'touch') ticker.setAttribute('data-reader', '');
+      window.open(m.url || svc.url, 'atrium-' + svc.id);
+      if (m.id) markRead(m.id);
+    }, root.dataset.motion === 'reduced' ? 0 : 320);
   });
-  ticker.addEventListener('pointerleave', function () {
-    ticker.removeAttribute('data-reader');
-    released();
-  });
-  ticker.addEventListener('focusout', released);
-  ticker.addEventListener('mousedown', function (e) { e.preventDefault(); });
-  // Crawl or pages is a motion decision, and the pages are cut to the
-  // band's width and the engraving: either changing re-sets the band now.
-  window.addEventListener('atrium:motionchange', function () { renderTicker(true); });
-  function rebox() {
-    if (tickerKey !== null && ticker.clientWidth + '|' + uiScale() !== tickerBox) renderTicker(true);
-  }
-  var resizeT = null;
-  function reboxSoon() {
-    clearTimeout(resizeT);
-    resizeT = setTimeout(rebox, 200);
-  }
-  window.addEventListener('resize', reboxSoon);
-  // The engraving size changes no window size, so the resize above never
-  // saw it, and a band cut for the old size ran on under the end cap (RC-4).
-  // Watched on the root, it re-sets the band from the Preferences radio and
-  // from another tab alike. Not on the next frame: under reduced motion
-  // every property still eases over 0.01ms, so the lettering is measured at
-  // its old size until a frame has passed.
-  if (window.MutationObserver) {
-    new MutationObserver(reboxSoon).observe(root, { attributes: true, attributeFilter: ['data-ui'] });
-  }
-})();
+}
+function toDarkGate(svc) {
+  var lit = root.dataset.wing === svc.wing && !wingPending;
+  if (!lit) setWing(svc.wing);
+  setTimeout(function () {
+    var g = $('#gate-' + svc.id);
+    if (!g || !g.classList.contains('active') || !actsDark(g)) return;
+    g.focus({ preventScroll: true });
+    showNotice(g, svc, true);
+  }, lit ? 0 : root.dataset.motion === 'reduced' ? 60 : 1500);
+}
 
 /* ========================================================================
    Polling — 45 s, visibility-gated, immediate refetch on refocus
@@ -5431,6 +5261,7 @@ function applyRegistry(payload) {
   var on = ae && ae.closest ? ae.closest('#gates .gate') : null;
   services = list;
   renderGates();
+  renderBells();
   entranceAdopt();
   var back = on && document.getElementById(on.id);
   if (back && back !== on && !back.closest('[inert]')) back.focus({ preventScroll: true });
@@ -5473,7 +5304,6 @@ function refresh() {
     // back to asking, and the band and the live region say why. A cold
     // status is neither: it is the hub not having asked yet, and it used to
     // put every lamp back to the ellipsis over a reading the page still had.
-    var wasLost = hubLost;
     var stOk = !!(st && st.services && typeof st.services === 'object');
     var sxOk = !!(sx && sx.stats && typeof sx.stats === 'object');
     var fdOk = !!(fd && Array.isArray(fd.dispatches));
@@ -5511,10 +5341,7 @@ function refresh() {
     // feed went quiet, "16 h ago" two hours on.
     if (!lettered && feedState === 'ok') retimeLedger();
     updateLedgerBadge();
-    // Losing the hub (or finding it again) is not a routine change of
-    // figure: the band says so at once rather than a loop later, still
-    // counting open lines it can no longer see.
-    renderTicker(hubLost !== wasLost);
+    renderBells();
     // Anything not applied is asked for again soon: a lost status, a stats
     // or feed answer that failed or could not be read, a cold payload, or a
     // registry that never came. A stats miss alone used to leave every stat
@@ -6143,7 +5970,7 @@ function setLang(next) {
   renderAlmanac();
   if (keyplate && !keyplate.hidden) renderKeyplate();
   updateLedgerBadge();
-  renderTicker();
+  renderBells();
   // Bay numbers are localized ("BAY III" / "第 III 间"), so the wall is
   // re-lettered with everything else.
   buildAisles();
@@ -6357,10 +6184,10 @@ function renderKeyplate() {
   $('.kp-title', keyplate).textContent = t('keysTitle');
 }
 
-/* Laid on the ticker band's box (see #keyplate in atrium.css): the band
-   moves with the masthead above it, which wraps in Chinese. */
+/* Laid along the bells' own strip (see #keyplate in atrium.css), which
+   moves with the masthead above it, and that wraps in Chinese. */
 function placeKeyplate() {
-  var band = $('#ticker');
+  var band = $('#bells');
   if (!band) return;
   var r = band.getBoundingClientRect();
   // Called up over the open Ledger, the plate stops short of the drawer:
@@ -6456,10 +6283,9 @@ document.addEventListener('keyup', function (e) {
 }, true);
 function layerMoved() { if (keyHeld) layerKey = keyHeld; }
 
-/* The plate lies on the band, so a caret arriving on the band would sit
-   under it. The notice gives way to the reader. */
-var tickerEl = $('#ticker');
-if (tickerEl) tickerEl.addEventListener('focusin', function () {
+/* The plate lies over the bells, so a caret arriving on one would sit under
+   it. The notice gives way to the reader. */
+$('#bells').addEventListener('focusin', function () {
   if (!keyplate || keyplate.hidden) return;
   // Tab passing through is not a layer key: a held Tab walks on.
   var held = layerKey;
@@ -6597,7 +6423,6 @@ var boardsRead = [startWorks(), startAlmanac()];
 setDrive(root.dataset.wing === 'bureau' ? 1 : 0);
 lever.setAttribute('aria-checked', String(root.dataset.wing === 'bureau'));
 
-/* The marquee's chaser lives with the marquee's look, in room.js. */
 
 // The first poll builds the hall: the registry and the readings are asked
 // for together, the gates go up as soon as the registry lands, and a hub
