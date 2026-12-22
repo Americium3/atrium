@@ -292,7 +292,7 @@ def _sounds(js: str, agent: str = ""):
     stubs = """
 const S={snd:{vol:.8,ui:true,fx:true,pace:true,amb:true,sil:true,voice:true}},P=null,els={},$=i=>els[i]=els[i]||{hidden:true},$t=x=>x,innerWidth=1200;
 const navigator={userAgent:AGENT,maxTouchPoints:5,audioSession:{type:'auto'}};
-const requestIdleCallback=f=>setTimeout(()=>f({timeRemaining:()=>12}),1),window={requestIdleCallback},document={visibilityState:'visible'};
+const requestIdleCallback=f=>setTimeout(()=>f({timeRemaining:()=>12}),1),window={requestIdleCallback},document={visibilityState:'visible'},RM={matches:false};
 """
     out = subprocess.run(["node", "-"], input=stubs.replace("AGENT", json.dumps(agent)) + block + js, capture_output=True,
                          text=True, encoding="utf-8", timeout=180)
@@ -337,7 +337,7 @@ const bad=[];let n=0;
 const look=(t,s,pk)=>{const K=FOLEY.make(t,s,pk,1);let p=0,ok=K.c[0].length>400;for(const x of K.c)for(const v of x){if(!Number.isFinite(v))ok=false;p=Math.max(p,Math.abs(v))}
   n++;if(!ok||p>=1||p<.003)bad.push([t,s,pk,p]);return K};
 for(const[g,t,V]of STOCK){if(!g||t==='vents')continue;for(let s=0;s<V;s++)look(t,s,'')}
-for(const pk of['sp01','sp02','sp03','sp04','sp05','sp06'])for(const t of['block','ring','bigdrum','rest','slit','clapper','cleared'])look(t,0,pk);
+for(const pk of['sp01','sp02','sp03','sp04','sp05','sp06'])for(const t of RUN)look(t,0,pk);
 const a=FOLEY.make('block',0,'',1).c[0],b=FOLEY.make('block',0,'',2).c[0];
 if(a.length===b.length&&a.every((v,i)=>v===b[i]))bad.push('two takes alike');
 const again=FOLEY.make('block',0,'',1).c[0];if(!a.every((v,i)=>v===again[i]))bad.push('a take is not repeatable');
@@ -397,6 +397,22 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),heard=()=>log.splice(0).join(' '
 """
 
 
+def test_the_film_and_its_sound_cut_together():
+    """The opening is three shots. The sound made for it lasts at least as long
+    as the picture, holds its breath and strikes on each cut, and falls away as
+    the picture ends. An iPhone makes no such sound: nothing is heard there
+    before a finger has come down."""
+    page = PAGE.read_text(encoding="utf-8")
+    show = page[page.index("/* show:begin */"):page.index("/* show:end */")]
+    got = _sounds("const SHOW=(()=>{" + show.split("\n", 1)[1] + "\nreturn SHOW})();" + """
+const {c:[a]}=FOLEY.make('intro',0,'',1),SR=FOLEY.SR,loud=(t0,t1)=>{let e=0;for(let i=t0*SR|0;i<t1*SR;i++)e+=a[i]*a[i];return Math.sqrt(e/(t1-t0)/SR)};
+console.log(JSON.stringify({cuts:SHOW.cuts,end:SHOW.end,long:a.length/SR,hits:SHOW.cuts.slice(1).map(t=>loud(t,t+.06)>2*loud(t-.06,t)),falls:loud(SHOW.end,SHOW.end+.1)<.7*loud(SHOW.end-.2,SHOW.end),stock:STOCK.some(x=>x[1]==='intro')}))
+""")
+    assert got["long"] >= got["end"] and len(got["cuts"]) == 3
+    assert got["hits"] == [True, True] and got["falls"] is True and got["stock"] is True
+    assert _sounds("console.log(STOCK.some(x=>x[1]==='intro'))", IPHONE) is False
+
+
 def test_the_first_press_is_heard_and_an_iphone_counts_it_as_media():
     """What the owner met on the phone (2026-12-22): the voice spoke and every
     cue was silent. Silent Mode mutes Web Audio unless a media element plays,
@@ -414,14 +430,14 @@ def test_the_first_press_is_heard_and_an_iphone_counts_it_as_media():
 """
     got = _sounds(js, IPHONE)
     assert got["before"] == "" and got["atonce"] == ""
-    assert got["first"] == "ring bigdrum"
+    assert got["first"] == "go"
     assert got["silence"] == [False, True, True, "data:audio/wav;base64,", True]
     assert got["session"] == "playback" and got["says"] == "Sound is on, in Silent Mode too."
-    assert got["taken"] == "" and got["back"] == "block block"
+    assert got["taken"] == "" and got["back"] == "count count"
     assert got["off"] == [True, "auto"]
     # elsewhere nothing of the kind is needed, and no element is made
     got = _sounds(js, "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-    assert got["first"] == "ring bigdrum" and got["session"] == "auto"
+    assert got["first"] == "go" and got["session"] == "auto"
     assert got["silence"][0] is True and got["says"] == "Sound is on."
 
 
@@ -435,7 +451,7 @@ def test_the_page_says_when_sound_does_not_start():
  console.log(JSON.stringify(o));process.exit()})();
 """, IPHONE)
     assert got == {"early": True, "shown": "Sound has not started. Tap here.", "silent": "",
-                   "then": [2, "closed", "ring bigdrum", True]}
+                   "then": [2, "closed", "go", True]}
 
 
 if __name__ == "__main__":

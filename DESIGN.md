@@ -1752,41 +1752,66 @@ keeps what is past; neither says it.
 
 ## Tau Ceti HIIT: the sounds of the deck
 
-The owner asked for a complete overhaul (2026-12-22): the old sounds were
-oscillators and "mechanically synthesized", and each was to be made natural,
-"aligning with the corresponding element". Recordings were ruled out in the
-same breath. So every sound is a thing with a body, and these hold:
+The whole app is built to look like Marathon (2026), and for a day it did not
+sound like it: every sound was a real object, a bowl, a block, a gong. The
+owner: "you completely missed the point" (2026-12-22). So the rule changed.
+A sound is judged by the world the app belongs to, not by how real it is.
 
-- Name the thing first. A press is a firm key, a tab a panel on its rail, a
-  refused press a locked handle tried twice. A sound nobody can name an object
-  for does not go in.
-- The body comes from a real one. Its modes are not whole multiples of each
-  other, each has its own level and its own time to die, and the high ones die
-  first. Where a real one beats, two lie close together.
-- What is held stops. A key, a latch or a lever is quiet within a tenth of a
-  second; only bells, bowls, gongs and drums may ring. A mechanism is several
-  contacts a few milliseconds apart, and pressing differs from letting go.
-- Two rooms. A small furnished one takes a little of everything, and its
-  echoes are smears. The large one is kept for what rings. More room than
-  that and a real key no longer sounds like a key: it was tried.
-- In a workout the cues must be told apart over hard breathing: a hardwood
-  block counts, a ring bell over a big drum starts, a soft gong with the air
-  let out rests, a wooden slit drum eases, a clapper warns of the last ten
-  seconds. The deck's own air stays far under them.
-- Louder comes from plain gain. The limiter may take 3 or 4 dB off the first
-  millisecond of a dry stroke and no more. At 12 dB the clapper stopped being a
-  crack and became a puff of noise. Dry strokes are heard well at a lower level,
-  so they are left there.
-- Wood takes a few milliseconds to swell before it is loudest. In a gong the
-  brightest lines arrive last and go first, and the lowest are the last to die.
+What that world sounds like comes from people who made it. The score's
+composer calls it "neon" and "crusty and falling apart" at once, and builds
+instruments out of human voices, pianos with putty on the strings, creaks and
+insects that are half machine. Nobody has described the game's menus in
+print, so ours are what we would expect there. Nothing is taken from the
+game: no audio, no melody, no recording of any kind.
+
+- One set of materials, and every sound is made from it: sung vowels cut
+  into notes, piano strings choked at once, detuned saws for the neon, a sub
+  that drops, chatter of data, wing beats. Nothing outside that list.
+- Everything wears out. Fewer bits, a slice that sticks and repeats, a
+  drop-out, a tape that stops. A clean tone reads as a telephone.
+- Dry, near and cut off. A gate closes a sound; it does not fade away. The
+  large room is kept for what is won.
+- One key. All of it sits on D with stacked fifths. A tritone means wrong or
+  hurry; a major third has to be earned (a rank, a tier, the finish).
+- One moment, one cue. The page asks for GO and gets one finished sound, not
+  three laid over each other.
+- In a workout they are told apart by gesture, not by pitch alone. GO falls
+  and shouts. Rest is the current being taken away. Switch sides crosses
+  from one ear to the other. Ten seconds barks three times and jams. The
+  countdown climbs only on its last step. The metronome is the thinnest of
+  them and the quietest.
 - A phone has no bass. Whatever is low also has something above 300 Hz to be
   known by.
-- A sound pack changes what the things are made of or what they are heard
-  through (glass, an old 8-bit board, the comms, worn tape), never which thing
-  answers.
+- A sound pack changes what the set is heard through (low and heavy, ringing
+  glass, an 8-bit board, the comms, worn tape), never which moment it marks.
 - A workout is steered by ear, so silence is a fault. The cues play in an
   iPhone's Silent Mode as the voice does. If sound cannot start, one violet
   button above the controls says so, and a press on it tries again.
+
+## Tau Ceti HIIT: the opening film
+
+Opening the page plays 3.3 seconds of a runner's synthetic shell, drawn live:
+the visor close up while its lamps come on, the profile against one flat
+colour, then the face beside the name.
+
+- It is a render, not a clip. A fragment shader marches one head (skin like
+  moulded polymer, a visor of glass, seams, a stamped mark) under three
+  lights, and a second pass prints it: halftone, colours slightly out of
+  register, a tear on each cut.
+- Three shots, two cuts, and the sound holds its breath before each. The
+  sound is made for this film and is heard only where the browser lets a page
+  speak before it is touched, which an iPhone never does.
+- It never costs anyone their workout. A press or a key ends it. If the
+  graphics driver needs more than three seconds, or there is no WebGL2, the
+  still opening stands in. With reduced motion there is none.
+
+## Tau Ceti HIIT: two distances
+
+A phone is held; a big screen is looked at from across the room while doing
+push-ups. From 2200 px by 1000 px everything that carries words is 30 to 40%
+larger. On a phone the figure takes the height that the ring and the buttons
+leave, so the move and its cue are both in view without scrolling, and no list
+shows through the controls.
 
 ## Mode lever (R11)
 
