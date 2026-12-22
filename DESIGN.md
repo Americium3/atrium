@@ -1715,6 +1715,12 @@ same breath. So every sound is a thing with a body, and these hold:
   block counts, a ring bell over a big drum starts, a soft gong with the air
   let out rests, a wooden slit drum eases, a clapper warns of the last ten
   seconds. The deck's own air stays far under them.
+- Louder comes from plain gain. The limiter may take 3 or 4 dB off the first
+  millisecond of a dry stroke and no more. At 12 dB the clapper stopped being a
+  crack and became a puff of noise. Dry strokes are heard well at a lower level,
+  so they are left there.
+- Wood takes a few milliseconds to swell before it is loudest. In a gong the
+  brightest lines arrive last and go first, and the lowest are the last to die.
 - A phone has no bass. Whatever is low also has something above 300 Hz to be
   known by.
 - A sound pack changes what the things are made of or what they are heard

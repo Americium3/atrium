@@ -2064,7 +2064,8 @@ const seeded=s=>{let a=s|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h};
 
 // ---- Bodies. A mode is {f frequency, a level, t seconds to -60 dB, q how fast its level changes along the
-// body, p phase of that, u seconds it takes to be fed by the others (a gong's shimmer)}.
+// body, p phase of that, u seconds it takes to be fed by the others (a gong's shimmer), w the same for a small solid
+// thing, where it is a few milliseconds}.
 const law=(t,s,top=9)=>f=>min(top,t*pow(f/1000,-s));
 const mode=(o,f,a,t,u=0)=>({f,a,t,u,q:.35*sqrt(f/200)*(.5+o()),p:o()*1.1-.55});
 // n modes between lo and hi with no order in them, level falling `tilt` dB an octave on both sides of mid
@@ -2108,22 +2109,22 @@ const MAKE={
  desk:o=>heap(o,22,58,1300,law(.075,.5,.3),-3.2,96),
  paper:o=>heap(o,40,650,12000,law(.012,.2),-1.3,2000),
  grip:o=>heap(o,14,380,3600,law(.035,.5),-2,900),
- gong:o=>{const L=[62,88,141,186,202,243,281,316].map((f,i)=>mode(o,f*.92,db([-30,-26,-22,-14,-9,-8,-4,-3][i]),[5,4.6,4.2,4,4,3.8,3.8,4][i]));
-  L.push(...heap(o,26,318,720,()=>8,-1,520,.8),...heap(o,20,720,1500,()=>5,-5,720,1));
-  for(let k=0;k<74;k++){const f=430*pow(17,(k+o())/74),x=Math.log2(f/1e3);L.push(mode(o,f,db((x<0?-6+3*x:-6-1.6*x-9*max(0,x-1.7)**2)+(o()-.5)*7),max(4,9-1.2*max(0,x)),.55+.28*max(0,x+.6)))}
-  return L.flatMap(m=>m.u?[m]:[{...m,a:min(m.a,.55)},{...m,f:m.f+.4+o()*2.8,a:min(m.a,.55)*(.35+.4*o()),p:o()-.5}])},
+ gong:o=>{const L=[62,88,141,186,202,243,281,316].map((f,i)=>({...mode(o,f*.92,db([-23,-18,-8,-22,-19,-9,-4,-3][i]),[15,16,17,9,9,9,8,8][i]),p:0,one:i<3}));
+  L.push(...heap(o,26,318,720,()=>10,-1,520,.8),...heap(o,20,720,1500,()=>5,-5,720,1));
+  for(let k=0;k<74;k++){const f=430*pow(17,(k+o())/74),x=Math.log2(f/1e3);L.push(mode(o,f,db((x<0?-6+3*x:-6-1.6*x-9*max(0,x-1.5)**2)+(o()-.5)*7),max(4.4,9-1.9*max(0,x)),(.4+.3*max(0,x+.6))))}
+  return L.flatMap(m=>m.u||m.one?[m]:[{...m,a:min(m.a,.55)},{...m,f:m.f+.4+o()*2.8,a:min(m.a,.55)*(.35+.4*o()),p:o()-.5}])},
  ring:o=>[...lines(o,612,[[1,-17,1.5],[1.84,-8,1.8],[2.83,-3,1.7],[3.52,-6,1.65],[4.05,-1,1.6],[5.18,0,1.5],[6.33,0,1.35],[7.7,0,1.15],[9.3,-1,.9],[11.2,-2,.68],[13.4,-3,.5],[15.9,-5,.34],[19.2,-7,.22]],.0075),...heap(o,22,4200,15500,law(.6,1),-.8,5600,.9)],
  skin:o=>heap(o,34,210,6500,law(.05,.45),-4.5,320),
  slit:o=>[...lines(o,1,[[164,0,.62],[243,-9,.5],[436,-13,.26],[655,-15,.2]],.004),...heap(o,20,420,6200,law(.09,.4),-6,520,.28)],
  hull:o=>heap(o,40,290,6400,law(.15,.35),-7.5,420),
  slit2:o=>[...lines(o,1,[[237,0,.6],[352,-10,.46],[610,-13,.24],[905,-16,.18]],.004),...heap(o,20,500,6800,law(.085,.4),-6,620,.28)],
- block:o=>[...[1150,1206,1235,1272,1300,1318,1341,1360,1399,1437,1464,1520].map((f,i)=>mode(o,f*.86,db([-7,-3,-4,-1,-2,-1,-3,-1,-4,-4,-6,-8][i]),.08+.07*o())),...heap(o,8,1560,2100,law(.11,.6),0,1800,.46),...heap(o,14,2150,3500,law(.15,.5),-1.5,2900,.72),...heap(o,30,3600,13000,law(.09,.6),-2.6,4200,.5),...heap(o,10,480,1000,law(.03,.3),-3,1000,.2)],
+ block:o=>[...[[1172,-10,.38],[1311,-10.5,.37],[1523,-11,.35],[2170,-14,.28],[3090,-16,.24]].map(([f,d,t])=>({...mode(o,f*(1+.01*(o()-.5)),db(d+3*(o()-.5)),t),p:.4*o(),w:.022})),...[[24,1050,1750,.036,-2,1280,1.15,.03],[16,1750,3500,.034,-2,2900,1.05,.024],[30,3500,13000,.036,-3,4200,1.7,.011]].flatMap(([n,a,b,t,k,c,v,w])=>heap(o,n,a,b,law(t,.3),k,c,v).map(m=>({...m,w,p:PI*o()})))],
  block1:o=>MAKE.block(o).map(m=>({...m,f:m.f*1.24,t:m.t*.93,a:m.a*(m.f>2300?.62:1)})),
  clave:o=>[...heap(o,14,1700,2260,law(.12,.5),-3,1960),...heap(o,8,2700,3600,law(.12,.5),0,3100,.36),...heap(o,11,4050,4900,law(.17,.5),-6,4450,.8),...heap(o,14,6200,14000,law(.12,.6),-2,6400,.5),...heap(o,6,700,1500,law(.04,.3),-3,1500,.14)],
  clave2:o=>MAKE.clave(o).map(m=>({...m,f:m.f*1.17})),
  slat:o=>[...heap(o,66,1300,16500,law(.032,.2),-2.2,6400),...heap(o,8,300,1300,law(.03,.2),-7,1300,.11)],
- board:(o,c=4300,t=.066)=>heap(o,250,1050,18500,law(t,.08),0).map(m=>{const x=Math.log2(m.f/c);return{...m,a:m.a*db(x<0?7*x:1.6*x-1.5*x*x)}}),
- stick0:o=>MAKE.board(o,3700,.058),stick1:o=>MAKE.board(o,4500,.053),
+ board:(o,c=4300)=>[...heap(o,170,1050,18500,law(.021,.08),0),...heap(o,130,1050,14000,law(.5,.12),0,1050,.095)].map(m=>{const x=Math.log2(m.f/c);return{...m,a:m.a*db(x<0?7*x:1.6*x-1.5*x*x)}}),
+ stick0:o=>MAKE.board(o,3700),stick1:o=>MAKE.board(o,4500),
  metro:o=>[...heap(o,40,520,7600,law(.036,.42),-1.5,1900),...heap(o,5,150,430,law(.05,.3),-3,430,.4)],
  desktop:o=>[...lines(o,1856,[[1,-3,2.2],[2.5,0,1.7],[4.75,-7,.55],[4.93,-10,.42],[7.25,-13,.22]],.006),...heap(o,8,5200,14000,law(.3,.9),-3,5200,.3)],
  lever:o=>[...heap(o,54,82,9500,law(.055,.42,.15),-1.5,170),...heap(o,14,1500,7000,law(.06,.5),-2,2400,.6)],
@@ -2166,7 +2167,7 @@ class Take extends Work{
    else{for(;i<e;i++){y=c1*y1-c2*y2+gi*F[i];y2=y1;y1=y;A[a0+i]+=y}for(;i<n;i++){y=c1*y1-c2*y2;y2=y1;y1=y;A[a0+i]+=y}}}};
   const put=(f,a,t)=>{g.push([f,a,t]);w+=min(N-a0,fl+t*SR*1.2);if(w>18000){this.J.push(go(g));g=[];w=0}};
   let L=this.of(b);if(this.few&&L.length>this.few)L=[...L].sort((a,b)=>b.a-a.a).slice(0,this.few);
-  for(const m of L){if(m.f>SR*.45)continue;const a=v*m.a*cos(TAU*m.q*pos+m.p)*(.85+.3*this.R()),t=m.t*ring;if(abs(a)>v*2e-4)put(m.f,a,t)}
+  for(const m of L){if(m.f>SR*.45)continue;const a=v*m.a*cos(TAU*m.q*pos+m.p)*(.85+.3*this.R()),t=m.t*ring;if(abs(a)<v*2e-4)continue;put(m.f,a,t);if(m.w){put(m.f,-2*a,1/(1/t+1/m.w));put(m.f,a,1/(1/t+2/m.w))}}
   if(g.length)this.J.push(go(g));return this;
  }
  // one contact: `ms` long, `grit` rough. Short is bright, long is dull; the push itself is the same.
@@ -2183,7 +2184,7 @@ class Take extends Work{
  bloom(at,L,{v=1,p=0}={}){
   const o=[...L].sort((a,b)=>a.f-b.f),G=this.few?1:6,q=Math.ceil(o.length/G);
   for(let g=0;g<G;g++){const M=o.slice(g*q,g*q+q),e=k=>M.reduce((s,m)=>s+m[k],0)/M.length,u=e('u'),t=e('t'),n=min(this.n-at*SR,t*SR)|0,F=new Float32Array(max(0,n)),N=seeded(this.R()*1e9),kr=exp(-3/(u*SR)),kf=pow(10,-3/(t*SR));let i=0,r=1,f=1;
-   this.J.push(()=>{for(const E=min(n,i+24000);i<E;i++){r*=kr;f*=kf;F[i]=(N()+N()+N()-1.5)*(1-r)*(1-r)*f}return i<n});
+   this.J.push(()=>{for(const E=min(n,i+24000);i<E;i++){r*=kr;if(r<.2)f*=kf;F[i]=(N()+N()+N()-1.5)*(1-r)*(1-r)*(1-r)*f}return i<n});
    for(const m of M){const t=.35+.9*this.R();this.drive(at,F,[{...m,t,a:m.a*6/sqrt(t*SR)}],{v,pos:this.R(),p:p+(g&1?-.4:.4)})}}
   return this;
  }
@@ -2238,8 +2239,8 @@ class Take extends Work{
   const W=SR*.4|0;let at=0,s=0;J.push(()=>{for(const E=min(S.length,at+60000);at<E;at++){s+=S[at];if(at>=W)s-=S[at-W];pw=max(pw,s)}return at<S.length});
   J.push(()=>{
    pw=min(pow(10,(lu+.691)/20)/sqrt(pw/W+1e-12),T*db(hot)/max(...C.map(peak)))});
-  // a limiter that sees the peak half a millisecond ahead and lets go in six
-  const T=.86,G=new Float32Array(this.n),ka=exp(-1/(.00018*SR)),kr=exp(-1/(.006*SR));let i=this.n,j=0,a=1,b=1;
+  // a limiter that sees the peak half a millisecond ahead; a small one lets go within a millisecond, a deep one in six
+  const T=.86,G=new Float32Array(this.n),ka=exp(-1/(.00018*SR)),kr=exp(-1/((hot>4?.006:.0008)*SR));let i=this.n,j=0,a=1,b=1;
   J.push(()=>{for(const E=max(0,i-48000);i-->E;){let e=0;for(const x of C)e=max(e,abs(x[i]));e*=pw;a=min(e>T?T/e:1,1-(1-a)*ka);G[i]=a}return ++i>0});
   J.push(()=>{for(const E=min(this.n,j+48000);j<E;j++){b=min(G[j],1-(1-b)*kr);for(const x of C)x[j]*=pw*b}return j<this.n});
   J.push(()=>{let e=this.n-1;while(e>480&&C.every(x=>abs(x[e])<T*3e-4))e--;e=min(this.n,e+240);const h=e<this.n?min(e,900):e*.3|0;for(const x of C)for(let i=1;i<=h;i++)x[e-i]*=i/h;this.c=C.map(x=>e<x.length?x.slice(0,e):x)});
@@ -2272,7 +2273,7 @@ const THINGS={
  hover:T(.16,1,-36,K=>{K.hit(0,'panel',{ms:K.r(1.6,2.8),v:1,grit:1.2}).hit(K.r(.0006,.0016),'card',{ms:.35,v:1.3,grit:1.2}).hit(K.r(.004,.008),'panel',{ms:2,v:.5,grit:1.2,pos:.6}).rub(.003,K.r(.022,.04),swell,'panel',{v:1.6,rate:4200,soft:.35}).rub(.006,.026,swell,'card',{v:.7,rate:2600,soft:.4}).hit(K.r(.034,.05),'panel',{ms:2,v:.36,grit:1.2})},6),
  // a firm key: finger on the cap, the spring gives, the cap bottoms and bounces; later it comes back up
  click:T(.32,1,-21,K=>{const b=K.r(.0105,.0135),u=K.r(.086,.104);K.hit(0,'keycase',{ms:1.2,v:.55,grit:1}).hit(.0002,'card',{ms:.25,v:.7,grit:1}).rub(.001,b-.002,x=>.3+.7*x,'parts',{v:.12,rate:3600,soft:.4}).hit(b-.0032,'parts',{ms:.09,v:.5,pos:.6}).hit(b,'keycase',{ms:.6,v:.75}).hit(b,'parts',{ms:.1,v:1.35}).taps(b,'parts',[[.0031,.34,.12],[.0072,.2,.15],[.019,.11,.16],[.034,.07,.2]]).hit(b+K.r(.022,.03),'keycase',{ms:1.6,v:.2,pos:.7}).hit(b+.0045,'keycase',{ms:1.1,v:.3})
-  .hit(u,'parts',{ms:.1,v:.6,pos:.7}).hit(u+.0016,'keycase',{ms:.7,v:.62,pos:.6}).hit(u+.0019,'card',{ms:.4,v:.34,grit:1}).hit(u+.0095,'keycase',{ms:.9,v:.2,pos:.3}).hit(u+.0098,'parts',{ms:.2,v:.16})},9),
+  .hit(u,'parts',{ms:.1,v:.6,pos:.7}).hit(u+.0016,'keycase',{ms:.7,v:.62,pos:.6}).hit(u+.0019,'card',{ms:.4,v:.34,grit:1}).hit(u+.0095,'keycase',{ms:.9,v:.2,pos:.3}).hit(u+.0098,'parts',{ms:.2,v:.16})},4),
  // a bat switch thrown up: spring over the top, blades home with a bounce, the bat meets its stop
  baton:T(.4,1,-20.5,K=>{const s=K.r(.012,.016);K.hit(0,'batcase',{ms:.9,v:.45,grit:1}).hit(.0002,'handle',{ms:.3,v:.3}).hit(.0002,'card',{ms:.3,v:.4,grit:1}).rub(.0005,s,x=>x,'parts',{v:.35,rate:4200,soft:.3}).hit(s,'parts',{ms:.085,v:1.9}).hit(s+.0003,'blade',{ms:.06,v:.8}).taps(s,'blade',[[.0017,.4,.08],[.0043,.24,.1],[.0088,.1,.1]]).hit(s+.0012,'batcase',{ms:.4,v:.85,pos:.2}).hit(s+.0014,'handle',{ms:.35,v:.4}).hit(s+K.r(.017,.022),'batcase',{ms:.7,v:.42,pos:.7}).hit(s+.0205,'parts',{ms:.13,v:.4}).hit(s+K.r(.036,.044),'batcase',{ms:1,v:.14,pos:.4})},8),
  // thrown down: heavier, the blades let go first and the bat drops on its stop
@@ -2313,9 +2314,9 @@ const THINGS={
  // a big rubber stamp slammed on paper on a desk; what stands on the desk jumps
  stamp:T(1.1,1,-13,K=>{K.hit(0,'paper',{ms:.3,v:2.6,grit:1.2}).hit(.0003,'grip',{ms:.4,v:1.8,pos:.7}).hit(.0052,'desk',{ms:1.6,v:2,grit:1}).hit(.0052,'trunk',{ms:.8,v:.9,grit:1}).hit(.0055,'floor',{ms:7,v:.5}).hit(.0055,'paper',{ms:.25,v:4.2,grit:1}).hit(.0058,'grip',{ms:.35,v:3.6}).hit(.006,'table',{ms:.6,v:3.6}).hit(K.r(.021,.027),'desk',{ms:1.8,v:.8,pos:.6}).hit(.0242,'table',{ms:.8,v:1}).hit(.0244,'paper',{ms:.5,v:1,grit:1}).rattle(.018,'hasp',6,.028,{v:.13,ms:.18}).rattle(.024,'token',3,.04,{v:.12,ms:.25}).rub(.19,.05,swell,'paper',{v:.42,rate:3200,soft:.5}).hit(.232,'spring',{ms:.2,v:.06}).hit(.234,'grip',{ms:1,v:.12})},7),
  // the great gong, struck hard: the shimmer comes up after the stroke
- gong:T(5,2,-12.5,K=>{K.hit(0,'gong',{ms:1.75,v:1,grit:.3,pos:.08,p:-.12}).hit(.0012,'gong',{ms:1.6,v:.5,grit:.5,pos:.21,p:.3,feed:0}).hit(0,'skin',{ms:4,v:.12,grit:.6})}),
+ gong:T(5.4,2,-12.5,K=>{K.hit(0,'gong',{ms:1.75,v:1,grit:.3,pos:.08,p:-.12}).hit(.0012,'gong',{ms:1.6,v:.5,grit:.5,pos:.21,p:.3,feed:0}).hit(0,'skin',{ms:4,v:.07,grit:.6})}),
  // the same gong with a soft mallet, and the air let out of the deck
- rest:T(4.2,2,-12,K=>{K.hit(0,'gong',{ms:2.5,v:1,grit:.3,pos:.07,p:-.1,feed:.7}).hit(.002,'gong',{ms:2.6,v:.5,grit:.4,pos:.19,p:.25,feed:0}).hit(0,'skin',{ms:5,v:.1}).air(.03,1.5,x=>min(1,x*14)*pow(1-x,1.7),{v:.42,f:2500,z:[[.5,.9,1],[1,1.8,.9],[1.9,2.2,.45],[3.1,1.6,.2]],bed:.3,gust:.35,follow:.75,p:.3,p2:-.3})},4),
+ rest:T(4.8,2,-12,K=>{K.hit(0,'gong',{ms:2.5,v:1,grit:.3,pos:.07,p:-.1,feed:.7}).hit(.002,'gong',{ms:2.6,v:.5,grit:.4,pos:.19,p:.25,feed:0}).hit(0,'skin',{ms:5,v:.06}).air(.22,1.6,x=>min(1,x*6)*pow(1-x,1.7),{v:.42,f:2000,z:[[.5,.9,1],[1,1.8,.8],[1.7,2.4,.2]],bed:.07,gust:.35,follow:.75,p:.3,p2:-.3})},4),
  tower:T(4.5,1,-15.5,(K,i)=>{K.hit(0,'tower'+i,{ms:.13,v:1,pos:.15}).hit(.0002,'clank',{ms:.16,v:.8,ring:.3}).hit(0,'handle',{ms:.25,v:.7}).hit(.0002,'parts',{ms:.08,v:.5}).hit(K.r(.004,.007),'tower'+i,{ms:.2,v:.12,pos:.5})}),
  // a heavy bolt falls home
  bolt:T(.7,1,-15.5,K=>{K.rub(0,.034,x=>.3+.7*x,'rail',{v:.9,rate:2400,soft:.4,ring:.6}).hit(.034,'lever',{ms:.22,v:1.3}).hit(.0342,'parts',{ms:.09,v:2.4}).hit(.0342,'handle',{ms:.2,v:1.4}).hit(.0345,'floor',{ms:5,v:1.6}).hit(.049,'lever',{ms:.5,v:.6,pos:.6}).hit(.0492,'handle',{ms:.3,v:.4}).rattle(.055,'hasp',5,.02,{v:.3,ms:.14}).hit(.082,'lever',{ms:.8,v:.18,pos:.3})},7),
@@ -2331,19 +2332,19 @@ const THINGS={
  // the deck coming alive: current, then the fans
  wake:T(2.6,2,-23,K=>{const up=x=>pow(min(1,x/.6),1.4)*min(1,(1-x)/.3);K.hum(0,2.6,up,{v:.5,f:60,rasp:.1,spin:.5}).hum(0,2.6,up,{v:.2,f:87,rasp:.2,spin:.7,p:.3}).air(0,2.6,up,{v:1,f:330,z:[[.4,1,1],[1,1.1,.8],[2.1,1.2,.22],[4.2,1,.05]],bed:.3,gust:0,follow:.5,p:-.2,p2:.2})}),
  // a hardwood block, near the ear
- block:T(.55,1,-13.5,(K,s)=>{K.hit(0,s?'block1':'block',{ms:.2,v:1,pos:.12,grit:.6}).hit(.0001,'slat',{ms:.1,v:.95}).hit(0,'table',{ms:.9,v:.14}).hit(K.r(.0006,.001),'grip',{ms:.4,v:.3,grit:1}).hit(K.r(.0016,.0026),s?'block1':'block',{ms:.4,v:.13,pos:.6})},12),
+ block:T(.55,1,-17,(K,s)=>{K.hit(0,s?'block1':'block',{ms:.32,v:1,pos:.12,grit:.5}).hit(.0002,'slat',{ms:.16,v:.07}).hit(K.r(.0016,.0026),s?'block1':'block',{ms:.4,v:.2,pos:.6})},3),
  // the bell of a boxing ring, a steel hammer on a steel dome
  ring:T(2.7,1,-10,K=>{K.hit(0,'ring',{ms:.055,v:1,pos:.14}).hit(.0001,'parts',{ms:.045,v:1.5}).hit(.0004,'handle',{ms:.25,v:.8}).hit(.0005,'lever',{ms:.8,v:.5}).hit(K.r(.0055,.008),'ring',{ms:.12,v:.12,pos:.5})},8),
  bigdrum:T(1.2,1,-12.5,K=>{K.drum(0,BD,{v:1,rise:.0035}).hit(0,'skin',{ms:1,v:3.6,grit:1}).hit(.0008,'skin',{ms:.7,v:1.8,pos:.7,grit:1}).hit(0,'floor',{ms:7,v:.8}).hit(.002,'desk',{ms:1.6,v:1.4})},8),
  timpani:T(2.3,1,-14.5,K=>{K.drum(0,TI,{v:1,rise:.004,bend:.02}).hit(0,'skin',{ms:1,v:3.6,grit:1}).hit(.001,'desk',{ms:1.8,v:.8})}),
  // two tongues of a wooden slit drum
  slit:T(1.1,1,-19.5,(K,i)=>{K.hit(0,i?'slit2':'slit',{ms:.8,v:1,pos:.1,grit:.8}).hit(0,'hull',{ms:.75,v:2.1,pos:.1+.4*i,grit:1}).hit(K.r(.0012,.002),'hull',{ms:1.1,v:.8,pos:.6,grit:1}).hit(0,'slat',{ms:.5,v:.18})},7),
- clack:T(.5,1,-13.5,(K,i)=>{const b='stick'+i;K.hit(0,b,{ms:.055,v:1,pos:.13,grit:.9}).hit(K.r(.0006,.0012),b,{ms:.07,v:.7,pos:.5,grit:1}).hit(K.r(.0024,.004),b,{ms:.1,v:.34,pos:.75,grit:1}).air(0,.035,fall(2.5),{v:1.1,f:5200,z:[[.5,1,.25],[1,.9,1]],bed:.3,gust:.2,follow:.3})},13),
+ clack:T(.5,1,-26.5,(K,i)=>{const b='stick'+i;K.hit(0,b,{ms:.055,v:1,pos:.13,grit:.9}).hit(K.r(.0012,.002),b,{ms:.07,v:.9,pos:.5,grit:1}).hit(K.r(.0036,.0046),b,{ms:.09,v:.75,pos:.75,grit:1}).air(0,.01,fall(2),{v:1,f:5200,z:[[.5,1,.25],[1,.9,1]],bed:.3,gust:.2,follow:.3})},3),
  swish:T(.22,2,-23,(K,s)=>{K.air(0,.17,x=>pow(sin(PI*pow(x,.85)),1.1),{v:1,f:1080,z:[[1,1.1,1],[1.9,1.2,.12]],bed:.05,gust:1.1,follow:.9,p:s?.8:-.8,p2:s?-.8:.8})}),
  // two flat boards
- clapper:T(.4,1,-13,K=>{K.hit(0,'board',{ms:.05,v:1,pos:K.r(.05,.3),grit:.9}).hit(K.r(.0005,.0011),'board',{ms:.06,v:.85,pos:K.r(.4,.8),grit:1}).hit(K.r(.0026,.004),'board',{ms:.08,v:.45,pos:K.R(),grit:1}).hit(K.r(.007,.011),'board',{ms:.1,v:.2,pos:K.R(),grit:1}).air(0,.045,fall(2.5),{v:2,f:5600,z:[[.5,1,.25],[1,.9,1]],bed:.3,gust:.2,follow:.3})},13),
+ clapper:T(.4,1,-24.8,K=>{K.hit(0,'board',{ms:.05,v:1,pos:K.r(.05,.3),grit:.9}).hit(K.r(.0012,.002),'board',{ms:.06,v:.95,pos:K.r(.4,.8),grit:1}).hit(K.r(.0038,.0047),'board',{ms:.08,v:.85,pos:K.R(),grit:1}).air(0,.012,fall(2),{v:1.5,f:5600,z:[[.5,1,.25],[1,.9,1]],bed:.3,gust:.2,follow:.3})},3),
  // a pendulum metronome: the pallet drops, then locks; s: accent, beat, the light one between
- metro:T(.24,1,-16.5,(K,s)=>{const v=[1,.8,.5][s],g=K.r(.0072,.0098);K.hit(0,'parts',{ms:[.08,.1,.12][s],v:.8*v,pos:.1+.2*s}).hit(.0001,'slat',{ms:.12,v:.5*v}).hit(.0002,'metro',{ms:[.16,.2,.2][s],v:v,pos:[.12,.42,.7][s]}).hit(g,'parts',{ms:.09,v:.6*v,pos:.6}).hit(g+.0002,'metro',{ms:.35,v:.6*v,pos:.55}).hit(g+K.r(.007,.011),'parts',{ms:.14,v:.26*v}).hit(g+.0095,'metro',{ms:.6,v:.22*v,pos:.3}).hit(g+K.r(.024,.03),'metro',{ms:.9,v:.08*v,pos:.7});K.hit(.0003,'table',{ms:1,v:[.7,.3,.1][s]});if(!s)K.hit(.0002,'grip',{ms:.3,v:2.2}).hit(.0002,'metro',{ms:.2,v:.9,pos:.3}).hit(g+.0004,'grip',{ms:.5,v:.6})},12),
+ metro:T(.24,1,-24.8,(K,s)=>{const v=[1,.8,.5][s],g=K.r(.0072,.0098);K.hit(0,'parts',{ms:[.08,.1,.12][s],v:.8*v,pos:.1+.2*s}).hit(.0001,'slat',{ms:.12,v:.5*v}).hit(.0002,'metro',{ms:[.16,.2,.2][s],v:v,pos:[.12,.42,.7][s]}).hit(g,'parts',{ms:.09,v:.6*v,pos:.6}).hit(g+.0002,'metro',{ms:.35,v:.6*v,pos:.55}).hit(g+K.r(.007,.011),'parts',{ms:.14,v:.26*v}).hit(g+.0095,'metro',{ms:.6,v:.22*v,pos:.3}).hit(g+K.r(.024,.03),'metro',{ms:.9,v:.08*v,pos:.7});K.hit(.0003,'table',{ms:1,v:[.7,.3,.1][s]});if(!s)K.hit(.0002,'grip',{ms:.3,v:2.2}).hit(.0002,'metro',{ms:.2,v:.9,pos:.3}).hit(g+.0004,'grip',{ms:.5,v:.6})},3),
  // a desk bell, once, and a weight set down beside it
  cleared:T(2.2,1,-14,K=>{K.hit(0,'desktop',{ms:.12,v:.8,pos:.16}).hit(0,'parts',{ms:.08,v:.3}).hit(.0005,'keycase',{ms:.9,v:.4}).hit(K.r(.1,.115),'iron3',{ms:.3,v:.7}).hit(.106,'bar',{ms:2.2,v:.8}).hit(.1062,'deck',{ms:3,v:.6}).hit(K.r(.138,.15),'iron3',{ms:.5,v:.26,pos:.6}).hit(.143,'deck',{ms:3,v:.2})},8),
  tube:T(3.4,1,-15.5,(K,i)=>{K.hit(0,'tube'+i,{ms:.34,v:1,pos:.1}).hit(0,'grip',{ms:.5,v:.7}).hit(.0002,'pin',{ms:.07,v:.4}).hit(.0002,'table',{ms:1.1,v:.3})}),
@@ -2391,7 +2392,7 @@ function vent(sec,seed){
 // sketch: only its first moments and strongest modes, for when it is wanted now
 const plan=(n,s=0,pk='',seed=1,sketch=0)=>{const d=THINGS[n],K=new Take(sketch?min(d.sec,.6):d.sec*(pk==='sp02'?1.25:1),d.ch,hash(n+s+pk)+seed*7919,pk);K.few=sketch?12:0;d.f(K,s);
  // a pack that has flattened the stroke would come out louder than the plain take
- return K.fin(d.lu+({sp02:-1.5,sp03:d.hot>7?-6:-1,sp04:-4.6,sp05:-3.3,sp06:-5}[pk]||0),d.hot)};
+ return K.fin(d.lu+(d.hot===3?0:{sp02:-1.5,sp03:d.hot>7?-6:-1,sp04:-4.6,sp05:-3.3,sp06:-5}[pk]||0),d.hot)};
 const done=K=>{K.step(0);return K};
 // by name, as SND asks for it: a thing and its [variant, pack, take], a room, or the ventilation
 const work=(n,...a)=>n==='vent'?vent(...a):ROOMS[n]?ROOMS[n]():plan(n,...a);
@@ -2401,7 +2402,7 @@ const FOLEY=foley();
 /* foley:end */
 // What plays the things above. Takes are struck ahead of time and wait on a shelf. [settings group, thing, variants,
 // takes], first needed first: one press, the workout, then the rest of the panel and the rewards.
-const STOCK=[['ui','click',1,4],['fx','block',2,3],['','near',1,1],['fx','ring',1,3],['fx','bigdrum',1,2],['fx','rest',1,2],['fx','clapper',1,4],['fx','clack',2,3],['fx','swish',2,2],['fx','cleared',1,2],['pace','metro',3,4],['fx','slit',2,3],['','far',1,1],
+const STOCK=[['ui','click',1,4],['fx','block',2,3],['','near',1,1],['fx','ring',1,3],['fx','bigdrum',1,2],['fx','clapper',1,4],['fx','clack',2,3],['fx','swish',2,2],['fx','cleared',1,2],['pace','metro',3,4],['fx','rest',1,2],['fx','slit',2,3],['','far',1,1],
  ['ui','hover',1,4],['ui','baton',1,2],['ui','batoff',1,2],['ui','nav',1,3],['ui','open',1,2],['ui','close',1,2],['ui','type',1,5],['ui','pick',5,2],['ui','deny',1,2],['ui','level',5,1],['ui','notch',5,2],['ui','touch',5,1],['amb','vents',1,1],
  ['fx','leverdn',1,1],['fx','leverup',1,1],['fx','gong',1,1],['fx','tube',4,1],['fx','glug',1,2],['fx','timpani',1,2],['fx','breaker',1,1],['fx','relay',4,2],['fx','wake',1,1],['fx','tally',8,3],['fx','charge',1,2],['fx','crack',5,1],['fx','item0',1,2],['fx','item1',1,2],['fx','item2',1,2],['fx','item3',1,1],['fx','item4',1,1],['fx','badge',6,2],['fx','cache',5,1],['fx','stamp',1,1],['fx','bolt',1,2],['fx','bell',4,2],['fx','tower',2,1],['fx','bowl',1,1],['fx','tree',1,1],['amb','clank',2,1],['amb','drip',1,3]];
 // the sound packs are heard in the workout only
@@ -2452,8 +2453,8 @@ onmessage=({data:{k,W}})=>{
  brew(){
   if(!this.hired){this.hired=true;try{this.hand=this.hire()}catch(e){}}
   const w=this.hand;if(w){const n=this.out.length;for(let J;this.out.length<4&&(J=this.want());){this.out.push(J.k);w.postMessage(J)}if(!n&&this.out.length){this.still=0;this.look(w)}return}
-  if(this.busy)return;this.busy=true;const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:120}):f=>setTimeout(()=>f({timeRemaining:()=>6}),30);
-  const go=d=>{const t=performance.now(),e=d.didTimeout?8:Math.max(2,Math.min(8,d.timeRemaining()));let l;while((l=e-(performance.now()-t))>0){if(!this.job){const J=this.want();if(!J){this.busy=false;return}this.job={k:J.k,K:J.W.map(a=>FOLEY.work(...a))}}if(this.job.K.every(K=>K.step(Math.max(.5,l)))){this.put(this.job);this.job=null}}idle(go)};idle(go)},
+  if(this.busy)return;this.busy=true;const idle=window.requestIdleCallback?(f,w)=>requestIdleCallback(f,{timeout:w}):f=>setTimeout(()=>f({timeRemaining:()=>6}),30);
+  const go=d=>{const t=performance.now(),e=d.didTimeout?8:Math.max(2,Math.min(8,d.timeRemaining()));let l;while((l=e-(performance.now()-t))>0){if(!this.job){const J=this.want();if(!J){this.busy=false;return}this.job={k:J.k,K:J.W.map(a=>FOLEY.work(...a))}}if(this.job.K.every(K=>K.step(Math.max(.5,l)))){this.put(this.job);this.job=null}}idle(go,d.didTimeout?50:120)};idle(go,120)},
  put({k,K}){if(k==='near'||k==='far'){this.shelf.set(k,K[0]);if(this.c)this.room(k,K[0])}else if(k==='vents'){this.shelf.set(k,K);this.vents=K.map(x=>this.buf(x))}else{const L=this.shelf.get(k)||[];L.push(K[0]);this.shelf.set(k,L)}},
  // Never the same take twice running. When none is there yet, a short thing is struck on the spot; for a long one the page
  // would stand still, so under a pack the plain one answers, or else a sketch of it
@@ -2499,10 +2500,10 @@ onmessage=({data:{k,W}})=>{
  go(){this.cue('ring',{g:.86,near:.2,far:.1});this.cue('bigdrum',{g:.7,near:.2,far:.08});this.buzz([60,40,60])},
  rest(){this.cue('rest',{far:.16,max:1})},
  easy(){this.cue('slit',{s:0,near:.22});this.cue('slit',{s:1,at:.19,near:.22})},
- swap(R){const a=R?-.85:.85;this.cue('clack',{s:0,p:a,g:1.15,near:.2,max:4});this.cue('swish',{s:R?0:1,at:.02});this.cue('clack',{s:1,p:-a,at:.18,g:1.15,near:.2,max:4});this.buzz([40,60,40])},
- ten(){[0,.17,.34].forEach(t=>this.cue('clapper',{at:t+(t&&.012*Math.random()),g:1.2,near:.28,max:6}))},
+ swap(R){const a=R?-.85:.85;this.cue('clack',{s:0,p:a,g:1.3,near:.2,max:4});this.cue('swish',{s:R?0:1,g:.42,at:.02});this.cue('clack',{s:1,p:-a,at:.18,g:1.3,near:.2,max:4});this.buzz([40,60,40])},
+ ten(){[0,.17,.34].forEach(t=>this.cue('clapper',{at:t+(t&&.012*Math.random()),g:1.35,near:.28,max:6}))},
  ptick(){this.cue('metro',{s:2,g:.48,near:.15})},
- pace(h){this.cue('metro',{s:h?0:1,g:h?1.5:1.15,near:.18})},
+ pace(h){this.cue('metro',{s:h?0:1,g:h?1.65:1.3,near:.18})},
  block(){[2,1,0].forEach((s,i)=>this.cue('tube',{s,at:i*.36,g:.8,p:-.25+.25*i,far:.12,max:6}));this.cue('glug',{at:1.15,near:.22})},
  finish(){[0,.33,.65].forEach(t=>this.cue('ring',{at:t,g:.8,near:.2,far:.12,max:5}));this.cue('gong',{at:1.1,g:.85,far:.18});this.cue('timpani',{at:1.1,g:.55,near:.2,far:.14});this.cue('timpani',{at:.98,g:.32,far:.14});this.buzz([80,60,160])},
  pause(){this.cue('leverdn',{near:.22})},
