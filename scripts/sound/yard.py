@@ -3,11 +3,17 @@ import sys,os,numpy as np
 from scipy.signal import butter,sosfiltfilt
 SR=48000
 def load(p,sr=SR):
-    # mono at sr; soundfile reads wav, ogg, flac and mp3
-    import soundfile as sf
+    # mono at sr; soundfile reads wav, ogg, flac and mp3, scipy only wav
     from math import gcd
     from scipy.signal import resample_poly
-    x,r=sf.read(p,dtype='float32',always_2d=True); x=x.mean(1)
+    if p.lower().endswith('.wav'):
+        from scipy.io import wavfile
+        r,x=wavfile.read(p)
+        x=x.astype('f4')/(1 if x.dtype.kind=='f' else np.iinfo(x.dtype).max+1.0)
+        x=x if x.ndim==1 else x.mean(1)
+    else:
+        import soundfile as sf
+        x,r=sf.read(p,dtype='float32',always_2d=True); x=x.mean(1)
     if r!=sr: k=gcd(r,sr); x=resample_poly(x,sr//k,r//k).astype('f4')
     return x
 def env(x,ms=2):
