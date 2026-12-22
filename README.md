@@ -418,6 +418,7 @@ scripts/crop.py        # crop a region out of a shot for close reading
 scripts/contrast.py    # relative-luminance ratio between two tokens
 scripts/dial.py        # measures the almanac's dial against the sun it draws
 scripts/dumpdom.py     # dump the live DOM; summarises the desk's node counts
+scripts/sound/         # renders the hall's sounds in node and measures them beside real ones
 ```
 
 `shot.py` and `probe.py` are the visual-check pair: a screenshot shows where a

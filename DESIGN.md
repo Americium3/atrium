@@ -333,12 +333,16 @@ copied into a table. What the measuring taught is written here.
   and the high ones die first. It keeps its own set for good; a take changes
   only where it was struck, and how hard.
 - Nothing holds a note but a bell, the clock's gong and a glass. A line that
-  stands still over a click is what gives a machine away.
+  stands still over a click is what gives a machine away. A bell is told from
+  a glass by its low notes, which ring on when the top has already gone.
 - Rings, cloth and drawers move in fits. A ring on a rod knocks in clusters
   with gaps between, cloth goes over fold by fold, and a drawer sticks before
   it lurches.
 - A blow has an afterwards. Something loose answers it within half a second,
   25 to 35 dB down.
+- Weight belongs to what is heavy. Cloth and light rings carry almost nothing
+  under 500 Hz and take 10 ms or more to rise. With a hard front and a low
+  end a curtain sounds like a shot.
 - The walls are near. What stands in the room hears early returns and a tail
   that is gone in under half a second. A longer tail puts a haze on every
   click however faint it is, so only the call bells, the hour, the front
@@ -350,6 +354,12 @@ copied into a table. What the measuring taught is written here.
   at 200 ms, the drawer its stop at 260, the notice its tacks at 127 and the
   dater its pad at 58. Change a movement and its take in `foley.js` changes
   with it; `tests/test_sound.py` holds the blows to these times.
+
+The bench is `scripts/sound/`. `render.js` writes every take as a file and
+`house.py` puts the room round it. `report.py` sets each take beside the
+range measured on real things of its kind; those ranges are plain figures in
+`real.json`. `lines.py` finds notes that are held too long, `vary.py` takes
+that are too alike, and `ear.py` asks a sound classifier what it hears.
 
 `sound.js` is the rest: which event is heard, from where, and what gives way
 when more than 24 things sound at once.
