@@ -91,9 +91,12 @@
 .portal .set, .gl-arcs .set { transform: translateX(calc(var(--lean, 0) * var(--at) * -1px)); }
 .portal .pf { transform: translateX(calc(var(--lean, 0) * var(--at) * -1px)); }
 /* The flank is stepped in threes: a reeded return, dark in each joint. */
-.pf { --f: 36%; fill: color-mix(in srgb, var(--lead-1) calc(100% - var(--at) * 1.7%), var(--lead-0)); }
+.pf { fill: color-mix(in srgb, var(--lead-1) calc(100% - var(--at) * 1.7%), var(--lead-0)); }
 .pf-0 { fill: color-mix(in srgb, var(--lead-0) 70%, #000); }
 .pf-1 { fill: color-mix(in srgb, var(--lead-2) calc(100% - var(--at) * 1.4%), var(--lead-0)); }
+/* the plinth's flank is its own black marble, under the same gilt nosing */
+.portal .pf-foot { fill: color-mix(in srgb, var(--plinth) calc(100% - var(--at) * 1.2%), #000); }
+.portal .pf-nose { fill: color-mix(in srgb, var(--lead-2) calc(100% - var(--at) * 1.6%), var(--lead-0)); }
 .pj.s0 { stop-color: var(--lead-5); } .pj.s1 { stop-color: var(--lead-2); } .pj.s2 { stop-color: var(--lead-0); }
 
 /* The face stands where the innermost arch does, and the house behind it is

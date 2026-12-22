@@ -364,8 +364,13 @@ function portal(gid, id) {
   // The portal stands proud of the wall, so the eye on the clock's axis sees
   // along its outer flank. The flank is the portal's own outline, set back a
   // course at a time (.pf in palace-apse.css); the last stands on the wall.
-  var out = archD(bd[0]) + ' Z M4 560 V' + BOT + ' H296 V560 Z', flank = '';
-  for (k = FLANK; k > 0; k--) flank += '<path class="pf pf-' + (k % 4) + '" style="--at:' + f2(k * PROUD / FLANK) + '" d="' + out + '"/>';
+  var flank = '';
+  for (k = FLANK; k > 0; k--) {
+    var back = '" style="--at:' + f2(k * PROUD / FLANK) + '" d="';
+    flank += '<path class="pf pf-' + (k % 4) + back + archD(bd[0]) + ' Z"/>' +
+      '<path class="pf pf-foot' + back + 'M4 560 V' + BOT + ' H296 V560 Z"/>' +
+      '<path class="pf pf-nose' + back + 'M4 ' + BOT + ' H296 v2.6 H4 Z"/>';
+  }
   body += '<g class="p-flank">' + flank + '</g>';
 
   // Plinth and the wall's own reveal behind the jambs.
