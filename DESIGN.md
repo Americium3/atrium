@@ -1805,7 +1805,12 @@ shoulders are too narrow" (2026-12-22). Now it is a body.
   "no way that I can bend like this". With straight knees the hips fold about
   80 degrees, with bent knees up to 130, and the back rounds 60 at most. A
   movement that needs more bends its knees or sets its hands further out, and
-  its hint says so. A test measures every movement.
+  its hint says so. The same goes for every other joint: how far a hip, an arm
+  or an ankle turns, how far a wrist bends. A test measures every movement.
+- Weight rests on something. Who sits has the seat on the floor, who kneels has
+  the knee on it. In a slow movement the middle of the body stays over the hands
+  and feet that carry it. A foot that steps out is down before the weight comes
+  to it, and it leaves again only when the weight is off it.
 - One curve runs through all the poses of a movement. It stops where a person
   would stop and passes through where they would not. Speed follows the
   exercise: a jump snaps, a lowering takes its time.
