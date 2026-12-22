@@ -72,9 +72,14 @@ window.whenLive(function () {
      blend): the light is laid over it and behind it as layers. */
   var beams = part(fascia, 'mf-beams', $('.mf-crest', fascia));
   var halo = part(fascia, 'mf-halo', beams);
+  /* A flare never plays on a part that is already looping on the same
+     property: Chrome takes the loop off the compositor for it and does not
+     put it back, and one lantern then held the main thread at every frame
+     for good. What flares is a second one laid over the first. */
+  var blaze = part(fascia, 'mf-halo', beams);
   var lamp = part(crown, 'mc-lit lamp');
   var core = part(lamp, 'mc-core'), hot = part(lamp, 'mc-hot');
-  var pane = part(crown, 'mc-pane'), shine = part(pane, 'mc-shine');
+  var pane = part(crown, 'mc-pane'), shine = part(pane, 'mc-shine'), glint = part(pane, 'mc-shine');
   // [bearing from the horizon, how far it swings, how long it takes]
   var FAN = [[-7, 5, 12000], [-26, 8, 9500], [-47, 9, 13500], [-133, -9, 11000], [-154, -8, 14500], [-173, -5, 10500]];
   var arms = FAN.map(function (b, i) {
@@ -131,7 +136,7 @@ window.whenLive(function () {
     var reach = Math.max(0, Math.min(mid - title.right, right.getBoundingClientRect().left - mid) - 14 * box.u);
     beams.style.setProperty('--reach', reach.toFixed(1) + 'px');
     beams.style.setProperty('--sill', (mr.bottom - cr.bottom + cr.height * 0.36).toFixed(1) + 'px');
-    halo.style.setProperty('--sill', (mr.bottom - cr.bottom + cr.height * 0.36).toFixed(1) + 'px');
+    [halo, blaze].forEach(function (e) { e.style.setProperty('--sill', (mr.bottom - cr.bottom + cr.height * 0.36).toFixed(1) + 'px'); });
   }
   function paintBeams() {
     var k = root.dataset.theme;
@@ -144,7 +149,7 @@ window.whenLive(function () {
     var o = { duration: ms || 1900, easing: 'cubic-bezier(.2,.7,.3,1)' };
     M.play(hot, [{ opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1.12, offset: 0.1 }, { opacity: 0, scale: 1.3 }], o);
     M.play(beams, [{ opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.35 }], o);
-    M.play(halo, [{ opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.3 }], o);
+    M.play(blaze, [{ opacity: 0 }, { opacity: 0.65, offset: 0.1 }, { opacity: 0.65, offset: 0.3 }, { opacity: 0 }], o);
     arms.forEach(function (a, i) {
       M.play(a.el, [
         { rotate: '0deg', easing: 'cubic-bezier(.2,.8,.3,1)' },
@@ -152,7 +157,7 @@ window.whenLive(function () {
         { rotate: '0deg' }
       ], { duration: (ms || 1900) * 1.25 });
     });
-    if (day()) M.play(shine, [{ translate: '-130% 0' }, { translate: '130% 0' }], { duration: 900, easing: SINE });
+    if (day()) M.play(glint, [{ translate: '-130% 0' }, { translate: '130% 0' }], { duration: 900, easing: SINE });
   }
 
   /* ==== THE GILT SWEEP ====================================================
