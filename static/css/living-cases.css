@@ -1,1 +1,109 @@
 /* The living house (DESIGN.md v8): the two wall cases. */
+
+/* living-cases.js swings the needles on `rotate`; under it the angle is set
+   at once, or the two would swing against each other. */
+.is-live:not([data-motion="reduced"]) .wk-rotor { transition: none; }
+.wk-cap { transform-origin: 50% 50%; }
+
+/* A figure turning over. The real digit keeps its place on the line and its
+   place in speech; the drum's window lies over it. Nothing here is an
+   inline-block, which would open a line break inside a number. */
+.cs-digit { position: relative; }
+.cs-under { opacity: 0; }
+.cs-window {
+  position: absolute; inset: 0;
+  overflow: clip;
+  font-style: normal;
+  pointer-events: none;
+}
+.cs-reel {
+  display: block;
+  font-style: normal;
+  line-height: normal;
+  white-space: pre;
+}
+
+/* ----- The sky sheet: the box the plate's own svg fills ------------------- */
+.cs-sky {
+  position: absolute;
+  inset: 0.8cqw 0 0.4cqw;      /* .al-sky's padding */
+  pointer-events: none;
+}
+.cs-sky > * { position: absolute; }
+.cs-heaven { overflow: clip; }
+.cs-own .al-arc:not(.cs-bead-on) .sk-sun { opacity: 0; }
+
+.cs-glints { fill: #fffaf0; opacity: 0; overflow: visible; }
+.cs-glints .gl-air { fill: #c9d8ff; opacity: 0.2; }
+.cs-meteor {
+  position: absolute;
+  width: 34%; height: 1.6px; margin-left: -34%;
+  transform-origin: 100% 50%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(190, 208, 255, 0.5) 60%, #fffdf4);
+  border-radius: 1px;
+}
+/* High cloud with the sun on it. */
+.cs-cirrus {
+  position: absolute; left: 0;
+  width: 62%; height: 46%;
+  background:
+    radial-gradient(ellipse 48% 20% at 40% 62%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(ellipse 40% 13% at 62% 40%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(ellipse 28% 9% at 34% 28%, rgba(255, 255, 255, 0.55), transparent);
+}
+.cs-cirrus-0 { top: 12%; }
+.cs-cirrus-1 { top: 40%; width: 84%; height: 38%; opacity: 0.8; }
+.cs-cirrus-2 { top: -4%; width: 48%; height: 34%; opacity: 0.7; }
+
+.cs-sun { left: 50%; top: 50%; width: 0; height: 0; }
+.cs-sun > * { position: absolute; }
+.cs-halo {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 224, 150, 0.75) 22%, rgba(255, 190, 96, 0.3) 48%, transparent);
+}
+/* By day it is the air round the sun, and under the horizon only what the
+   night leaves of it. */
+:root[data-theme="ivory"] .cs-halo {
+  background: radial-gradient(closest-side, rgba(255, 253, 240, 0.95) 24%, rgba(255, 246, 214, 0.45) 50%, transparent);
+}
+.cs-sun.down .cs-halo {
+  background: radial-gradient(closest-side, rgba(170, 190, 240, 0.42) 22%, rgba(120, 146, 220, 0.16) 52%, transparent);
+}
+
+/* ----- The moon in three sheets, the size the disc always had ------------- */
+.cs-orb {
+  position: relative; flex: none;
+  width: calc(56px * var(--ui)); height: calc(56px * var(--ui));
+}
+.board .cs-orb .al-disc { display: block; }
+.cs-orb-top { position: absolute; inset: 0; }
+/* Cut in the drawing's units, 42 across, and scaled to the disc. */
+.cs-seas {
+  position: absolute; left: 50%; top: 50%;
+  scale: calc(1.33333 * var(--ui));
+}
+.cs-seas > svg { display: block; width: 100%; height: 100%; }
+
+/* ----- The lamps and the glass -------------------------------------------- */
+.cs-flare {
+  position: absolute;
+  left: 18cqw; right: 18cqw; top: -2cqw; height: 13cqw;
+  opacity: 0;
+  background: radial-gradient(ellipse 50% 50% at 50% 46%, rgba(255, 236, 196, 0.8), rgba(255, 190, 104, 0.28) 46%, transparent);
+}
+/* The band comes off the pane and goes on a sheet that can slide; the lit
+   top rim stays where the frame is. */
+.cs-reflect.cs-loose {
+  overflow: clip;
+  background: linear-gradient(180deg, rgba(255, 244, 222, 0.26), transparent 1.5px);
+}
+.cs-band {
+  position: absolute; inset: 0 -44px;
+  background: linear-gradient(115deg, transparent 8%, rgba(255, 250, 238, 0.05) 16%, rgba(255, 250, 238, 0.012) 28%, transparent 36%);
+}
+
+@media (forced-colors: active) {
+  .cs-sky, .cs-flare { display: none; }
+  .cs-own .al-arc .sk-sun { opacity: 1; }
+}
