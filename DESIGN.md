@@ -1692,6 +1692,35 @@ keeps what is past; neither says it.
   something new arrives for it: never for the same feed twice, and never on
   the hub coming back.
 
+## Tau Ceti HIIT: the sounds of the deck
+
+The owner asked for a complete overhaul (2026-12-22): the old sounds were
+oscillators and "mechanically synthesized", and each was to be made natural,
+"aligning with the corresponding element". Recordings were ruled out in the
+same breath. So every sound is a thing with a body, and these hold:
+
+- Name the thing first. A press is a firm key, a tab a panel on its rail, a
+  refused press a locked handle tried twice. A sound nobody can name an object
+  for does not go in.
+- The body comes from a real one. Its modes are not whole multiples of each
+  other, each has its own level and its own time to die, and the high ones die
+  first. Where a real one beats, two lie close together.
+- What is held stops. A key, a latch or a lever is quiet within a tenth of a
+  second; only bells, bowls, gongs and drums may ring. A mechanism is several
+  contacts a few milliseconds apart, and pressing differs from letting go.
+- Two rooms. A small furnished one takes a little of everything, and its
+  echoes are smears. The large one is kept for what rings. More room than
+  that and a real key no longer sounds like a key: it was tried.
+- In a workout the cues must be told apart over hard breathing: a hardwood
+  block counts, a ring bell over a big drum starts, a soft gong with the air
+  let out rests, a wooden slit drum eases, a clapper warns of the last ten
+  seconds. The deck's own air stays far under them.
+- A phone has no bass. Whatever is low also has something above 300 Hz to be
+  known by.
+- A sound pack changes what the things are made of or what they are heard
+  through (glass, an old 8-bit board, the comms, worn tape), never which thing
+  answers.
+
 ## Mode lever (R11)
 
 Two-position lever plaque, SALON ◆ BUREAU: `role="switch"`, named for the

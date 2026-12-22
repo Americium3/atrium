@@ -2216,27 +2216,29 @@ class Take extends Work{
  fin(lu,hot=1.3){
   const J=this.J,C=this.c,S=new Float64Array(this.n);let pw=0;
   for(const x of C){let i=0,a=0,b=0,c=0,d=0;const k=.9965;J.push(()=>{for(const E=min(x.length,i+48000);i<E;i++){const v=x[i];b=k*(b+v-a);a=v;d=k*(d+b-c);c=b;x[i]=d}return i<x.length})}
-  if(PATH[this.pk])for(const x of C)J.push(()=>PATH[this.pk](x,seeded(this.R()*1e9)));
+  if(PATH[this.pk])for(const x of C){let i=0,f=null;J.push(()=>{f=f||PATH[this.pk](x,seeded(this.R()*1e9));f(i,i=min(x.length,i+6000));return i<x.length})}
   for(const x of C){let i=0,x1=0,x2=0,y1=0,y2=0,z1=0,z2=0;const m=C.length>1?1:2;J.push(()=>{for(const E=min(x.length,i+48000);i<E;i++){const v=x[i],y=1.53512485958697*v-2.69169618940638*x1+1.19839281085285*x2+1.69065929318241*y1-.73248077421585*y2,z=y-2*y1+y2+1.99004745483398*z1-.99007225036621*z2;x2=x1;x1=v;y2=y1;y1=y;z2=z1;z1=z;S[i]+=z*z*m}return i<x.length})}
-  J.push(()=>{const W=SR*.4|0;let s=0;for(let i=0;i<S.length;i++){s+=S[i];if(i>=W)s-=S[i-W];pw=max(pw,s)}
+  const W=SR*.4|0;let at=0,s=0;J.push(()=>{for(const E=min(S.length,at+60000);at<E;at++){s+=S[at];if(at>=W)s-=S[at-W];pw=max(pw,s)}return at<S.length});
+  J.push(()=>{
    const T=.86,g=min(pow(10,(lu+.691)/20)/sqrt(pw/W+1e-12),T*hot/max(...C.map(peak)))/T;pw=g});
-  for(const x of C)J.push(()=>{const T=.86,g=pw;for(let i=0;i<x.length;i++){const y=x[i]*g,z=abs(y);x[i]=T*(z<.6?y:(y<0?-1:1)*(.6+.4*Math.tanh((z-.6)/.4)))}});
+  for(const x of C){let i=0;J.push(()=>{const T=.86,g=pw;for(const E=min(x.length,i+48000);i<E;i++){const y=x[i]*g,z=abs(y);x[i]=T*(z<.6?y:(y<0?-1:1)*(.6+.4*Math.tanh((z-.6)/.4)))}return i<x.length})}
   J.push(()=>{const T=.86;let e=this.n-1;while(e>480&&C.every(x=>abs(x[e])<T*3e-4))e--;e=min(this.n,e+240);const h=min(e,900);for(const x of C)for(let i=1;i<=h;i++)x[e-i]*=i/h;this.c=C.map(x=>e<x.length?x.slice(0,e):x)});
   return this;
  }
 }
+// Each of these takes a sound and gives back a function that works on it from sample i to sample e, in order.
 // a state variable filter: m 0 low, 1 band, 2 high
 const svf=(f,q)=>{const G=Math.tan(PI*f/SR),K=1/q,d=1/(1+G*(G+K));let a=0,b=0;return(x,m)=>{const v3=x-b,v1=d*a+G*d*v3,v2=b+G*d*a+G*G*d*v3;a=2*v1-a;b=2*v2-b;return m===0?v2:m===1?v1*K:x-K*v1-v2}};
 const peak=x=>{let p=1e-9;for(const v of x)p=max(p,abs(v));return p};
 const PATH={
  // an old 8 bit board: few samples a second, few steps, a small cabinet speaker
- sp01(x){const g=1/peak(x),lp=svf(3300,.7),out=svf(4700,.6),sp=svf(620,.9);let h=0,c=0;for(let i=0;i<x.length;i++){const v=lp(x[i]*g,0);c+=9300/SR;if(c>=1){c-=1;const s=v<0?-1:1;h=s*pow(Math.round(pow(abs(v),.62)*15)/15,1/.62)}x[i]=out(h,0)+.35*sp(h,1)}},
+ sp01(x){const g=1/peak(x),lp=svf(3300,.7),out=svf(4700,.6),sp=svf(620,.9);let h=0,c=0;return(i,e)=>{for(;i<e;i++){const v=lp(x[i]*g,0);c+=9300/SR;if(c>=1){c-=1;const s=v<0?-1:1;h=s*pow(Math.round(pow(abs(v),.62)*15)/15,1/.62)}x[i]=out(h,0)+.35*sp(h,1)}}},
  // over the comms: a narrow band, pressed hard, with the set's own noise under it
- sp04(x,N){const g=1/peak(x),a=svf(380,.8),b=svf(2900,.8),c=svf(1500,1.1),n1=svf(1900,.7);let e=0;for(let i=0;i<x.length;i++){let v=b(a(x[i]*g,2),0);v+=.7*c(v,1);e=max(abs(v),e*.9997);const n=n1(N()*2-1,1);x[i]=Math.tanh(v*3.4)*.7+n*(.012+.05*e)}},
+ sp04(x,N){const g=1/peak(x),a=svf(380,.8),b=svf(2900,.8),c=svf(1500,1.1),n1=svf(1900,.7);let l=0;return(i,e)=>{for(;i<e;i++){let v=b(a(x[i]*g,2),0);v+=.7*c(v,1);l=max(abs(v),l*.9997);const n=n1(N()*2-1,1);x[i]=Math.tanh(v*3.4)*.7+n*(.012+.05*l)}}},
  // worn tape: wow, flutter, a dull top and a little hiss that comes with the sound
- sp05(x,N){const y=x.slice(),g=1/peak(x),a=N()*6,b=N()*6,c=N()*6,lp=svf(6200,.6),hs=svf(5200,.5);let j=0,e=0;for(let i=0;i<x.length;i++){if(!(i%32))j+=.02*((N()-.5)*2-j);const t=i/SR,q=i-90+78*sin(TAU*.9*t+a)*min(1,t*3)+7*sin(TAU*6.3*t+b)+2.4*sin(TAU*11.7*t+c)+j*60,k=Math.floor(q),f=q-k,v=(k>=0&&k+1<y.length?y[k]*(1-f)+y[k+1]*f:0)*g;e=max(abs(v),e*.9998);x[i]=lp(Math.tanh(v*1.7)*.7,0)+hs(N()*2-1,1)*.02*(.15+e)}},
+ sp05(x,N){const y=x.slice(),g=1/peak(x),a=N()*6,b=N()*6,c=N()*6,lp=svf(6200,.6),hs=svf(5200,.5);let j=0,l=0,w0=0,w1=0;const bend=t=>78*sin(TAU*.9*t+a)*min(1,t*3)+7*sin(TAU*6.3*t+b)+2.4*sin(TAU*11.7*t+c)+(j+=.02*((N()-.5)*2-j))*60;return(i,e)=>{for(;i<e;i++){if(!(i%32)){w0=i?w1:bend(0);w1=bend((i+32)/SR)}const q=i-90+w0+(w1-w0)*(i%32)/32,k=Math.floor(q),f=q-k,v=(k>=0&&k+1<y.length?y[k]*(1-f)+y[k+1]*f:0)*g;l=max(abs(v),l*.9998);x[i]=lp(Math.tanh(v*1.7)*.7,0)+hs(N()*2-1,1)*.02*(.15+l)}}},
  // steel driven too hard
- sp06(x){const g=1/peak(x),p=svf(900,.7),lp=svf(9500,.7);for(let i=0;i<x.length;i++){const v=x[i]*g,w=v+.8*p(v,1);x[i]=lp(Math.tanh(w*2.6+.25*w*w)*.8,0)}}
+ sp06(x){const g=1/peak(x),p=svf(900,.7),lp=svf(9500,.7);return(i,e)=>{for(;i<e;i++){const v=x[i]*g,w=v+.8*p(v,1);x[i]=lp(Math.tanh(w*2.6+.25*w*w)*.8,0)}}}
 };
 
 // ---- The things. s is the variant (rarity, weight, step), K the take.
@@ -2346,11 +2348,11 @@ function sprinkle(K,at,n,dur,v,dir){
 // ---- Rooms, as impulse responses: the first echoes of a real box, then a tail whose top dies first
 function room([X,Y,Z],t60,sec,seed,soft){
  const K=new Work(),N=seeded(seed),n=sec*SR|0,out=[new Float32Array(n),new Float32Array(n)],S=[X*.31,Y*.42,Z*.38],M=[X*.66,Y*.61,Z*.45],d0=Math.hypot(S[0]-M[0],S[1]-M[1],S[2]-M[2]),odd=i=>i&1;
- for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(let k=-2;k<=2;k++){
+ for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)K.J.push(()=>{for(let k=-2;k<=2;k++){
   const b=abs(i)+abs(j)+abs(k);if(!b||b>4)continue;
   const x=(odd(i)?X-S[0]:S[0])+i*X-M[0],y=(odd(j)?Y-S[1]:S[1])+j*Y-M[1],z=(odd(k)?Z-S[2]:S[2])+k*Z-M[2],d=Math.hypot(x,y,z),q=(d-d0)/343*SR|0,g=soft*pow(.7,b)*d0/d,a=x/d,w=50+70*b;
   // furniture and rough walls: an echo comes back as a short smear, a little duller each time, never as a copy of the stroke
-  for(let c=0;c<2;c++){let u=0;const h=g*(c?1+a*.6:1-a*.6)/sqrt(w),l=.75/b;for(let s=0;s<w*4&&q+s<n;s++){u+=l*((N()*2-1)*exp(-s/w)-u);out[c][q+s]+=h*u*min(1,s/12)}}}
+  for(let c=0;c<2;c++){let u=0;const h=g*(c?1+a*.6:1-a*.6)/sqrt(w),l=.75/b;for(let s=0;s<w*4&&q+s<n;s++){u+=l*((N()*2-1)*exp(-s/w)-u);out[c][q+s]+=h*u*min(1,s/12)}}}})
  const mix=.003*SR|0;
  for(let c=0;c<2;c++)[125,250,500,1000,2000,4000,8000,14000].forEach((f,b)=>{const q=svf(f,.75),k=pow(10,-3/(t60[b]*SR)),o=out[c],M=seeded(seed*31+c*8+b);let e=[.5,.6,.64,.62,.52,.38,.24,.12][b]*.16,i=mix;K.J.push(()=>{const E=min(n,i+12000);for(;i<E;i++){o[i]+=q(M()*2-1,1)*e*min(1,(i-mix)/(sec*900));e*=k}return i<n})});
  K.J.push(()=>{let s=0;for(const x of out)for(const v of x)s+=v*v;s=1/sqrt(s/2);for(const x of out)for(let i=0;i<n;i++)x[i]*=s*min(1,(n-i)/2400)});K.c=out;return K;
@@ -2366,7 +2368,7 @@ function vent(sec,seed){
   for(const[h,a]of[[1,.0035],[2,.002],[3,.0011],[5,.0005]])K.J.push(()=>{const W=TAU*Math.round(120*h*sec)/n;for(let i=0;i<n;i++)z[i]+=a*sin(W*i+h)})}
  return K;
 }
-const plan=(n,s=0,pk='',seed=1)=>{const d=THINGS[n],K=new Take(d.sec*(pk==='sp02'?1.25:1),d.ch,hash(n+s+pk)+seed*7919,pk);d.f(K,s);return K.fin(d.lu+({sp02:-1.5,sp03:-4.5,sp06:-4}[pk]||0),d.hot)};
+const plan=(n,s=0,pk='',seed=1)=>{const d=THINGS[n],K=new Take(d.sec*(pk==='sp02'?1.25:1),d.ch,hash(n+s+pk)+seed*7919,pk);d.f(K,s);return K.fin(d.lu+({sp02:-1.5,sp03:-2.5,sp06:-1.8}[pk]||0),d.hot)};
 const done=K=>{K.step(0);return K};
 return{SR,THINGS,ROOMS,vent,plan,done,make:(...a)=>done(plan(...a))};
 })();
@@ -2690,12 +2692,12 @@ const RW=[
 {"id":"vp07","c":"vp","n":"T-POSE","r":2,"t":72,"ex":"v_tpose","nz":"T 字姿势"},
 {"id":"vp08","c":"vp","n":"WAVE","r":0,"t":26,"ex":"v_wave","nz":"挥手"},
 {"id":"vp09","c":"vp","n":"KNEEL","r":3,"t":60,"ex":"v_kneel","nz":"单膝跪"},
-{"id":"sp01","c":"sp","n":"ARCADE","r":1,"t":19,"w":"square","fm":1,"lp":6500,"dm":0.8,"d":"Chiptune hits","nz":"街机","dz":"芯片音乐"},
-{"id":"sp02","c":"sp","n":"SUBSONIC","r":1,"t":44,"w":"sine","fm":0.6,"lp":1800,"dm":1.25,"d":"Low and heavy","nz":"次声","dz":"低沉厚重"},
-{"id":"sp03","c":"sp","n":"GLASS","r":2,"t":54,"w":"sine","fm":1.5,"dm":1.45,"rv":0.25,"d":"Bright and ringing","nz":"玻璃","dz":"清亮回响"},
-{"id":"sp04","c":"sp","n":"RADIO","r":0,"t":12,"w":"square","fm":1,"bp":1700,"q":1.3,"d":"Over the comms","nz":"无线电","dz":"通讯频道"},
-{"id":"sp05","c":"sp","n":"TAPE","r":0,"t":27,"fm":0.94,"lp":3000,"dt":26,"d":"Warm wobble","nz":"磁带","dz":"温暖抖动"},
-{"id":"sp06","c":"sp","n":"HYPERDRIVE","r":3,"t":76,"w":"sawtooth","fm":1.25,"lp":5200,"rv":0.12,"d":"Overcharged","nz":"超光速","dz":"过载"},
+{"id":"sp01","c":"sp","n":"ARCADE","r":1,"t":19,"d":"Chiptune hits","nz":"街机","dz":"芯片音乐"},
+{"id":"sp02","c":"sp","n":"SUBSONIC","r":1,"t":44,"d":"Low and heavy","nz":"次声","dz":"低沉厚重"},
+{"id":"sp03","c":"sp","n":"GLASS","r":2,"t":54,"d":"Bright and ringing","nz":"玻璃","dz":"清亮回响"},
+{"id":"sp04","c":"sp","n":"RADIO","r":0,"t":12,"d":"Over the comms","nz":"无线电","dz":"通讯频道"},
+{"id":"sp05","c":"sp","n":"TAPE","r":0,"t":27,"d":"Warm wobble","nz":"磁带","dz":"温暖抖动"},
+{"id":"sp06","c":"sp","n":"HYPERDRIVE","r":3,"t":76,"d":"Overcharged","nz":"超光速","dz":"过载"},
 {"id":"an01","c":"an","n":"MISSION CONTROL","r":0,"t":12,"rate":1.0,"pitch":0.95,"L":{"work":"Go for {n}.","last":"Final sequence. {n}.","rest":"Hold. Next sequence, {n}.","water":"Block complete. Hydrate. Next, {n}.","prep":"Stand by. {n}.","easy":"{n}.","ten":"T minus ten.","switch":"Switching sides.","reverse":"Reversing.","plus15":"Plus fifteen granted.","extracted":"Extraction confirmed.","god":"HIIT will make you god. Over."},"nz":"任务控制","LZ":{"work":"开始执行：{n}。","last":"最终序列。{n}。","rest":"待命。下一序列：{n}。","water":"本段完成。补水。下一个：{n}。","prep":"准备就绪。{n}。","easy":"{n}。","ten":"倒计时十秒。","switch":"切换侧边。","reverse":"反向执行。","plus15":"批准加时十五秒。","extracted":"撤离确认。","god":"HIIT 让你成神。完毕。"}},
 {"id":"an02","c":"an","n":"ZEN","r":0,"t":28,"rate":0.88,"pitch":1.08,"L":{"work":"Begin. {n}.","last":"The last one. Be here. {n}.","rest":"Breathe. Next, {n}.","water":"Drink. Soften. Next, {n}.","prep":"Arrive. {n}.","easy":"{n}. Easy.","ten":"Ten seconds. Stay soft.","switch":"Other side.","reverse":"Return the other way.","plus15":"Take your time.","extracted":"Well done. Rest now.","god":"HIIT will make you god. Gently."},"nz":"禅","LZ":{"work":"开始。{n}。","last":"最后一组。专注当下。{n}。","rest":"呼吸。下一个，{n}。","water":"喝口水，放松。下一个，{n}。","prep":"安住当下。{n}。","easy":"{n}，放轻松。","ten":"还有十秒，保持柔和。","switch":"换另一边。","reverse":"换个方向。","plus15":"慢慢来。","extracted":"做得很好，好好休息。","god":"HIIT 让你成神。轻轻地。"}},
 {"id":"an03","c":"an","n":"DRILL","r":1,"t":20,"rate":1.18,"pitch":0.82,"L":{"work":"Move! {n}!","last":"Last one! Everything! {n}!","rest":"Breathe! Next, {n}!","water":"Block down! Water! Next, {n}!","prep":"Eyes up! {n}!","easy":"{n}. Loosen up.","ten":"Ten! Dig in!","switch":"Switch! Now!","reverse":"Reverse! Go!","plus15":"Fifteen. Do not get used to it.","extracted":"Outstanding. Dismissed.","god":"HIIT will make you god, soldier!"},"nz":"教官","LZ":{"work":"动起来！{n}！","last":"最后一组！全力！{n}！","rest":"呼吸！下一个，{n}！","water":"这段拿下！喝水！下一个，{n}！","prep":"眼睛看前方！{n}！","easy":"{n}，活动开。","ten":"十秒！咬牙！","switch":"换边！马上！","reverse":"反向！走！","plus15":"十五秒，别习惯了。","extracted":"非常出色。解散。","god":"HIIT 让你成神，士兵！"}},
