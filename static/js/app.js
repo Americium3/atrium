@@ -5245,8 +5245,10 @@ function turnTickerPage() {
   if (!ticker || !track) return;
   // The loop has come round: the track stands at its own start, which is
   // the one moment a new band can go up without anything on screen jumping.
+  // Not under a resting pointer: the band brakes there and leans with the
+  // hand (living-masthead.js), so it can cross its start while it is read.
   track.addEventListener('animationiteration', function (e) {
-    if (e.target === track && tickerPending) applyTicker(tickerPending);
+    if (e.target === track && tickerPending && !ticker.hasAttribute('data-reader')) applyTicker(tickerPending);
   });
   // A still band that was held for a reader goes up when they leave it.
   function released() {
