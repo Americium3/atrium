@@ -1624,17 +1624,16 @@ toggle, sound a stage dimmer whose handle rides a quadrant over an engraved
 wedge that swells from nothing to full, REPLAY ENTRANCE a spring-return key.
 On a screen of 960px or less in height the six stand in three columns
 (theme, lang, motion / theme, ui / theme, sound, replay), so the sheet never
-scrolls; the order read is the order seen in both layouts. Roles, roving tabindex, the
-focus trap and Esc are unchanged; focus is a champagne collar round the
-legend's jewel plus a rule under its name (by day both in the rope's
-oxblood over a cream bed; the push keys, which have no jewel, take a gold
-ring laid in ink). The hardware answers the pointer: a press on the rotary,
-the bat toggle or the dimmer turns it to the detent nearest the press, a press on its
-boss (the knob's round cap, which it turns on) steps it one detent, and
-either half of the knife switch throws it to that side. The legend a mouse
-lights over them is the one a press there picks, and a double-click is one
-press. A press made during the theme's iris cuts it short and lands on its
-control.
+scrolls; the order read is the order seen in both layouts. Roles, roving
+tabindex, the focus trap and Esc are unchanged; focus is a champagne collar
+round the legend's jewel plus a rule under its name (by day both in the rope's
+oxblood over a cream bed; the push keys, which have no jewel, take a gold ring
+laid in ink). The hardware answers the pointer: a press on the rotary, the bat
+toggle or the dimmer turns it to the detent nearest the press, a press on its
+boss (the knob's round cap, which it turns on) steps it one detent, and either
+half of the knife switch throws it to that side. The legend a mouse lights
+over them is the one a press there picks, and a double-click is one press. A
+press made during the theme's iris cuts it short and lands on its control.
 
 Every part settles as what it is made of (`living-prefs.css`): the knob, the
 bat, the dimmer, the push keys and the pilots on one spring at five
@@ -1914,22 +1913,21 @@ the ~1,100 colour transitions a flip started restyled the page every frame.
 The iris waits on its first millisecond until the new hall has been drawn,
 then opens in full. That first millisecond shows the whole new hall at an
 opacity nobody can see, because a shut circle would leave nothing to draw
-and move the wait to the opening. `atrium:theme` is said as it opens; the cut is lifted in that wait, where its restyle of
-every element is not seen. Lifted at `ready` it stalled the change, and lifted
-after `finished` it froze the hall again once the change was over.
-The lever's re-leaf lands in one frame. The fixtures it changes (the clock's
-gilt, the pilasters and the aisle walls, the marquee's channel, the frieze
-panels and the cornice, the stage rule, the console's leaf) carry no colour
-or filter transition: a fill fading on them re-rastered them on every frame
-of the throw, 70 ms a frame at 3440, and a room that eased half its gilt
-changed metal in two halves. The wing's metal is set on the fixtures that
-carry it, never on `:root`, and they, the arches and the lamps are layers of
-their own. The lever moves from the key, a frame ahead of the re-leaf, and
-its drive advances by drawn frames, never by the clock. The arches start
-once the re-leaf is on screen (`afterDrawn()` waits out its heavy frame), so
-the sink is seen.
-Only the crossfade layers (the wordmark's nickel face, the crown) fade, by
-opacity. No universal `* { transition }`.
+and move the wait to the opening. `atrium:theme` is said as it opens; the cut
+is lifted in that wait, where its restyle of every element is not seen. Lifted
+at `ready` it stalled the change, and lifted after `finished` it froze the
+hall again once the change was over. The lever's re-leaf lands in one frame.
+The fixtures it changes (the clock's gilt, the pilasters and the aisle walls,
+the marquee's channel, the frieze panels and the cornice, the stage rule, the
+console's leaf) carry no colour or filter transition: a fill fading on them
+re-rastered them on every frame of the throw, 70 ms a frame at 3440, and a
+room that eased half its gilt changed metal in two halves. The wing's metal is
+set on the fixtures that carry it, never on `:root`, and they, the arches and
+the lamps are layers of their own. The lever moves from the key, a frame ahead
+of the re-leaf, and its drive advances by drawn frames, never by the clock.
+The arches start once the re-leaf is on screen (`afterDrawn()` waits out its
+heavy frame), so the sink is seen. Only the crossfade layers (the wordmark's
+nickel face, the crown) fade, by opacity. No universal `* { transition }`.
 Custom properties don't interpolate; the consuming elements transition.
 Wordmark letters are spans with transforms. `prefers-reduced-motion` and the
 Motion setting collapse all of the above to fades/instant.
@@ -1951,13 +1949,14 @@ Motion setting collapse all of the above to fades/instant.
   throws the lever (focus lands on the gate in the same bay of the other
   wing), L opens and closes the Ledger (arrows then walk its dispatches), P
   opens Preferences, M mutes and restores the sound, ? shows the key plate,
-  Esc closes the top layer. With the drawer open W, P and M still work, and a digit shuts it on the way to its
-  gate. A key held down that opens or shuts a layer acts once. Nothing
-  fires with a modifier held, over Preferences or during the entrance.
-  On the key plate every key, Enter and Tab included, acts from where the
-  plate was called up, and putting it away hands focus back there. The plate
-  drops onto the marquee and swings on the line between its two clips until
-  it is still, and an engraved key goes down with the reader's own.
+  Esc closes the top layer. With the drawer open W, P and M still work, and a
+  digit shuts it on the way to its gate. A key held down that opens or shuts a
+  layer acts once. Nothing fires with a modifier held, over Preferences or
+  during the entrance. On the key plate every key, Enter and Tab included,
+  acts from where the plate was called up, and putting it away hands focus
+  back there. The plate drops onto the marquee and swings on the line between
+  its two clips until it is still, and an engraved key goes down with the
+  reader's own.
 - The Ledger drawer lives at body level beside its scrim (inside `#hall`
   it painted under the scrim on every quiet boot). Opening it moves focus to
   its heading; while open, Tab cycles the drawer's own controls (the hatch
