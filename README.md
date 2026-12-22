@@ -393,22 +393,18 @@ owner's own, so it is not in the repository; without it there is no button.
 A scheduled Claude task did this job for one evening. It opened a session
 every hour, and the owner had it removed: do not bring it back.
 
-Its sounds are made in the page, and there is no recording among them. The
-block between `foley:begin` and `foley:end` in the page's script holds the
-materials (sung vowels, choked piano strings, saws, wing beats, data chatter,
-and the ways they wear out) and, in `THINGS`, some fifty sounds built from
-them. What they should sound like, and why, is in DESIGN.md. A worker started
-from that same text makes a few takes of each ahead of time, so the same key
-pressed twice is two presses. Where a page may not start a worker, it does the
-work itself in its idle moments. `SND`, just below, says which sound marks
-which moment and how loud.
+Its ten sounds are made in the page, and there is no recording among them. The
+block between `foley:begin` and `foley:end` in the page's script works out a
+bar of metal or wood under a soft mallet, and `THINGS` in it lists the ten:
+which notes, how long they ring, how loud. Why there are so few is in
+DESIGN.md. `SND`, just below, says which one marks which moment.
 
 That block touches no DOM and no WebAudio, so it can be run and measured
 without a browser:
 
 ```
-FOLEY.make('go', 0, '', 1)      // sound, variant, sound pack, take
-                                // {sr, c: [Float32Array, ...]}
+FOLEY.make('go')                // two channels: [Float32Array, Float32Array]
+FOLEY.make('rest', 'sp03')      // the same under a sound pack
 ```
 
 On an iPhone, sound that a page makes with WebAudio counts as ringer sound:
