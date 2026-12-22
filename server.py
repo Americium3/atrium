@@ -160,6 +160,11 @@ log = logging.getLogger("atrium")
 # `bell` hangs a call bell for it in the hall, and `short` is the name on the
 # bell's plate. The owner keeps four (2026-12-22): Ground Station, Arsenal
 # and Outreach have none.
+#
+# `order` is where the arch stands in its wing, left to right. The place in
+# this list is when the service joined: a gate's glass, fanlight and crest are
+# drawn from it (`joined` in /api/services), so an arch keeps its own when
+# the order changes. Add a new service at the end.
 # --------------------------------------------------------------------------
 
 SERVICES = [
@@ -174,7 +179,7 @@ SERVICES = [
         "desc_key": "autopilot",
         "launch_hint": r"X:\A-Code\Github\anime-rss-auto\run_webui_hidden.vbs",
         "bell": True,
-        "order": 1,
+        "order": 3,
     },
     {
         "id": "groundstation",
@@ -186,7 +191,7 @@ SERVICES = [
         "sigil": "groundstation",
         "desc_key": "groundstation",
         "launch_hint": r"X:\A-Code\Github\pdx-mod-hub\scripts\run_hub_hidden.vbs",
-        "order": 2,
+        "order": 1,
     },
     {
         "id": "outreach",
@@ -198,7 +203,7 @@ SERVICES = [
         "sigil": "outreach",
         "desc_key": "outreach",
         "launch_hint": r"X:\A-Code\Github\linkedin-networking\run_server_hidden.vbs",
-        "order": 3,
+        "order": 5,
     },
     {
         "id": "pressroom",
@@ -211,7 +216,7 @@ SERVICES = [
         "desc_key": "pressroom",
         "launch_hint": r"X:\A-Code\Github\yorha-news\scripts\run_server_hidden.vbs",
         "bell": True,
-        "order": 4,
+        "order": 6,
     },
     {
         "id": "arsenal",
@@ -223,7 +228,7 @@ SERVICES = [
         "sigil": "arsenal",
         "desc_key": "arsenal",
         "launch_hint": r"X:\A-Code\Github\arsenal\run_server_hidden.vbs",
-        "order": 5,
+        "order": 2,
     },
     {
         "id": "bourse",
@@ -236,7 +241,7 @@ SERVICES = [
         "desc_key": "bourse",
         "launch_hint": r"X:\A-Code\Github\bourse\run_server_hidden.vbs",
         "bell": True,
-        "order": 6,
+        "order": 7,
     },
     {
         "id": "tauceti",
@@ -249,7 +254,7 @@ SERVICES = [
         "desc_key": "tauceti",
         "launch_hint": r"X:\A-Code\Github\atrium\run_hub_hidden.vbs",
         "bell": True,
-        "order": 7,
+        "order": 4,
     },
 ]
 
@@ -1608,7 +1613,8 @@ async def index(request: Request):
 
 @app.get("/api/services")
 async def api_services():
-    return JSONResponse({"services": sorted(SERVICES, key=lambda s: s["order"])})
+    joined = [{**s, "joined": i} for i, s in enumerate(SERVICES)]
+    return JSONResponse({"services": sorted(joined, key=lambda s: s["order"])})
 
 
 # The three hall payloads wait out the hub's first round (bounded by
