@@ -6,13 +6,11 @@ and that the page and the hub merge two copies the same way.
 import asyncio
 import json
 import logging
-import os
 import random
 import re
 import subprocess
 import sys
 import tempfile
-import time
 import traceback
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -186,30 +184,46 @@ def test_the_phone_is_behind_until_it_holds_the_same_log():
     with tempfile.TemporaryDirectory() as tmp:
         phone = T.Phone(Path(tmp) / "tauceti")
         log = T.clean({"runs": {"aaaa": _run(datetime.now())}})
-        assert phone.status(log) == {"at": None, "pending": True}
-        phone.met(log, 1_797_000_000_000)
-        assert phone.status(log) == {"at": 1_797_000_000_000, "pending": False}
+        assert phone.status(log) == {"at": None, "pending": True, "link": None}
+        phone.met(T.seal(log), 1_797_000_000_000)
+        assert phone.status(log) == {"at": 1_797_000_000_000, "pending": False, "link": None}
         more = T.merge(log, T.clean({"runs": {"bbbb": _run(datetime.now(), "arms")}}))
         assert phone.status(more)["pending"]
+        # the button opens this address, so nothing but an artifact's will do
+        for text, link in (("https://claude.ai/artifact/AbC123\n", "https://claude.ai/artifact/AbC123"),
+                           ("http://claude.ai/artifact/AbC123", None), ("https://claude.ai.example.com/x", None),
+                           ("https://claude.ai/artifact/x#y", None), ("javascript:alert(1)", None), ("", None)):
+            phone.address.write_text(text, encoding="utf-8")
+            assert phone.status(log)["link"] == link, text
 
 
-def test_a_carrier_that_stopped_is_said_on_the_arch():
-    """A phone that never synced is no fault; one that did and then went
-    quiet for half a day is, and the arch stays open either way."""
-    import server
-    src = server.SOURCES["tauceti"]
-    kept = (server.TAUCETI_BOOK, server.TAUCETI_PHONE, src.stat, src.state, src.note)
-    with tempfile.TemporaryDirectory() as tmp:
-        server.TAUCETI_BOOK = T.Book(Path(tmp) / "t")
-        server.TAUCETI_PHONE = T.Phone(Path(tmp) / "t")
-        try:
-            for ago_h, note in ((None, None), (1, None), (11, None), (13, "phone_late")):
-                if ago_h is not None:
-                    server.TAUCETI_PHONE.met(server.TAUCETI_BOOK.read(), server.now_ms() - ago_h * 3600_000)
-                asyncio.run(server.tick_tauceti())
-                assert (src.state, src.note) == ("open", note), ago_h
-        finally:
-            server.TAUCETI_BOOK, server.TAUCETI_PHONE, src.stat, src.state, src.note = kept
+def test_a_log_crosses_in_a_link_and_is_known_by_its_seal():
+    """The page's own pack, unpack, seal and handBack, run under node: what
+    goes in the link comes out the same, a long log is cut to a length a link
+    can have, and both sides work out one seal for one log."""
+    page = PAGE.read_text(encoding="utf-8")
+
+    def cut(start, end):
+        i = page.index(start)
+        return page[i:page.index(end, i)]
+    js = (cut("function canon(", "function psLoad(") + "const LINKMAX=" + re.search(r"LINKMAX=(\d+)", page)[1] + ";"
+          + cut("async function pack(", "const nap=") + cut("async function handBack(", "// Back on the PC")
+          + "(async()=>{const L=JSON.parse(require('fs').readFileSync(0,'utf8')),R=[];for(const a of L){"
+            "const u=await handBack(a,{port:'8769',code:'abcdef0123'}),[,,s,t]=/#phone=(\\w+)\\.(\\w+)\\.(.*)$/.exec(u);"
+            "R.push([u,s,await unpack(t)])}console.log(JSON.stringify(R))})()")
+    now = datetime.now()
+    short = T.clean({"runs": {"aaaa": _run(now), "bbbb": _run(now, "arms", x=1.5)}, "ctr": {"spin": 9}})
+    rng = random.Random(5)
+    long = T.clean({"runs": {f"r{i:04d}": _run(now - timedelta(days=i), x=rng.randrange(9999), d=rng.randrange(4000))
+                             for i in range(900)}})
+    out = subprocess.run(["node", "-e", js], input=json.dumps([short, long]), capture_output=True,
+                         text=True, encoding="utf-8", timeout=60)
+    assert out.returncode == 0, out.stderr[-600:]
+    (url, mark, back), (far, far_mark, some) = json.loads(out.stdout)
+    assert url.startswith("http://127.0.0.1:8769/tauceti/#phone=abcdef0123.")
+    assert T.clean(back) == short and mark == T.seal(short)
+    assert len(far) < 7000 and far_mark == T.seal(long), "the seal is of the whole log, not of what fitted"
+    assert 50 < len(some["runs"]) < 900 and "r0000" in some["runs"] and "r0899" not in some["runs"]
 
 
 def test_only_the_hubs_own_page_may_write():
@@ -235,104 +249,29 @@ def test_only_the_hubs_own_page_may_write():
                         assert (await c.post(path, content=log, headers={**js, "origin": "null"})).status_code == 403
                         assert (await c.post(path, content="[1]", headers=js)).status_code == 400
                         assert (await c.post(path, content="{", headers=js)).status_code == 400
+                    for odd in ({"runs": {}}, {"log": {}}, {"log": [], "seal": "0" * 64}, {"log": {}, "seal": "0" * 63}):
+                        assert (await c.post("/api/tauceti/phone", content=json.dumps(odd), headers=js)).status_code == 400
                     assert (await c.get(url)).json()["state"] == T.empty(), "a refused write was kept"
                     big = await c.post(url, content=b" " * (T.MAX_BODY + 1), headers=js)
                     assert big.status_code == 413
                     ok = await c.post(url, content=log, headers={**js, "origin": f"http://127.0.0.1:{server.PORT}"})
                     assert ok.status_code == 200 and set(ok.json()["state"]["runs"]) == {"aaaa"}
-                    assert ok.json()["phone"] == {"at": None, "pending": True}
+                    assert ok.json()["phone"] == {"at": None, "pending": True, "link": None}
                     assert server.SOURCES["tauceti"].stat["call"] == 0, "the bell was not answered at once"
-                    met = await c.post("/api/tauceti/phone", content=log, headers=js)
-                    assert met.json()["phone"]["pending"] is False
+                    # the phone brings one session and has not got this PC's
+                    theirs = T.clean({"runs": {"bbbb": _run(datetime.now(), "arms")}})
+                    met = await c.post("/api/tauceti/phone", headers=js,
+                                       content=json.dumps({"log": theirs, "seal": T.seal(theirs)}))
+                    assert set(met.json()["state"]["runs"]) == {"aaaa", "bbbb"} and met.json()["phone"]["pending"]
+                    both = met.json()["state"]
+                    met = await c.post("/api/tauceti/phone", content=json.dumps({"log": {}, "seal": T.seal(both)}), headers=js)
+                    assert met.json()["phone"]["pending"] is False and met.json()["state"] == both
                     page = await c.get("/tauceti/")
                     assert page.status_code == 200 and "<title>Tau Ceti HIIT</title>" in page.text
                     assert (await c.get("/tauceti")).headers["location"] == "/tauceti/"
             finally:
                 server.TAUCETI_BOOK, server.TAUCETI_PHONE = keep
     asyncio.run(go())
-
-
-def test_the_carrier_hands_the_phone_the_union():
-    """scripts/tauceti_sync.py over a stand-in hub: nothing to do when the
-    copies match, the union and the version it was read at when they do not,
-    and one line instead of a traceback when something is wrong."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import tauceti_sync as C
-    now = datetime.now()
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        book, phone = T.Book(tmp / "t"), T.Phone(tmp / "t")
-
-        def send(path, log):
-            state, _ = book.merge_in(log)
-            if path.endswith("/phone"):
-                phone.met(T.clean(log), 5)
-            return {"state": state, "phone": phone.status(state)}
-        keep, C.send, C.OUT = (C.send, C.OUT), send, tmp / "out" / "for-phone.json"
-        try:
-            doc = tmp / "doc.txt"
-
-            def left(log, version):
-                doc.write_text(json.dumps({"notice": "x", "data": log, "version": version}) + "\n", encoding="utf-8")
-            left({"v": 1, "runs": {"aaaa": _run(now)}, "ctr": {"spin": 9}}, 7)
-            assert C.carry(doc)["do"] == "nothing", "the phone alone had news, and the phone needs no write"
-            assert set(book.read()["runs"]) == {"aaaa"} and not phone.status(book.read())["pending"]
-            book.merge_in({"runs": {"bbbb": _run(now, "arms")}})
-            assert phone.status(book.read())["pending"]
-            left({"v": 1, "runs": {"aaaa": _run(now), "cccc": _run(now, "core")}, "ctr": {"spin": 12}}, 8)
-            out = C.carry(doc)
-            assert (out["do"], out["ifVersion"], out["sessions"]) == ("write", 8, 3)
-            body = json.loads(Path(out["file_path"]).read_text(encoding="utf-8"))
-            assert set(body["runs"]) == {"aaaa", "bbbb", "cccc"} and body["ctr"]["spin"] == 12
-            assert phone.status(book.read())["pending"], "called the same before it was written"
-            assert C.written(Path(out["file_path"])) == {"do": "nothing", "pending": False}
-            for bad in ("", "{", "[]", '{"data": {"runs": []}, "version": 3}', '{"data": {}, "version": 3}'):
-                doc.write_text(bad, encoding="utf-8")
-                try:
-                    C.carry(doc)
-                except C.Stop:
-                    continue
-                raise AssertionError(f"took {bad!r} for a log")
-            assert set(book.read()["runs"]) == {"aaaa", "bbbb", "cccc"}
-        finally:
-            C.send, C.OUT = keep
-
-
-def test_the_carrier_finds_the_file_just_saved():
-    """The task's commands name no file, so that one "always allow" covers
-    every run: the script must pick this run's document and nothing else."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import tauceti_sync as C
-    keep = C.OUT, os.environ.get("CLAUDE_CONFIG_DIR")
-    with tempfile.TemporaryDirectory() as tmp:
-        C.OUT = Path(tmp) / "at_rium" / "state" / "tauceti" / "for-phone.json"
-        os.environ["CLAUDE_CONFIG_DIR"] = tmp
-        name = "".join(c if c.isascii() and c.isalnum() else "-" for c in str(C.OUT.parent))
-
-        def save(session, name_, body, ago_s):
-            path = Path(tmp) / "projects" / name / session / "tool-results" / name_
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(body, encoding="utf-8")
-            os.utime(path, (time.time() - ago_s,) * 2)
-            return path
-        log = json.dumps({"data": {"runs": {}}, "version": 3})
-        try:
-            for step in (lambda: None, lambda: save("one", "blob-1.txt", log, 3600)):
-                step()
-                try:
-                    C.latest()
-                except C.Stop:
-                    continue
-                raise AssertionError("took an earlier run's file for this one's")
-            save("two", "blob-2.txt", log, 90)
-            mine = save("two", "blob-3.txt", log, 20)
-            save("two", "blob-4.txt", "some other tool's output", 5)
-            assert C.latest() == mine
-        finally:
-            C.OUT = keep[0]
-            os.environ.pop("CLAUDE_CONFIG_DIR")
-            if keep[1] is not None:
-                os.environ["CLAUDE_CONFIG_DIR"] = keep[1]
 
 
 def test_the_app_goes_by_one_name():
