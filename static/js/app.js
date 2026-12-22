@@ -2961,6 +2961,8 @@ function syncWorks() {
     if (!sr) { sr = el('span', 'sr-only wk-sr'); cell.appendChild(sr); }
     sr.textContent = t(d.name) + t('join') +
       (r ? r.said + (r.pct >= 85 ? t('list') + t('wkHot') : '') : t('wkNoReading'));
+    // living-cases.js swings the needle and rolls the window's figures.
+    say('reading', { key: d.key, el: cell, gauge: +gauge, pct: r ? r.pct : null });
   });
   var tape = $('#wk-tape');
   if (!tape) return;
@@ -2985,6 +2987,7 @@ function syncWorks() {
       ? works.disk.label + '  ' + t('wkFree', { n: tera(works.disk.free_gb) })
       : '—';
   }
+  say('reading', { key: 'tape', el: tape });
 }
 
 /* The dial faces are engraved once; only their lettering is language. */
@@ -3446,7 +3449,8 @@ function buildSky(where, host, weather) {
   // standing between the two arches saying exactly that, and the plate's job
   // is the one thing the clock cannot say — WHERE in the day this is.
 
-  return { svg: svg, sun: sun, shown: shown, here: here, at: at, tz: tzh };
+  return { svg: svg, sun: sun, shown: shown, here: here, at: at, tz: tzh,
+           plate: { g: g, horizonY: horizonY, half: half, phi: phi, up: up } };
 }
 
 /* ----- The board --------------------------------------------------------- */
@@ -3685,6 +3689,9 @@ function renderAlmanac() {
   $('#al-station').textContent = where ? almStation(where) : '—';
   buildRead(wx);
   buildTape(sky, where);
+  // Every child of the three registers is new: living-cases.js lays its
+  // sheets over them again.
+  say('sky', { el: host, plate: sky.plate || null, at: sky.at || new Date() });
   if (sky.here) almArmMidnight(sky.at.getTime() + (24 - sky.here.hours) * 3600000 + 2000);
 }
 
