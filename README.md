@@ -373,7 +373,8 @@ the Claude desktop app on this PC, already signed in, carries the copies
 across every hour. It reads the artifact's document into a file, runs
 `scripts/tauceti_sync.py` on it (which merges it into the hub's log), writes
 the union back only if the phone's copy lacked something, and tells the hub
-when the copies last met. The script's docstring has the steps. The task runs
+when the copies last met. The script's docstring has the steps, and why the
+task's folder is `state/tauceti` and its commands never change. The task runs
 only while that app is open and the PC awake. When it is not, each home goes
 on recording and the next run brings both together. If no run has reported
 for 12 hours, the arch and the app's Settings say so.
