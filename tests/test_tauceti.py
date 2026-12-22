@@ -474,6 +474,26 @@ console.log(JSON.stringify({bad,bend,n:Object.keys(EX).length}))
     assert not stiff, stiff
 
 
+def test_nobody_folds_further_than_an_ordinary_man():
+    """The owner on the inchworm: "I am an adult male, and in no way that I can
+    bend like this." With the knee straight a thigh comes up to about 82 degrees
+    before the hamstrings stop it; bending the knee gives up to 48 more. Six
+    over that is let pass, which is where the deadlifts sit. The back rounds 62
+    at most, and a thigh goes 32 behind the body."""
+    got = _figure("""
+const D=180/Math.PI,bad=[],seen={};
+for(const id of Object.keys(MOVE))for(const hard of MOVE[id].hk?[false,true]:[false]){
+ const pr=FIG.prepM({...EX[id],...MOVE[id]},hard),N=Math.round(pr.per*20);let over=-999,at='',back=0,behind=0;
+ for(let i=0;i<N;i++){const m=FIG.between(pr,pr.per*i/N),B=FIG.body(m.S,m.pins);back=Math.max(back,Math.abs(m.S[7]));
+  for(const s of[0,1]){const l=B.L[s],q=B.T.p.q,v=l.kn.map((x,k)=>x-l.H[k]),n=Math.hypot(...v),w=FIG.qv(FIG.qc(s?FIG.mq(q):q),v).map(x=>x/n);
+   const up=Math.acos(Math.max(-1,Math.min(1,-w[1])))*D;if(w[0]<0){if(Math.abs(w[2])<.5)behind=Math.max(behind,up);continue}
+   const o=up-82-Math.min(48,l.b*.72);if(o>over){over=o;at='hip '+up.toFixed(0)+' knee '+l.b.toFixed(0)}}}
+ const n=id+(hard?' (hard)':'');seen[n]=Math.round(over);if(over>6)bad.push(n+' folds '+over.toFixed(0)+' too far: '+at);if(back>62)bad.push(n+' back '+back.toFixed(0));if(behind>32)bad.push(n+' leg behind '+behind.toFixed(0))}
+console.log(JSON.stringify({bad,seen}))
+""")
+    assert len(got["seen"]) >= 56 and not got["bad"], got["bad"]
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):

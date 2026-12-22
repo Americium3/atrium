@@ -1800,6 +1800,12 @@ shoulders are too narrow" (2026-12-22). Now it is a body.
   from each other.
 - What touches the floor stays put. Hands and feet are set down first and the
   joints follow. A foot rolls over its ball or its heel; it does not slide.
+- Nobody folds further than an ordinary man. The first inchworm put its hands
+  beside its feet on straight legs, and the owner, a grown man, said there was
+  "no way that I can bend like this". With straight knees the hips fold about
+  80 degrees, with bent knees up to 130, and the back rounds 60 at most. A
+  movement that needs more bends its knees or sets its hands further out, and
+  its hint says so. A test measures every movement.
 - One curve runs through all the poses of a movement. It stops where a person
   would stop and passes through where they would not. Speed follows the
   exercise: a jump snaps, a lowering takes its time.
