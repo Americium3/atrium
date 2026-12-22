@@ -1634,14 +1634,14 @@ The bells answer the question the hall is opened with: is anything waiting,
 where, and take me there. The arches show one wing at a time and the Ledger
 keeps what is past; neither says it.
 
-- One bell to a registered service, in either wing, whichever is lit (R11).
-  The Salon's hang left of the clock in gilt, the Bureau's right in nickel,
-  each with its service's fanlight glass as an enamel band.
-- What rings one is work standing in the service, by its own count (updates
-  pending, orders to review, letters to send), or with none, its unread
-  dispatches. A count that asks nothing of anyone (shows airing, tools on
-  the rack) rings no bell. `callOf()` in `app.js` is the one place this is
-  decided.
+- A bell to each service that is given one (`bell` in `server.py`), in either
+  wing, whichever is lit (R11). The owner keeps three (2026-12-22): Anime
+  Autopilot, the Press Room and Bourse. The Salon's are gilt and the Bureau's
+  nickel, each with its service's fanlight glass as an enamel band.
+- What rings one is work standing in the service, by its own count (Bourse's
+  orders to review), or with none, its unread dispatches. A count that asks
+  nothing of anyone (shows airing) rings no bell. `callOf()` in `app.js` is
+  the one place this is decided.
 - Four states. `quiet`: brass and a name. `calling`: lit from inside by
   night, its plate turned to oxblood enamel by day, with the count on it.
   `dark`: the metal dead and the word DARK. `checking`: the same, unnamed as
@@ -1653,13 +1653,15 @@ keeps what is past; neither says it.
   marks that dispatch read, as following its card in the Ledger does. A press
   on a dark bell throws the lever if it must, and goes to that arch and its
   launch card.
-- They hang in the room, not on the glass: at the fold by the clock, over the
-  pier between two arches, and at the outer end of the canted wall
-  (`Apse.plan().at`), all at one true height, so a nearer bell is larger and
-  stands higher. `--air` (60px x `--ui`) is the row they hang in, and the wall
-  runs up behind it to the canopy. Where two plates would touch
-  (`#bells.tight`) the plates keep the count and give up the name, which
-  stays in the accessible name.
+- They hang in the room, not on the glass, evenly to both sides of the clock:
+  an odd one over the clock, a pair over the pier lights, and with more, at
+  the fold by the clock and the outer end of the canted wall too
+  (`Apse.plan().at`). All hang at one true height, so a nearer bell is larger
+  and stands higher; only the one over the clock has a shorter cord, clear of
+  the clock's crest. `--air` (60px x `--ui`) is the row they hang in, and the
+  wall runs up behind it to the canopy. Where two plates would touch
+  (`#bells.tight`) the plates keep the count and give up the name, which stays
+  in the accessible name.
 - Each is a pendulum with its clapper and plate hung in it
   (`living-bells.js`). A hand laid on it, its own stroke, the lever's
   shock and the hour move it, and a bell under the hand is held so its leaf
@@ -1874,7 +1876,9 @@ including the ping probe):
   set cursor.
 - Offline fallback: `X:/A-Code/Github/pdx-mod-hub/data/events.json`, same cursor.
 - Link `http://127.0.0.1:8768/#/updates`. Stat: mods tracked / updates
-  pending. Hint: `scripts\run_hub_hidden.vbs`.
+  pending, the latter counted as that page counts it (`gs_awaiting`: mods in
+  state `update-unseen`), never by the games' wider `updatesPending`. Read
+  every 60 s. Hint: `scripts\run_hub_hidden.vbs`.
 
 Outreach Desk (`127.0.0.1:8802`, GET-only):
 

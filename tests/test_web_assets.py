@@ -764,11 +764,13 @@ def test_no_needle_is_turned_as_an_svg():
 
 def test_every_service_has_a_short_name_for_its_bell():
     """`short` is engraved on the bell's plate; without one the plate is
-    blank or falls back to a name too long for it."""
+    blank or falls back to a name too long for it. The owner keeps three
+    bells (2026-12-22): these three, and nobody else's."""
     sys.path.insert(0, str(ROOT))
     import server
     for svc in server.SERVICES:
         assert svc.get("short"), svc["id"]
+    assert [s["id"] for s in server.SERVICES if s.get("bell")] == ["autopilot", "pressroom", "bourse"]
 
 
 def test_only_velvetfor_chooses_a_cloth():

@@ -1,17 +1,18 @@
 /* The call bells (DESIGN.md, "The call bells").
 
-   One brass bell to a service, hung in the room in front of the walls: the
-   Salon's on the left in gilt, the Bureau's on the right in nickel,
-   whichever wing is lit. app.js says what each is rung for (callOf); this
-   file draws them and hangs them where the hall's own eye would see them
-   (apse.js), all at one height over the floor, so the nearer a bell stands
-   the larger and the higher it is on the screen. living-bells.js swings
-   them. */
+   One brass bell to each service that is given one (`bell`, server.py), hung
+   in the room in front of the walls: the Salon's in gilt and then the
+   Bureau's in nickel, whichever wing is lit, evenly to both sides of the
+   clock. app.js says what each is rung for (callOf); this file draws them
+   and hangs them where the hall's own eye would see them (apse.js), all at
+   one height over the floor, so the nearer a bell stands the larger and the
+   higher it is on the screen. living-bells.js swings them. */
 (function () {
 'use strict';
 
 var DROP = 5;             // of cord to be seen over the nearest bell, in --ui units
 var LEAF = 178;           // the widest a leaf opens (palace-bells.css), with its margins
+var DEEP = 82;            // a bell with its plate and a count on it, from crown to foot, in the same
 var ROOM = 112;           // a plate's room, in the same: under it the plates give up their names
 
 function el(tag, cls, text) {
@@ -87,9 +88,11 @@ function hang(services, glassOf) {
 }
 function side(wing) { return wing === 'bureau' ? 1 : -1; }
 
-/* Where they hang: in the gaps of the row, clear of every arch's crown: by
-   the clock, over each pier light, and past the last arch. A wing with more
-   bells than its wall has gaps spaces them evenly along it. */
+/* Where they hang: an odd one over the clock and the rest in pairs, in the
+   gaps of the row, clear of every arch's crown: by the clock, over each pier
+   light, and past the last arch. One pair takes the middle gap. More than
+   the wall has gaps are spaced evenly along it. The one over the clock has a
+   shorter cord, or its plate would lie on the clock's crest. */
 function lay(g) {
   var nav = document.getElementById('bells'), wall = document.getElementById('backwall'), plan = g && g.plan;
   if (!nav || !wall || !plan || !plan.n) return;
@@ -98,13 +101,15 @@ function lay(g) {
   var nr = nav.getBoundingClientRect(), wr = wall.getBoundingClientRect();
   var axis = wr.left + g.axis - nr.left, half = Math.min(axis + nr.left, window.innerWidth - axis - nr.left);
   var gaps = [plan.at(0)].concat(plan.piers, [plan.at(plan.run)]), spots = [];
-  [-1, 1].forEach(function (way) {
-    var row = [].filter.call(nav.querySelectorAll('.bell'), function (b) { return side(b.dataset.wing) === way; });
-    if (way < 0) row.reverse();                    // counted from the clock out
-    row.forEach(function (b, i) {
-      var at = row.length <= gaps.length ? gaps[i] : plan.at(plan.run * i / (row.length - 1));
-      spots.push({ el: b, way: way, k: at.k, x: Math.min(at.x, half - (ROOM / 2 + 4) * u * at.k) });
-    });
+  var all = nav.querySelectorAll('.bell'), pairs = Math.floor(all.length / 2), odd = all.length % 2;
+  [].forEach.call(all, function (b, i) {
+    var out = i - (all.length - 1) / 2, way = Math.sign(out);
+    if (!way) { spots.push({ el: b, way: 0, k: 1, x: 0 }); return; }
+    var j = Math.abs(out) - (odd ? 1 : 0.5), last = gaps.length - 1, at;        // counted from the clock out
+    if (pairs === 1) at = gaps[Math.round(last / 2)];
+    else if (pairs <= gaps.length) at = gaps[Math.round(j * last / (pairs - 1))];
+    else at = plan.at(plan.run * j / (pairs - 1));
+    spots.push({ el: b, way: way, k: at.k, x: Math.min(at.x, half - (ROOM / 2 + 4) * u * at.k) });
   });
   if (!spots.length) return;
   var kMax = Math.max.apply(null, spots.map(function (s) { return s.k; }));
@@ -116,9 +121,12 @@ function lay(g) {
   });
   nav.classList.toggle('tight', room < ROOM * u);
   var up = wr.bottom - eye - nr.top, h = (up - DROP * u) / kMax;
+  var crest = document.querySelector('.n-crest'), over = crest ? crest.getBoundingClientRect().top - nr.top : Infinity;
   spots.forEach(function (s) {
+    var top = up - h * s.k;
+    if (!s.way) top = Math.max(DROP * u, Math.min(top, over - (DEEP + 6) * u));
     s.el.style.left = (axis + s.way * s.x).toFixed(2) + 'px';
-    s.el.style.top = (up - h * s.k).toFixed(2) + 'px';
+    s.el.style.top = top.toFixed(2) + 'px';
     s.el.style.setProperty('--k', s.k.toFixed(4));
     // A leaf is wider than its plate: by the screen's edge it opens inward.
     var past = s.x + (LEAF / 2 + 6) * u * s.k - half;

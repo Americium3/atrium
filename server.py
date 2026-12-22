@@ -149,7 +149,9 @@ log = logging.getLogger("atrium")
 # --------------------------------------------------------------------------
 # Service registry — a new web UI is one entry here (adapter + custom sigil
 # are optional: without an adapter the gate is lamp-only, no dispatches).
-# `short` is the name engraved on the plate of the service's call bell.
+# `bell` hangs a call bell for it in the hall, and `short` is the name on the
+# bell's plate. The owner keeps three (2026-12-22): Ground Station, Arsenal
+# and Outreach have none.
 # --------------------------------------------------------------------------
 
 SERVICES = [
@@ -163,6 +165,7 @@ SERVICES = [
         "sigil": "autopilot",
         "desc_key": "autopilot",
         "launch_hint": r"X:\A-Code\Github\anime-rss-auto\run_webui_hidden.vbs",
+        "bell": True,
         "order": 1,
     },
     {
@@ -199,6 +202,7 @@ SERVICES = [
         "sigil": "pressroom",
         "desc_key": "pressroom",
         "launch_hint": r"X:\A-Code\Github\yorha-news\scripts\run_server_hidden.vbs",
+        "bell": True,
         "order": 4,
     },
     {
@@ -223,6 +227,7 @@ SERVICES = [
         "sigil": "bourse",
         "desc_key": "bourse",
         "launch_hint": r"X:\A-Code\Github\bourse\run_server_hidden.vbs",
+        "bell": True,
         "order": 6,
     },
 ]
@@ -1000,6 +1005,17 @@ async def tick_groundstation(client: httpx.AsyncClient) -> None:
         _gs_offline_fallback()
 
 
+def gs_awaiting(state: dict) -> int:
+    """The updates Ground Station's own page lists as awaiting Steam.
+
+    Its `updatesPending` is wider: it also counts an update Steam has seen
+    and not downloaded, which that page leaves out. The gate said 1 UPDATE
+    PENDING for days over a page that said everything was current.
+    """
+    return sum(1 for m in state.get("mods") or []
+               if m.get("state") == "update-unseen")
+
+
 async def _gs_ingest(client: httpx.AsyncClient, events: list) -> None:
     src = SOURCES["groundstation"]
     unknown = {str(e.get("appId")) for e in events} - set(_gs_games)
@@ -1022,8 +1038,7 @@ async def _gs_refresh_state(client: httpx.AsyncClient) -> None:
         src.stat = {
             "mods": sum(int(g.get("modCount") or 0)
                         for g in state.get("games") or []),
-            "pending": sum(int(g.get("updatesPending") or 0)
-                           for g in state.get("games") or []),
+            "pending": gs_awaiting(state),
         }
         # Backfill game names on dispatches created while the map was empty
         # (e.g. events ingested through the offline file fallback).
@@ -1416,10 +1431,11 @@ async def refresher() -> None:
         while True:
             fast = [tick_autopilot(client), tick_groundstation(client),
                     tick_outreach(client), tick_pressroom(client),
-                    tick_arsenal(client), tick_bourse(client)]
+                    tick_arsenal(client), tick_bourse(client),
+                    # its count of updates: one local read of about 10 ms
+                    _gs_refresh_state(client)]
             if tick_no % SLOW_EVERY == 0:
                 fast.append(tick_autopilot_slow(client))
-                fast.append(_gs_refresh_state(client))
             results = await asyncio.gather(*fast, return_exceptions=True)
             for r in results:
                 if isinstance(r, Exception):

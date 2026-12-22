@@ -411,6 +411,18 @@ class _FakeGsFeed:
                           "seq": self.pool[-1]})
 
 
+def test_gs_pending_counts_what_its_page_lists():
+    """An update Steam has seen but not downloaded is not on Ground Station's
+    Awaiting Steam list, so the gate does not count it either."""
+    state = {"games": [{"appId": 1, "updatesPending": 3}],
+             "mods": [{"id": "a", "state": "update-unseen"},
+                      {"id": "b", "state": "update-pending-launch"},
+                      {"id": "c", "state": "up-to-date"},
+                      {"id": "d"}]}
+    assert server.gs_awaiting(state) == 1
+    assert server.gs_awaiting({}) == 0
+
+
 def test_gs_catchup_pages_backwards_newest_first():
     """>limit backlog must be fully recovered despite newest-first pages."""
     fake = _FakeGsFeed(top_seq=450)
