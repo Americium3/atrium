@@ -1750,40 +1750,30 @@ keeps what is past; neither says it.
   something new arrives for it: never for the same feed twice, and never on
   the hub coming back.
 
-## Tau Ceti HIIT: the sounds of the deck
+## Tau Ceti HIIT: few sounds
 
-The whole app is built to look like Marathon (2026), and for a day it did not
-sound like it: every sound was a real object, a bowl, a block, a gong. The
-owner: "you completely missed the point" (2026-12-22). So the rule changed.
-A sound is judged by the world the app belongs to, not by how real it is.
+There were fifty, in the manner of Marathon's score, and they failed at the
+one thing a cue is for. The owner, after a night with them: "too upbeat", "I
+have to listen to many different cues, and these are just not intuitive. I
+cannot tell which sound is which" (2026-12-22). Now there are ten.
 
-What that world sounds like comes from people who made it. The score's
-composer calls it "neon" and "crusty and falling apart" at once, and builds
-instruments out of human voices, pianos with putty on the strings, creaks and
-insects that are half machine. Nobody has described the game's menus in
-print, so ours are what we would expect there. Nothing is taken from the
-game: no audio, no melody, no recording of any kind.
-
-- One set of materials, and every sound is made from it: sung vowels cut
-  into notes, piano strings choked at once, detuned saws for the neon, a sub
-  that drops, chatter of data, wing beats. Nothing outside that list.
-- Everything wears out. Fewer bits, a slice that sticks and repeats, a
-  drop-out, a tape that stops. A clean tone reads as a telephone.
-- Dry, near and cut off. A gate closes a sound; it does not fade away. The
-  large room is kept for what is won.
-- One key. All of it sits on D with stacked fifths. A tritone means wrong or
-  hurry; a major third has to be earned (a rank, a tier, the finish).
-- One moment, one cue. The page asks for GO and gets one finished sound, not
-  three laid over each other.
-- In a workout they are told apart by gesture, not by pitch alone. GO falls
-  and shouts. Rest is the current being taken away. Switch sides crosses
-  from one ear to the other. Ten seconds barks three times and jams. The
-  countdown climbs only on its last step. The metronome is the thinnest of
-  them and the quietest.
-- A phone has no bass. Whatever is low also has something above 300 Hz to be
-  known by.
-- A sound pack changes what the set is heard through (low and heavy, ringing
-  glass, an 8-bit board, the comms, worn tape), never which moment it marks.
+- A sound earns its place by telling you something you need while you are not
+  looking. Three knocks: a change is coming. A high bell: go. A low bell:
+  rest. Two quick knocks: the other side. Two low bells: the run is over.
+  That is a whole workout.
+- High starts, low stops. Nobody has to learn it, and it holds under every
+  sound pack. The tests measure it.
+- A cue is the same every time. No variants, no fresh takes, nothing that
+  moves from ear to ear.
+- One instrument: a bar of metal or wood under a soft mallet. No chords, no
+  voices, no tune, nothing that asks to be liked.
+- Quiet is the background. No hum, no sound under the pointer, none for a
+  menu that opens. A press gives one small tap. The beat (a soft knock for
+  each rep) is there for whoever switches it on.
+- What is won is told once. Several things earned together ring one time.
+- A phone has no bass. The low bell carries its octave, which a phone can
+  play.
+- Nothing is recorded and nothing is taken from the game.
 - A workout is steered by ear, so silence is a fault. The cues play in an
   iPhone's Silent Mode as the voice does. If sound cannot start, one violet
   button above the controls says so, and a press on it tries again.
