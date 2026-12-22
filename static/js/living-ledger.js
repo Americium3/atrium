@@ -613,6 +613,13 @@ function dwell(li, ms) {
   if (!li._hung) return;
   hook();
   dwelt = li._hung;
+  if (dwelt.baked) {
+    // Still swinging from the opening. The ring has to follow the card, and
+    // only a sway tells it how, so the sway takes over from where it hangs.
+    dwelt.sway.x = parseFloat(getComputedStyle(li).rotate) || 0;
+    dwelt.baked.cancel();
+    dwelt.baked = null;
+  }
   reachFor(dwelt);
   var how = { duration: ms, fill: 'both' };
   closing = [
