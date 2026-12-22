@@ -437,8 +437,8 @@ var SOUNDS = {
   } },
   'gate.open': { db: -16.3, wet: 0.45, play: function (v, t, d) {
     // The rings leave the middle for both jambs, bunching as the cloth gathers.
-    // Quickly: the service's own tab takes the reader away 150 ms after the
-    // press, and a hidden hall goes quiet.
+    // Most of it before the service's own tab covers the hall, 420 ms after
+    // the press; the chord rings on over the change of tabs (LET_RING).
     for (var i = 0; i < 16; i++) {
       var p = i / 15, side = i % 2 ? 1 : -1;
       v.tap(t + near(0.015 + 0.42 * Math.pow(p, 0.82), 0.05), 'ring', 0.1 + 0.07 * Math.random(),
@@ -924,10 +924,11 @@ function noteOf(el) {
   return chord[i % chord.length] + 12 * Math.floor(i / chord.length);
 }
 
+var opened = -1e9;      // when an arch last let its curtain fly
 hear('gate', function (d) {
   if (d.beat === 'enter') play('gate.enter', { note: noteOf(d.el) }, where(d.el));
   else if (d.beat === 'press') play('gate.press', d, where(d.el));
-  else if (d.beat === 'open') play('gate.open', { to: d.el.dataset.wing }, where(d.el));
+  else if (d.beat === 'open') { play('gate.open', { to: d.el.dataset.wing }, where(d.el)); opened = performance.now(); }
   else if (d.beat === 'dark') play('gate.dark', d, where(d.el));
   else if (d.beat === 'state' && (d.state === 'open' || d.state === 'dark')) {
     // Said from the middle of writing every gate's state. Asking where the
@@ -1025,10 +1026,13 @@ window.addEventListener('atrium:soundchange', function () {
   if (was === 'off') play('sound.on', null, 0);
 });
 
-/* A hidden tab is quiet within a fifth of a second, whatever was sounding.
-   Coming back, it waits for the next press, as it did the first time. */
+/* A hidden tab is quiet within a fifth of a second, whatever was sounding,
+   but for the one that the hall itself hid: a service opened from an arch
+   covers it mid-chord, and the chord dies away behind the new tab. Coming
+   back, the hall waits for the next press, as it did the first time. */
+var LET_RING = 0.9;
 document.addEventListener('visibilitychange', function () {
-  if (hidden() && mode !== 'off') strikeSet(0.14);
+  if (hidden() && mode !== 'off') strikeSet(performance.now() - opened < 1200 ? LET_RING : 0.14);
 });
 
 window.whenLive(function () {

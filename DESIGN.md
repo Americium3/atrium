@@ -277,7 +277,8 @@ sound, and each of them belongs to something already standing in the room.
    through one small hall. There are no sound files. A browser opens audio
    only on the reader's own press, and the house never makes a noise before
    one. SOUND in Preferences is OFF, EFFECTS (the default) or FULL HOUSE,
-   which adds a quiet room tone; M mutes and restores from anywhere.
+   which adds a quiet room tone; M mutes and restores from anywhere,
+   Preferences included.
 8. Modules talk by events and never reach into each other. `app.js` announces
    what happened (`atrium:throw`, `atrium:gate`, `atrium:ledger`,
    `atrium:dispatch` and the rest, listed in `motion.js`), and light, motion

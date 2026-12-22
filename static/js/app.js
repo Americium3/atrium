@@ -6230,12 +6230,24 @@ function chooseSound(val) {
 }
 /* Said through whichever live region is in reach: the hall's goes inert
    behind the open Ledger, and the drawer has its own. */
+function soundOther() {
+  return root.dataset.sound !== 'off' ? 'off' : soundLast === 'full' ? 'full' : 'fx';
+}
 function toggleSound() {
-  var val = root.dataset.sound !== 'off' ? 'off' : soundLast === 'full' ? 'full' : 'fx';
+  var val = soundOther();
   chooseSound(val);
   var said = t('soundSaid', { to: t(val === 'off' ? 'soundOff' : val === 'full' ? 'soundFull' : 'soundFx') });
   var line = $('#ledger').classList.contains('open') && $('#mark-all-status');
   if (line) line.textContent = said; else sayGate(said);
+}
+
+/* The same with Preferences open, where the fader is in sight: M presses the
+   radio, so the lever swings, and focus goes with the choice, which is how
+   the sheet says any of them. */
+function turnSound() {
+  var radio = $('[data-pref="sound"] [data-value="' + soundOther() + '"]', prefs);
+  radio.focus({ preventScroll: true });
+  radio.click();
 }
 
 /* Another tab changed something this one shows. Apply it without writing
@@ -6457,7 +6469,13 @@ if (tickerEl) tickerEl.addEventListener('focusin', function () {
 
 document.addEventListener('keydown', function (e) {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!prefs.hidden || root.dataset.entered !== 'yes') return;
+  if (root.dataset.entered !== 'yes') return;
+  if (!prefs.hidden) {
+    // The one key of the hall's that works over the sheet: a sound to be
+    // stopped is stopped now, not after an Escape.
+    if ((e.key === 'm' || e.key === 'M') && !e.repeat) { e.preventDefault(); turnSound(); }
+    return;
+  }
   var tgt = e.target;
   if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName))) return;
   var k = e.key;
