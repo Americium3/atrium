@@ -148,7 +148,8 @@ Motion.hear('reading', function (r) {
   var d = dials[r.key];
   if (!d) {
     d = dials[r.key] = {
-      key: r.key, i: Object.keys(dials).length, gauge: r.gauge, load: r.pct, run: null,
+      // On its stop, which is where the drawing leaves it.
+      key: r.key, i: Object.keys(dials).length, gauge: -120, load: null, run: null,
       rotors: [].slice.call(r.el.querySelectorAll('.wk-rotor')), cap: r.el.querySelector('.wk-cap')
     };
     r.el.addEventListener('pointerenter', function (e) { tap(d, e.movementX < 0 ? -95 : 95); });
@@ -255,7 +256,7 @@ function stars(box, g, horizonY, host) {
     box.appendChild(n);
   }
   [].forEach.call(host.querySelectorAll('.sk-stars > *'), function (leaf, i) {
-    var p = starAt(leaf), r = 2.6 + p[2] * 1.9, w = r * 0.12, d = '';
+    var p = starAt(leaf), r = 2 + p[2] * 1.7, w = r * 0.12, d = '';
     [[0, -r], [w, -w], [r, 0], [w, w], [0, r], [-w, w], [-r, 0], [-w, -w]].forEach(function (q, k) {
       d += (k ? 'L' : 'M') + (p[0] + q[0]).toFixed(2) + ' ' + (p[1] + q[1]).toFixed(2);
     });
@@ -268,9 +269,9 @@ function stars(box, g, horizonY, host) {
     // Quick to catch the light, slow to lose it, and dark for a while.
     loop('star' + s, n, [
       { opacity: 0, offset: 0, easing: 'ease-in-out' },
-      { opacity: 1, offset: 0.16 + s * 0.02, easing: 'ease-in-out' },
+      { opacity: 0.95, offset: 0.16 + s * 0.02, easing: 'ease-in-out' },
       { opacity: 0.25, offset: 0.36, easing: 'ease-in-out' },
-      { opacity: 0.8, offset: 0.48, easing: 'ease-in-out' },
+      { opacity: 0.6, offset: 0.48, easing: 'ease-in-out' },
       { opacity: 0, offset: 0.78 },
       { opacity: 0, offset: 1 }
     ], 6100 + s * 830, s * 2370);
