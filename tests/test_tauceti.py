@@ -291,7 +291,7 @@ def _sounds(js: str):
     block = page[i:page.index("SND.brew();\n", i)]
     stubs = """
 const S={snd:{vol:.8,ui:true,fx:true,pace:true,amb:true,voice:true}},P=null,$=()=>({hidden:true}),innerWidth=1200;
-const window={requestIdleCallback(){}},document={visibilityState:'visible'},requestIdleCallback=()=>{};
+const requestIdleCallback=f=>setTimeout(()=>f({timeRemaining:()=>12}),1),window={requestIdleCallback},document={visibilityState:'visible'};
 """
     out = subprocess.run(["node", "-"], input=stubs + block + js, capture_output=True,
                          text=True, encoding="utf-8", timeout=180)
@@ -307,9 +307,9 @@ def test_every_sound_the_page_asks_for_exists():
     assert {"click", "go", "rest", "item", "ambStart"} <= set(called)
     got = _sounds("const called=" + json.dumps(called) + """;
 const stock=new Map(STOCK.map(([g,n,v])=>[n,v])),bad=[],heard={};
-let now='';SND.cue=(n,o={})=>{(heard[now]=heard[now]||[]).push(n);const s=o.s||0,f=n==='clank'?'far':n;
-  if(!FOLEY.THINGS[f])bad.push(now+': no such thing '+n);else if(!(s<stock.get(n)))bad.push(now+': '+n+' '+s+' is not stocked')};
-SND.c={state:'running',currentTime:1};
+let now='';SND.cue=(n,o={})=>{(heard[now]=heard[now]||[]).push(n);const s=o.s||0;
+  if(!FOLEY.THINGS[n])bad.push(now+': no such thing '+n);else if(!(s<stock.get(n)))bad.push(now+': '+n+' '+s+' is not stocked')};
+SND.brew=()=>{};SND.c={state:'running',currentTime:1};
 const calls={hover:[[600,true]],click:[[600]],toggle:[[true],[false]],level:[[0],[1],[5],[9]],pick:[[-1],[0],[7]],slide:[[0],[.5],[1]],
   item:[0,1,2,3,4].flatMap(r=>[[r],[r,1]]),cache:[[0],[4]],crack:[[0],[4]],xp:[[0],[.5],[1]],badge:[[0],[5],[11]],count:[[3],[2],[1]],swap:[[true],[false]],pace:[[true],[false]]};
 const cues=['hover','click','nav','open','close','toggle','level','pick','deny','type','slide','item','cache','boot','xp','stamp','badge','rank','charge','crack','tierup','feat','milestone',
@@ -335,7 +335,7 @@ def test_everything_struck_is_heard_and_stays_under_the_ceiling():
 const bad=[];let n=0;
 const look=(t,s,pk)=>{const K=FOLEY.make(t,s,pk,1);let p=0,ok=K.c[0].length>400;for(const x of K.c)for(const v of x){if(!Number.isFinite(v))ok=false;p=Math.max(p,Math.abs(v))}
   n++;if(!ok||p>=1||p<.003)bad.push([t,s,pk,p]);return K};
-for(const[g,t,V]of STOCK){if(!g||t==='vents')continue;for(let s=0;s<V;s++)look(t==='clank'?'far':t,s,'')}
+for(const[g,t,V]of STOCK){if(!g||t==='vents')continue;for(let s=0;s<V;s++)look(t,s,'')}
 for(const pk of['sp01','sp02','sp03','sp04','sp05','sp06'])for(const t of['block','ring','bigdrum','rest','slit','clapper','cleared'])look(t,0,pk);
 const a=FOLEY.make('block',0,'',1).c[0],b=FOLEY.make('block',0,'',2).c[0];
 if(a.length===b.length&&a.every((v,i)=>v===b[i]))bad.push('two takes alike');
@@ -346,6 +346,32 @@ console.log(JSON.stringify({n,bad}))
 """)
     assert got["bad"] == []
     assert got["n"] > 100
+
+
+def test_the_sounds_are_made_with_and_without_a_worker():
+    """The page asks a worker for its takes. Here the worker is node's, run from
+    the same text the page would hand the browser. Then one that cannot be
+    started, and one that fails: the idle moments must fill the same shelf.
+    A long sound asked for before any is made must answer with a sketch."""
+    js = """
+const{Worker:Thread}=require('node:worker_threads'),{resolveObjectURL}=require('node:buffer');
+const how=HOW;
+globalThis.Worker=class{constructor(u){this.q=[];if(how==='refused')throw new Error('no workers here');if(how==='fails'){setTimeout(()=>this.onerror({}),20);return}
+  resolveObjectURL(u).text().then(t=>{const w=this.w=new Thread("const{parentPort}=require('node:worker_threads');let onmessage;const postMessage=(m,l)=>parentPort.postMessage(m,l);\\n"+t+"\\nparentPort.on('message',data=>onmessage({data}))",{eval:true});
+    w.on('message',data=>this.onmessage({data}));w.on('error',()=>this.onerror({}));this.q.forEach(m=>w.postMessage(m))})}
+  postMessage(m){if(this.w)this.w.postMessage(m);else this.q.push(m)}terminate(){if(this.w)this.w.terminate()}};
+globalThis.AudioBuffer=class{constructor(o){Object.assign(this,o)}copyToChannel(x){this.got=x.length}};
+STOCK.splice(0,STOCK.length,['ui','click',1,2],['','near',1,1],['fx','block',2,1],['fx','rest',1,1],['fx','cleared',1,1]);
+const cold=SND.take('rest',0),n0=SND.shelf.size,used=!!SND.hand;
+const end=Date.now()+60000,wait=()=>{if(Date.now()<end&&(SND.out.length||SND.busy||SND.want()))return setTimeout(wait,10);
+  const full=SND.take('rest',0);console.log(JSON.stringify({used,n0,still:!!SND.hand,sketch:cold.length<full.length,keys:[...SND.shelf.keys()].sort(),clicks:SND.shelf.get('click0').length,finite:SND.shelf.get('cleared0')[0].c[0].every(Number.isFinite)}));process.exit()};
+wait();
+"""
+    shelf = ["block0", "block1", "cleared0", "click0", "near", "rest0"]
+    for how, used, still in (("works", True, True), ("refused", False, False), ("fails", True, False)):
+        got = _sounds(js.replace("HOW", json.dumps(how)))
+        assert got == {"used": used, "n0": 0, "still": still, "sketch": True, "keys": shelf,
+                       "clicks": 2, "finite": True}, how
 
 
 if __name__ == "__main__":

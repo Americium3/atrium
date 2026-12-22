@@ -2056,8 +2056,9 @@ function setLang(l){
 // Every sound of the deck is a thing that is hit, rubbed, blown or poured, worked out sample by sample.
 // Nothing here is a recording and nothing is a bare tone: a body is a list of modes measured off the real
 // kind of object (their ratios are not whole numbers), a contact has a length and a roughness, and each
-// take is struck again somewhere else. No DOM and no WebAudio in this block, so node can run and measure it.
-const FOLEY=(()=>{
+// take is struck again somewhere else. No DOM and no WebAudio in this function and nothing from outside it: its text is
+// also what the worker runs, and node can run and measure it.
+function foley(){
 const SR=48000,TAU=Math.PI*2,{sin,cos,exp,abs,min,max,pow,sqrt,PI}=Math,db=x=>pow(10,x/20);
 const seeded=s=>{let a=s|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h};
@@ -2082,7 +2083,7 @@ const MAKE={
  rail:o=>[...plate(o,32,260,14500,law(.1,.55),-2.8),...heap(o,6,130,260,law(.06,.3),0,260,.4)],
  door:o=>[...heap(o,52,78,5200,law(.07,.42,.17),-2.4,120),...heap(o,12,4200,10000,law(.05,.5),-3,4200,.16)],
  spring:o=>[...lines(o,1870,[[1,-3,.09],[1.52,0,.08],[2.17,-2,.07],[2.95,-3,.06],[3.9,-5,.05],[5.1,-7,.04],[6.7,-9,.03]],.03),...heap(o,14,2200,12000,law(.05,.5),-2,3600,.7)],
- iron0:o=>plate(o,44,560,11500,law(.15,.5),-1.4),iron1:o=>plate(o,44,470,11000,law(.155,.5),-1.4),iron2:o=>plate(o,44,400,10500,law(.16,.5),-1.4),iron3:o=>plate(o,44,340,10000,law(.165,.5),-1.4),iron4:o=>plate(o,44,285,9500,law(.17,.5),-1.4),
+ iron0:o=>plate(o,44,560,11500,law(.15,.5),-1.4),
  bar:o=>heap(o,22,70,900,law(.06,.35,.16),-2,110),
  card:o=>heap(o,34,700,11000,law(.014,.25),-1.2,2400),
  table:o=>heap(o,16,120,1700,law(.055,.4),-3,220),
@@ -2107,28 +2108,33 @@ const MAKE={
  desk:o=>heap(o,22,58,1300,law(.075,.5,.3),-3.2,96),
  paper:o=>heap(o,40,650,12000,law(.012,.2),-1.3,2000),
  grip:o=>heap(o,14,380,3600,law(.035,.5),-2,900),
- gong:o=>{const L=[62,88,141,202,281,316,351,396,418,453,477,533,577,600,717,825,969].map((f,i)=>mode(o,f*.92,db([-13,-9,-4,-3,0,-1,0,-1,-2,-3,-5,-4,-5,-6,-7,-8,-9][i]),min(8,1100/f+2.2)));
-  L.push(...heap(o,18,150,1150,law(4.2,.3),-1.6,430,.42));for(let k=0;k<54;k++){const f=880*pow(15,(k+o())/54);L.push(mode(o,f,db(-8-4.2*Math.log2(f/880)-1.6*max(0,Math.log2(f/3e3))**2*2+(o()-.5)*8),min(6,5.2*pow(f/1000,-.42)),(.55+.4*pow(f/1000,.3))*(.7+.6*o())))}
-  return L.flatMap(m=>m.f<700?[m,{...m,f:m.f+.7+o()*2.4,a:m.a*.55,p:o()-.5}]:[m])},
- ring:o=>[...lines(o,612,[[1,-9,2.4],[1.84,-2,2.1],[2.83,0,1.7],[3.52,-6,1.4],[4.05,-3,1.25],[5.18,-2,1],[6.33,-3,.8],[7.7,-2,.62],[9.3,-3,.48],[11.2,-4,.36],[13.4,-5,.28],[15.9,-7,.2]],.0075),...heap(o,22,4200,15500,law(.6,1),-.8,5600,.9)],
+ gong:o=>{const L=[62,88,141,186,202,243,281,316].map((f,i)=>mode(o,f*.92,db([-30,-26,-22,-14,-9,-8,-4,-3][i]),[5,4.6,4.2,4,4,3.8,3.8,4][i]));
+  L.push(...heap(o,26,318,720,()=>8,-1,520,.8),...heap(o,20,720,1500,()=>5,-5,720,1));
+  for(let k=0;k<74;k++){const f=430*pow(17,(k+o())/74),x=Math.log2(f/1e3);L.push(mode(o,f,db((x<0?-6+3*x:-6-1.6*x-9*max(0,x-1.7)**2)+(o()-.5)*7),max(4,9-1.2*max(0,x)),.55+.28*max(0,x+.6)))}
+  return L.flatMap(m=>m.u?[m]:[{...m,a:min(m.a,.55)},{...m,f:m.f+.4+o()*2.8,a:min(m.a,.55)*(.35+.4*o()),p:o()-.5}])},
+ ring:o=>[...lines(o,612,[[1,-17,1.5],[1.84,-8,1.8],[2.83,-3,1.7],[3.52,-6,1.65],[4.05,-1,1.6],[5.18,0,1.5],[6.33,0,1.35],[7.7,0,1.15],[9.3,-1,.9],[11.2,-2,.68],[13.4,-3,.5],[15.9,-5,.34],[19.2,-7,.22]],.0075),...heap(o,22,4200,15500,law(.6,1),-.8,5600,.9)],
  skin:o=>heap(o,34,210,6500,law(.05,.45),-4.5,320),
  slit:o=>[...lines(o,1,[[164,0,.62],[243,-9,.5],[436,-13,.26],[655,-15,.2]],.004),...heap(o,20,420,6200,law(.09,.4),-6,520,.28)],
  hull:o=>heap(o,40,290,6400,law(.15,.35),-7.5,420),
  slit2:o=>[...lines(o,1,[[237,0,.6],[352,-10,.46],[610,-13,.24],[905,-16,.18]],.004),...heap(o,20,500,6800,law(.085,.4),-6,620,.28)],
  block:o=>[...[1150,1206,1235,1272,1300,1318,1341,1360,1399,1437,1464,1520].map((f,i)=>mode(o,f*.86,db([-7,-3,-4,-1,-2,-1,-3,-1,-4,-4,-6,-8][i]),.08+.07*o())),...heap(o,8,1560,2100,law(.11,.6),0,1800,.46),...heap(o,14,2150,3500,law(.15,.5),-1.5,2900,.72),...heap(o,30,3600,13000,law(.09,.6),-2.6,4200,.5),...heap(o,10,480,1000,law(.03,.3),-3,1000,.2)],
- block1:o=>MAKE.block(o).map(m=>({...m,f:m.f*1.24,t:m.t*.93})),
+ block1:o=>MAKE.block(o).map(m=>({...m,f:m.f*1.24,t:m.t*.93,a:m.a*(m.f>2300?.62:1)})),
  clave:o=>[...heap(o,14,1700,2260,law(.12,.5),-3,1960),...heap(o,8,2700,3600,law(.12,.5),0,3100,.36),...heap(o,11,4050,4900,law(.17,.5),-6,4450,.8),...heap(o,14,6200,14000,law(.12,.6),-2,6400,.5),...heap(o,6,700,1500,law(.04,.3),-3,1500,.14)],
  clave2:o=>MAKE.clave(o).map(m=>({...m,f:m.f*1.17})),
  slat:o=>[...heap(o,66,1300,16500,law(.032,.2),-2.2,6400),...heap(o,8,300,1300,law(.03,.2),-7,1300,.11)],
+ board:(o,c=4300,t=.066)=>heap(o,250,1050,18500,law(t,.08),0).map(m=>{const x=Math.log2(m.f/c);return{...m,a:m.a*db(x<0?7*x:1.6*x-1.5*x*x)}}),
+ stick0:o=>MAKE.board(o,3700,.058),stick1:o=>MAKE.board(o,4500,.053),
  metro:o=>[...heap(o,40,520,7600,law(.036,.42),-1.5,1900),...heap(o,5,150,430,law(.05,.3),-3,430,.4)],
  desktop:o=>[...lines(o,1856,[[1,-3,2.2],[2.5,0,1.7],[4.75,-7,.55],[4.93,-10,.42],[7.25,-13,.22]],.006),...heap(o,8,5200,14000,law(.3,.9),-3,5200,.3)],
  lever:o=>[...heap(o,54,82,9500,law(.055,.42,.15),-1.5,170),...heap(o,14,1500,7000,law(.06,.5),-2,2400,.6)],
  relay:o=>[...heap(o,24,1300,13000,law(.028,.5),-1.4,4200),...heap(o,8,280,1300,law(.03,.4),-3,700,.8)],
  clank:o=>plate(o,52,180,6800,law(.36,.45,.6),-2.2)
 };
+// the heavier plates: the lowest modes lie well apart, and none of them sings
+for(let i=1;i<5;i++)MAKE['iron'+i]=o=>{const lo=[560,470,400,340,285][i];return[mode(o,lo,.7,.11),mode(o,lo*1.43,.8,.12),mode(o,lo*1.91,.7,.12),...plate(o,42,lo*2.2,11500-500*i,law(.15+.005*i,.5,.14),-1.4)]};
 for(let i=0;i<3;i++)MAKE['bell'+i]=o=>[...lines(o,[832,1046,1318][i],CAST,.012),...heap(o,22,5200,16500,law(.6,1),-1,7000,.8)];
 for(let i=0;i<4;i++)MAKE['tube'+i]=o=>[...lines(o,[262,220,294,196][i],[[1,-20,6],[1.64,-9,5.6],[2.42,-4,5],[3.33,0,4],[4.36,-1,3],[5.5,-4,2.2],[6.73,-4,1.5],[8.04,-5,1.1],[9.42,-6,.8],[11.2,-8,.5],[13.6,-10,.36],[16.5,-12,.26]],.0012),...heap(o,14,3600,13000,law(.5,.8),-2,4200,.4)];
-for(let i=0;i<2;i++)MAKE['tower'+i]=o=>[...lines(o,[311,233][i],[[.5,-3,8],[1,-3,5],[1.19,-1,4.4],[1.51,-8,3],[2,0,3.4],[2.52,-5,2],[2.67,-6,1.9],[3.01,-2,1.8],[4.17,-3,1.1],[5.43,-5,.8],[6.8,-7,.55],[8.2,-9,.42],[9.9,-11,.3],[11.8,-13,.24]],.0065).map(m=>m.f<900?{...m,u:.22}:m),...heap(o,12,3400,11000,law(.35,.8),-3,3400,.2)];
+for(let i=0;i<2;i++)MAKE['tower'+i]=o=>[...[[.5,-8,9],[1,-7,5.5],[1.2,-4,4.6],[1.5,-12,2.6],[2,-1,3],[2.52,-7,1.2],[2.67,-2,.85],[3,0,.8],[4.1,2,.62],[5.4,1,.46],[6.8,-1,.36],[8.3,-3,.28],[10,-5,.22]].flatMap(([r,d,t])=>{const f=[311,233][i]*r*(1+.008*(o()-.5));return[mode(o,f,db(d),t),mode(o,f+.5+1.5*o(),db(d-2-4*o()),t*(.85+.2*o()))]}),...heap(o,76,1150,9000,law(.27,.5),-1,3800,1.7)];
 const BOD={};
 // The six sound packs change what the things are made of here, and what the sound passes through in PATH.
 function body(n,pk){
@@ -2159,7 +2165,8 @@ class Take extends Work{
    if(B){for(;i<e;i++){y=c1*y1-c2*y2+gi*F[i];y2=y1;y1=y;A[a0+i]+=y*gl;B[a0+i]+=y*gr}for(;i<n;i++){y=c1*y1-c2*y2;y2=y1;y1=y;A[a0+i]+=y*gl;B[a0+i]+=y*gr}}
    else{for(;i<e;i++){y=c1*y1-c2*y2+gi*F[i];y2=y1;y1=y;A[a0+i]+=y}for(;i<n;i++){y=c1*y1-c2*y2;y2=y1;y1=y;A[a0+i]+=y}}}};
   const put=(f,a,t)=>{g.push([f,a,t]);w+=min(N-a0,fl+t*SR*1.2);if(w>18000){this.J.push(go(g));g=[];w=0}};
-  for(const m of this.of(b)){if(m.f>SR*.45)continue;const a=v*m.a*cos(TAU*m.q*pos+m.p)*(.85+.3*this.R()),t=m.t*ring;if(abs(a)<v*2e-4)continue;put(m.f,a,t);if(m.u)put(m.f,-a,1/(1/t+1/m.u))}
+  let L=this.of(b);if(this.few&&L.length>this.few)L=[...L].sort((a,b)=>b.a-a.a).slice(0,this.few);
+  for(const m of L){if(m.f>SR*.45)continue;const a=v*m.a*cos(TAU*m.q*pos+m.p)*(.85+.3*this.R()),t=m.t*ring;if(abs(a)>v*2e-4)put(m.f,a,t)}
   if(g.length)this.J.push(go(g));return this;
  }
  // one contact: `ms` long, `grit` rough. Short is bright, long is dull; the push itself is the same.
@@ -2168,8 +2175,17 @@ class Take extends Work{
   for(let i=0;i<n;i++){const x=sin(PI*(i+.5)/n);F[i]=x*sqrt(x)*(1+q*(this.R()+this.R()+this.R()-1.5)*2);s+=F[i]}
   const k=1/max(.2,abs(s));for(let i=0;i<n;i++)F[i]*=k;
   const L=this.of(b),w={v:(o.v==null?1:o.v)*this.r(.9,1.1),pos:(o.pos==null?.3:o.pos)+this.r(-.05,.05),p:o.p,ring:o.ring},fed=L.filter(m=>m.u);
-  if(fed.length)this.drive(at,[.5,.5],fed,{...w,v:w.v*(o.feed==null?1:o.feed)});
+  if(fed.length)this.bloom(at,fed,{...w,v:w.v*(o.feed==null?1:o.feed)});
   return this.drive(at,F,fed.length?L.filter(m=>!m.u):L,w);
+ }
+ // the slow part of a gong: the low modes feed the high ones in no order, so each of those swells and flickers by itself.
+ // For these modes u is the time of the swell and t the time of the long fall
+ bloom(at,L,{v=1,p=0}={}){
+  const o=[...L].sort((a,b)=>a.f-b.f),G=this.few?1:6,q=Math.ceil(o.length/G);
+  for(let g=0;g<G;g++){const M=o.slice(g*q,g*q+q),e=k=>M.reduce((s,m)=>s+m[k],0)/M.length,u=e('u'),t=e('t'),n=min(this.n-at*SR,t*SR)|0,F=new Float32Array(max(0,n)),N=seeded(this.R()*1e9),kr=exp(-3/(u*SR)),kf=pow(10,-3/(t*SR));let i=0,r=1,f=1;
+   this.J.push(()=>{for(const E=min(n,i+24000);i<E;i++){r*=kr;f*=kf;F[i]=(N()+N()+N()-1.5)*(1-r)*(1-r)*f}return i<n});
+   for(const m of M){const t=.35+.9*this.R();this.drive(at,F,[{...m,t,a:m.a*6/sqrt(t*SR)}],{v,pos:this.R(),p:p+(g&1?-.4:.4)})}}
+  return this;
  }
  // several contacts at their own times: [[seconds, level, ms], ...]
  taps(at,b,L,o={}){for(const[t,v,ms]of L)this.hit(at+t*this.r(.93,1.08),b,{...o,v:v*(o.v||1),ms:ms||o.ms,pos:(o.pos||.3)+this.r(-.14,.14)});return this}
@@ -2184,7 +2200,7 @@ class Take extends Work{
  }
  // moving air: noise with resonances that wander, gusting, its loudness and brightness following the speed
  air(at,dur,env,{v=1,f=1200,z=[[1,1.2,1],[2.3,1.6,.5],[4.1,1.3,.22]],bed=.25,gust=.5,follow=.6,p=0,p2=p}={}){
-  const a0=max(0,at*SR|0),n=min(this.n-a0,dur*SR|0),A=this.c[0],B=this.c[1],N=seeded(this.R()*1e9),W=48,m=z.length,s1=new Float64Array(m),s2=new Float64Array(m),dr=new Float64Array(m),fs=this.pk==='sp02'?.6:this.pk==='sp03'?1.35:1;let i=0,g0=0,b1=0,b2=0,j1=0,j2=0;
+  const a0=max(0,at*SR|0),n=min(this.n-a0,(this.few?.4:1)*dur*SR|0),A=this.c[0],B=this.c[1],N=seeded(this.R()*1e9),W=48,m=z.length,s1=new Float64Array(m),s2=new Float64Array(m),dr=new Float64Array(m),fs=this.pk==='sp02'?.6:this.pk==='sp03'?1.35:1;let i=0,g0=0,b1=0,b2=0,j1=0,j2=0;
   this.J.push(()=>{const E=min(n,i+3600),C=new Float64Array(m*4);
    while(i<E){
     const s=max(0,env(i/n));j1+=.012*((N()-.5)*2-j1);j2+=.11*((N()-.5)*2-j2);const amp=v*pow(s,1.7)*max(.1,1+gust*(j1*9+j2*2.2)),fc=f*fs*pow(max(.05,s),follow);
@@ -2208,21 +2224,25 @@ class Take extends Work{
   this.J.push(()=>{let ph=0,e=v,w=W;for(let i=0;i<n;i++){ph+=w;w+=W*s;e*=k;const y=e*min(1,i/40)*sin(ph);A[a0+i]+=y*gl;if(B)B[a0+i]+=y*gr}});return this;
  }
  // electricity: the hum of a transformer, uneven, with a rasp that follows it
- hum(at,dur,env,{v=1,f=120,rasp=.3,p=0}={}){
+ hum(at,dur,env,{v=1,f=120,rasp=.3,p=0,spin=0}={}){
   const a0=at*SR|0,n=min(this.n-a0,dur*SR|0),A=this.c[0],B=this.c[1],N=seeded(this.R()*1e9),H=[[1,1],[2,.55],[3,.34],[4,.2],[5,.17],[6,.1],[8,.08],[10,.05]].map(([h,a])=>[TAU*f*h/SR,a*this.r(.7,1.3),this.R()*6]),[gl,gr]=this.side(p);let i=0,j=0,l=0;
-  this.J.push(()=>{const E=min(n,i+4800);for(;i<E;i++){if(!(i%64))j+=.05*((N()-.5)*2-j);const s=env(i/n)*(1+j);let y=0;for(const h of H){h[2]+=h[0];y+=h[1]*sin(h[2])}l+=.35*(N()*2-1-l);y=(y*.4+rasp*l*max(0,sin(H[0][2])))*s*v;A[a0+i]+=y*gl;if(B)B[a0+i]+=y*gr}return i<n});return this;
+  this.J.push(()=>{const E=min(n,i+4800);for(;i<E;i++){if(!(i%64))j+=.05*((N()-.5)*2-j);const s=env(i/n)*(1+j),w=spin?1-.75*exp(-i/(spin*SR)):1;let y=0;for(const h of H){h[2]+=h[0]*w;y+=h[1]*sin(h[2])}l+=.35*(N()*2-1-l);y=(y*.4+rasp*l*max(0,sin(H[0][2])))*s*v;A[a0+i]+=y*gl;if(B)B[a0+i]+=y*gr}return i<n});return this;
  }
- // the end of every take: rumble out, the pack's own path, one loudness for its family, a soft ceiling, no tail of silence
- fin(lu,hot=1.3){
+ // the end of every take: rumble out, the pack's own path, one loudness for its family, the first
+ // moment of the stroke rounded off by at most `hot` dB where it stands far above the rest, no tail of silence
+ fin(lu,hot=4){
   const J=this.J,C=this.c,S=new Float64Array(this.n);let pw=0;
   for(const x of C){let i=0,a=0,b=0,c=0,d=0;const k=.9965;J.push(()=>{for(const E=min(x.length,i+48000);i<E;i++){const v=x[i];b=k*(b+v-a);a=v;d=k*(d+b-c);c=b;x[i]=d}return i<x.length})}
   if(PATH[this.pk])for(const x of C){let i=0,f=null;J.push(()=>{f=f||PATH[this.pk](x,seeded(this.R()*1e9));f(i,i=min(x.length,i+6000));return i<x.length})}
   for(const x of C){let i=0,x1=0,x2=0,y1=0,y2=0,z1=0,z2=0;const m=C.length>1?1:2;J.push(()=>{for(const E=min(x.length,i+48000);i<E;i++){const v=x[i],y=1.53512485958697*v-2.69169618940638*x1+1.19839281085285*x2+1.69065929318241*y1-.73248077421585*y2,z=y-2*y1+y2+1.99004745483398*z1-.99007225036621*z2;x2=x1;x1=v;y2=y1;y1=y;z2=z1;z1=z;S[i]+=z*z*m}return i<x.length})}
   const W=SR*.4|0;let at=0,s=0;J.push(()=>{for(const E=min(S.length,at+60000);at<E;at++){s+=S[at];if(at>=W)s-=S[at-W];pw=max(pw,s)}return at<S.length});
   J.push(()=>{
-   const T=.86,g=min(pow(10,(lu+.691)/20)/sqrt(pw/W+1e-12),T*hot/max(...C.map(peak)))/T;pw=g});
-  for(const x of C){let i=0;J.push(()=>{const T=.86,g=pw;for(const E=min(x.length,i+48000);i<E;i++){const y=x[i]*g,z=abs(y);x[i]=T*(z<.6?y:(y<0?-1:1)*(.6+.4*Math.tanh((z-.6)/.4)))}return i<x.length})}
-  J.push(()=>{const T=.86;let e=this.n-1;while(e>480&&C.every(x=>abs(x[e])<T*3e-4))e--;e=min(this.n,e+240);const h=min(e,900);for(const x of C)for(let i=1;i<=h;i++)x[e-i]*=i/h;this.c=C.map(x=>e<x.length?x.slice(0,e):x)});
+   pw=min(pow(10,(lu+.691)/20)/sqrt(pw/W+1e-12),T*db(hot)/max(...C.map(peak)))});
+  // a limiter that sees the peak half a millisecond ahead and lets go in six
+  const T=.86,G=new Float32Array(this.n),ka=exp(-1/(.00018*SR)),kr=exp(-1/(.006*SR));let i=this.n,j=0,a=1,b=1;
+  J.push(()=>{for(const E=max(0,i-48000);i-->E;){let e=0;for(const x of C)e=max(e,abs(x[i]));e*=pw;a=min(e>T?T/e:1,1-(1-a)*ka);G[i]=a}return ++i>0});
+  J.push(()=>{for(const E=min(this.n,j+48000);j<E;j++){b=min(G[j],1-(1-b)*kr);for(const x of C)x[j]*=pw*b}return j<this.n});
+  J.push(()=>{let e=this.n-1;while(e>480&&C.every(x=>abs(x[e])<T*3e-4))e--;e=min(this.n,e+240);const h=e<this.n?min(e,900):e*.3|0;for(const x of C)for(let i=1;i<=h;i++)x[e-i]*=i/h;this.c=C.map(x=>e<x.length?x.slice(0,e):x)});
   return this;
  }
 }
@@ -2249,95 +2269,95 @@ const SET=['token','steel','brass','glass','bowl'];
 const T=(sec,ch,lu,f,hot)=>({sec,ch,lu,f,hot});
 const THINGS={
  // a fingertip meets the panel, slides a hair, leaves
- hover:T(.16,1,-38.5,K=>{K.hit(0,'panel',{ms:K.r(1.6,2.8),v:1,grit:1.2}).hit(K.r(.0006,.0016),'card',{ms:.35,v:1.3,grit:1.2}).hit(K.r(.004,.008),'panel',{ms:2,v:.5,grit:1.2,pos:.6}).rub(.003,K.r(.022,.04),swell,'panel',{v:1.6,rate:4200,soft:.35}).rub(.006,.026,swell,'card',{v:.7,rate:2600,soft:.4}).hit(K.r(.034,.05),'panel',{ms:2,v:.36,grit:1.2})}),
+ hover:T(.16,1,-36,K=>{K.hit(0,'panel',{ms:K.r(1.6,2.8),v:1,grit:1.2}).hit(K.r(.0006,.0016),'card',{ms:.35,v:1.3,grit:1.2}).hit(K.r(.004,.008),'panel',{ms:2,v:.5,grit:1.2,pos:.6}).rub(.003,K.r(.022,.04),swell,'panel',{v:1.6,rate:4200,soft:.35}).rub(.006,.026,swell,'card',{v:.7,rate:2600,soft:.4}).hit(K.r(.034,.05),'panel',{ms:2,v:.36,grit:1.2})},6),
  // a firm key: finger on the cap, the spring gives, the cap bottoms and bounces; later it comes back up
- click:T(.32,1,-26,K=>{const b=K.r(.0105,.0135),u=K.r(.086,.104);K.hit(0,'keycase',{ms:1.2,v:.55,grit:1}).hit(.0002,'card',{ms:.25,v:.7,grit:1}).rub(.001,b-.002,x=>.3+.7*x,'parts',{v:.12,rate:3600,soft:.4}).hit(b-.0032,'parts',{ms:.09,v:.5,pos:.6}).hit(b,'keycase',{ms:.6,v:.75}).hit(b,'parts',{ms:.1,v:1.35}).taps(b,'parts',[[.0031,.34,.12],[.0072,.2,.15],[.019,.11,.16],[.034,.07,.2]]).hit(b+K.r(.022,.03),'keycase',{ms:1.6,v:.2,pos:.7}).hit(b+.0045,'keycase',{ms:1.1,v:.3})
-  .hit(u,'parts',{ms:.1,v:.6,pos:.7}).hit(u+.0016,'keycase',{ms:.7,v:.62,pos:.6}).hit(u+.0019,'card',{ms:.4,v:.34,grit:1}).hit(u+.0095,'keycase',{ms:.9,v:.2,pos:.3}).hit(u+.0098,'parts',{ms:.2,v:.16})}),
+ click:T(.32,1,-21,K=>{const b=K.r(.0105,.0135),u=K.r(.086,.104);K.hit(0,'keycase',{ms:1.2,v:.55,grit:1}).hit(.0002,'card',{ms:.25,v:.7,grit:1}).rub(.001,b-.002,x=>.3+.7*x,'parts',{v:.12,rate:3600,soft:.4}).hit(b-.0032,'parts',{ms:.09,v:.5,pos:.6}).hit(b,'keycase',{ms:.6,v:.75}).hit(b,'parts',{ms:.1,v:1.35}).taps(b,'parts',[[.0031,.34,.12],[.0072,.2,.15],[.019,.11,.16],[.034,.07,.2]]).hit(b+K.r(.022,.03),'keycase',{ms:1.6,v:.2,pos:.7}).hit(b+.0045,'keycase',{ms:1.1,v:.3})
+  .hit(u,'parts',{ms:.1,v:.6,pos:.7}).hit(u+.0016,'keycase',{ms:.7,v:.62,pos:.6}).hit(u+.0019,'card',{ms:.4,v:.34,grit:1}).hit(u+.0095,'keycase',{ms:.9,v:.2,pos:.3}).hit(u+.0098,'parts',{ms:.2,v:.16})},9),
  // a bat switch thrown up: spring over the top, blades home with a bounce, the bat meets its stop
- baton:T(.4,1,-23,K=>{const s=K.r(.012,.016);K.hit(0,'batcase',{ms:.9,v:.45,grit:1}).hit(.0002,'handle',{ms:.3,v:.3}).hit(.0002,'card',{ms:.3,v:.4,grit:1}).rub(.0005,s,x=>x,'parts',{v:.35,rate:4200,soft:.3}).hit(s,'parts',{ms:.085,v:1.9}).hit(s+.0003,'blade',{ms:.06,v:.8}).taps(s,'blade',[[.0017,.4,.08],[.0043,.24,.1],[.0088,.1,.1]]).hit(s+.0012,'batcase',{ms:.4,v:.85,pos:.2}).hit(s+.0014,'handle',{ms:.35,v:.4}).hit(s+K.r(.017,.022),'batcase',{ms:.7,v:.42,pos:.7}).hit(s+.0205,'parts',{ms:.13,v:.4}).hit(s+K.r(.036,.044),'batcase',{ms:1,v:.14,pos:.4})}),
+ baton:T(.4,1,-20.5,K=>{const s=K.r(.012,.016);K.hit(0,'batcase',{ms:.9,v:.45,grit:1}).hit(.0002,'handle',{ms:.3,v:.3}).hit(.0002,'card',{ms:.3,v:.4,grit:1}).rub(.0005,s,x=>x,'parts',{v:.35,rate:4200,soft:.3}).hit(s,'parts',{ms:.085,v:1.9}).hit(s+.0003,'blade',{ms:.06,v:.8}).taps(s,'blade',[[.0017,.4,.08],[.0043,.24,.1],[.0088,.1,.1]]).hit(s+.0012,'batcase',{ms:.4,v:.85,pos:.2}).hit(s+.0014,'handle',{ms:.35,v:.4}).hit(s+K.r(.017,.022),'batcase',{ms:.7,v:.42,pos:.7}).hit(s+.0205,'parts',{ms:.13,v:.4}).hit(s+K.r(.036,.044),'batcase',{ms:1,v:.14,pos:.4})},8),
  // thrown down: heavier, the blades let go first and the bat drops on its stop
- batoff:T(.4,1,-23,K=>{const s=K.r(.007,.011);K.hit(0,'blade',{ms:.1,v:.4,pos:.7}).hit(.0003,'parts',{ms:.09,v:.8,pos:.75}).hit(.0005,'handle',{ms:.3,v:.35}).hit(s+.004,'batcase',{ms:.7,v:1.15,pos:.55}).hit(s+.0043,'parts',{ms:.1,v:1.7,pos:.2}).hit(s+.0045,'handle',{ms:.4,v:.4}).taps(s+.004,'batcase',[[.0165,.5,.9],[.034,.2,1.2]]).taps(s+.004,'parts',[[.0168,.42,.12],[.0344,.14,.16]]).hit(s+.021,'handle',{ms:.4,v:.2})}),
+ batoff:T(.4,1,-20.5,K=>{const s=K.r(.007,.011);K.hit(0,'blade',{ms:.1,v:.4,pos:.7}).hit(.0003,'parts',{ms:.09,v:.8,pos:.75}).hit(.0005,'handle',{ms:.3,v:.35}).hit(s+.004,'batcase',{ms:.7,v:1.15,pos:.55}).hit(s+.0043,'parts',{ms:.1,v:1.7,pos:.2}).hit(s+.0045,'handle',{ms:.4,v:.4}).taps(s+.004,'batcase',[[.0165,.5,.9],[.034,.2,1.2]]).taps(s+.004,'parts',[[.0168,.42,.12],[.0344,.14,.16]]).hit(s+.021,'handle',{ms:.4,v:.2})},8),
  // a panel runs along its rail on small wheels and locks
- nav:T(.7,2,-21,K=>{const run=x=>x<.3?.25+2.5*x:1-.55*pow((x-.3)/.7,2),e=K.r(.19,.215);K.hit(0,'rail',{ms:.7,v:.3,p:-.35}).rub(.002,e,run,'rail',{v:1.7,rate:1900,soft:.5,p:-.1,ring:.6});let t=.012;while(t<e-.01){K.hit(t,'rail',{ms:K.r(.3,.9),v:K.r(.1,.42),pos:K.R(),p:-.4+.8*t/e,ring:.7});t+=K.r(.011,.026)}
-  K.hit(e,'parts',{ms:.08,v:1.2,p:.3}).hit(e+.001,'rail',{ms:.25,v:1.3,p:.3}).hit(e+.0012,'handle',{ms:.4,v:.7,p:.3}).hit(e+.002,'door',{ms:.8,v:.42,p:.25}).hit(e+.0115,'parts',{ms:.14,v:.3,p:.35}).hit(e+.0125,'rail',{ms:.6,v:.4,p:.3})}),
+ nav:T(.7,2,-17,K=>{const run=x=>x<.3?.25+2.5*x:1-.55*pow((x-.3)/.7,2),e=K.r(.19,.215);K.hit(0,'rail',{ms:.7,v:.3,p:-.35}).rub(.002,e,run,'rail',{v:1.7,rate:1900,soft:.5,p:-.1,ring:.6});let t=.012;while(t<e-.01){K.hit(t,'rail',{ms:K.r(.3,.9),v:K.r(.1,.42),pos:K.R(),p:-.4+.8*t/e,ring:.7});t+=K.r(.011,.026)}
+  K.hit(e,'parts',{ms:.06,v:2,p:.3}).hit(e+.001,'rail',{ms:.2,v:1.4,p:.3}).hit(e+.0012,'handle',{ms:.2,v:1.2,p:.3}).hit(e+.002,'door',{ms:.8,v:.42,p:.25}).hit(e+.0115,'parts',{ms:.14,v:.3,p:.35}).hit(e+.0125,'rail',{ms:.6,v:.4,p:.3})},9),
  // a locker: the latch springs, the door swings and stops soft
- open:T(.75,1,-22,K=>{K.hit(0,'handle',{ms:.3,v:.6}).hit(.0002,'parts',{ms:.1,v:.6}).hit(.0115,'parts',{ms:.08,v:1.1}).hit(.0118,'spring',{ms:.12,v:.3}).hit(.012,'handle',{ms:.3,v:.6}).hit(.0135,'door',{ms:.7,v:.8,pos:.15}).hit(.024,'parts',{ms:.14,v:.4}).hit(.0245,'door',{ms:1.6,v:.3,pos:.5}).rattle(.03,'hasp',4,.02,{v:.16}).rub(.02,.13,swell,'door',{v:.7,rate:420,soft:.7}).air(.015,.2,swell,{v:.05,f:700}).hit(K.r(.155,.18),'door',{ms:2.6,v:.7,pos:.7,grit:1}).rattle(.165,'hasp',4,.018,{v:.14})}),
+ open:T(.75,1,-19,K=>{K.hit(0,'handle',{ms:.3,v:.6}).hit(.0002,'parts',{ms:.1,v:.6}).hit(.0115,'parts',{ms:.06,v:2}).hit(.0118,'spring',{ms:.12,v:.3}).hit(.012,'handle',{ms:.18,v:1.2}).hit(.0135,'door',{ms:.7,v:.8,pos:.15}).hit(.024,'parts',{ms:.14,v:.4}).hit(.0245,'door',{ms:1.6,v:.3,pos:.5}).rattle(.03,'hasp',4,.02,{v:.16}).rub(.02,.13,swell,'door',{v:.7,rate:420,soft:.7}).air(.015,.2,swell,{v:.05,f:700}).hit(K.r(.155,.18),'door',{ms:2.6,v:.7,pos:.7,grit:1}).rattle(.165,'hasp',4,.018,{v:.14})},7),
  // and shut: felt first, then the latch catches in two steps
- close:T(.65,1,-21.5,K=>{const h=.036;K.air(0,.05,x=>x,{v:.06,f:800}).hit(h,'door',{ms:1.8,v:1.4,pos:.5,grit:1}).hit(h+.0005,'deck',{ms:3.5,v:.8}).hit(h+K.r(.007,.011),'parts',{ms:.08,v:1.8}).hit(h+.0095,'handle',{ms:.2,v:1.2}).hit(h+K.r(.021,.026),'parts',{ms:.09,v:1.2,pos:.7}).hit(h+.0235,'handle',{ms:.25,v:.8,pos:.6}).rattle(h+.03,'hasp',4,.016,{v:.2}).hit(h+.045,'door',{ms:2,v:.24,pos:.7})}),
+ close:T(.65,1,-21,K=>{const h=.036;K.air(0,.05,x=>x,{v:.06,f:800}).hit(h,'door',{ms:1.8,v:1.4,pos:.5,grit:1}).hit(h+.0005,'deck',{ms:3.5,v:.8}).hit(h+K.r(.007,.011),'parts',{ms:.08,v:1.8}).hit(h+.0095,'handle',{ms:.2,v:1.2}).hit(h+K.r(.021,.026),'parts',{ms:.09,v:1.2,pos:.7}).hit(h+.0235,'handle',{ms:.25,v:.8,pos:.6}).rattle(h+.03,'hasp',4,.016,{v:.2}).hit(h+.045,'door',{ms:2,v:.24,pos:.7})},6),
  // plates slid on to a bar, each heavier than the last
- level:T(1.35,1,-19,(K,n)=>{let t=0;for(let i=0;i<=n;i++){const b='iron'+i,w=.62+.13*i;K.rub(t,.03,x=>.4+x,b,{v:.3*w,rate:3400,soft:.4,ring:.3}).hit(t+.03,b,{ms:.15+.02*i,v:1.2*w,pos:K.r(.2,.5)}).hit(t+.0302,'bar',{ms:1.4+.25*i,v:.7*w}).hit(t+.0306,'iron'+max(0,i-1),{ms:.25,v:.34*w,ring:.6}).hit(t+K.r(.038,.044),b,{ms:.3,v:.3*w,pos:.7}).hit(t+K.r(.054,.062),b,{ms:.4,v:.16*w,pos:.6});t+=K.r(.088,.104)-.003*i}},1.8),
+ level:T(1.35,1,-16.5,(K,n)=>{let t=0;for(let i=0;i<=n;i++){const b='iron'+i,w=.62+.13*i;K.rub(t,.03,x=>.4+x,b,{v:.3*w,rate:3400,soft:.4,ring:.3}).hit(t+.03,b,{ms:.15+.02*i,v:1.2*w,pos:K.r(.2,.5)}).hit(t+.0302,'bar',{ms:1.4+.25*i,v:.7*w}).hit(t+.0306,'iron'+max(0,i-1),{ms:.25,v:.34*w,ring:.6}).hit(t+K.r(.038,.044),b,{ms:.3,v:.3*w,pos:.7}).hit(t+K.r(.054,.062),b,{ms:.4,v:.16*w,pos:.6});t+=K.r(.088,.104)-.003*i}},7),
  // a card flicked on to a table
- pick:T(.34,1,-23,(K,i)=>{const h=K.r(.046,.056)+i*.0015,s=.8+.08*i;K.hit(0,'card',{ms:.18,v:.42,pos:.1+.14*i}).rub(.001,.012,fall(1.5),'card',{v:.9,rate:9000,soft:.2}).air(.008,h,swell,{v:.045,f:1900+160*i,gust:1.3}).hit(h,'card',{ms:.42,v:1*s,pos:.2+.12*i,grit:.9}).hit(h+.0007,'table',{ms:1.4,v:.62*s,pos:.1+.13*i}).hit(h+K.r(.007,.013),'card',{ms:.6,v:.42,grit:1}).rub(h+.004,.05,fall(1.4),'card',{v:.6,rate:7000,soft:.35}).hit(h+.012,'table',{ms:2,v:.16})}),
+ pick:T(.34,1,-20,(K,i)=>{const h=K.r(.046,.056)+i*.0015,s=.8+.08*i;K.hit(0,'card',{ms:.18,v:.42,pos:.1+.14*i}).rub(.001,.012,fall(1.5),'card',{v:.9,rate:9000,soft:.2}).air(.008,h,swell,{v:.045,f:1900+160*i,gust:1.3}).hit(h,'card',{ms:.42,v:1*s,pos:.2+.12*i,grit:.9}).hit(h+.0007,'table',{ms:1.4,v:.62*s,pos:.1+.13*i}).hit(h+K.r(.007,.013),'card',{ms:.6,v:.42,grit:1}).rub(h+.004,.05,fall(1.4),'card',{v:.6,rate:7000,soft:.35}).hit(h+.012,'table',{ms:2,v:.16})},8),
  // a locked handle, tried twice
- deny:T(.62,1,-22,K=>{for(const[t,v]of[[0,.8],[K.r(.128,.146),1]]){K.hit(t,'handle',{ms:.2,v:1.5*v,pos:K.r(.2,.45)}).hit(t+.0004,'parts',{ms:.09,v:1.1*v}).hit(t+.0015,'door',{ms:1.2,v:.7*v}).hit(t+K.r(.006,.009),'lever',{ms:.3,v:.6*v}).taps(t,'handle',[[K.r(.014,.02),.4*v,.4],[K.r(.03,.037),.22*v,.5],[K.r(.05,.058),.1*v,.6]]).taps(t,'parts',[[.0163,.5*v,.12],[.033,.3*v,.14]])}}),
- type:T(.12,1,-40,K=>{const s=K.r(.007,.0105);K.hit(0,'keycase',{ms:.8,v:.5,grit:1}).hit(.0003,'typebar',{ms:.2,v:.35,pos:K.R()}).hit(s,'typebar',{ms:.08,v:1.1,pos:K.R()}).hit(s+.0002,'platen',{ms:.4,v:.8}).hit(s+.0006,'paper',{ms:.2,v:.5,grit:1}).hit(s+K.r(.011,.016),'typebar',{ms:.18,v:.36,pos:K.R()}).hit(s+K.r(.026,.034),'keycase',{ms:.7,v:.26,pos:.6}).hit(s+.031,'typebar',{ms:.2,v:.16})}),
- notch:T(.12,1,-29.5,(K,s)=>{K.hit(0,'parts',{ms:.14,v:.8,pos:.1+.1*s}).hit(.0004,'keycase',{ms:.7,v:.55,pos:.15+.08*s}).hit(K.r(.007,.01),'parts',{ms:.11,v:.75,pos:.6}).hit(.0088,'keycase',{ms:.6,v:.4,pos:.7}).hit(K.r(.02,.026),'parts',{ms:.18,v:.24}).rub(0,.034,fall(1),'parts',{v:.22,rate:4200,soft:.3}).hit(.0002,'card',{ms:.25,v:.3,grit:1})}),
+ deny:T(.62,1,-22,K=>{for(const[t,v]of[[0,.8],[K.r(.128,.146),1]]){K.hit(t,'handle',{ms:.2,v:1.5*v,pos:K.r(.2,.45)}).hit(t+.0004,'parts',{ms:.09,v:1.1*v}).hit(t+.0015,'door',{ms:1.2,v:.7*v}).hit(t+K.r(.006,.009),'lever',{ms:.3,v:.6*v}).taps(t,'handle',[[K.r(.014,.02),.4*v,.4],[K.r(.03,.037),.22*v,.5],[K.r(.05,.058),.1*v,.6]]).taps(t,'parts',[[.0163,.5*v,.12],[.033,.3*v,.14]])}},6),
+ type:T(.12,1,-40,K=>{const s=K.r(.007,.0105);K.hit(0,'keycase',{ms:.8,v:.5,grit:1}).hit(.0003,'typebar',{ms:.2,v:.35,pos:K.R()}).hit(s,'typebar',{ms:.08,v:1.1,pos:K.R()}).hit(s+.0002,'platen',{ms:.4,v:.8}).hit(s+.0006,'paper',{ms:.2,v:.5,grit:1}).hit(s+K.r(.011,.016),'typebar',{ms:.18,v:.36,pos:K.R()}).hit(s+K.r(.026,.034),'keycase',{ms:.7,v:.26,pos:.6}).hit(s+.031,'typebar',{ms:.2,v:.16})},6),
+ notch:T(.12,1,-26,(K,s)=>{K.hit(0,'parts',{ms:.14,v:.8,pos:.1+.1*s}).hit(.0004,'keycase',{ms:.7,v:.55,pos:.15+.08*s}).hit(K.r(.007,.01),'parts',{ms:.11,v:.75,pos:.6}).hit(.0088,'keycase',{ms:.6,v:.4,pos:.7}).hit(K.r(.02,.026),'parts',{ms:.18,v:.24}).rub(0,.034,fall(1),'parts',{v:.22,rate:4200,soft:.3}).hit(.0002,'card',{ms:.25,v:.3,grit:1})},7),
  // what the cache held, set down on the deck: token, steel, brass, crystal, a great bowl
- item0:T(.62,1,-17.5,K=>{K.hit(.04,'token',{ms:.15,v:1.3}).hit(.0402,'parts',{ms:.12,v:.5}).hit(.0405,'deck',{ms:1.8,v:.35}).hit(.041,'table',{ms:.9,v:.55});let t=.04,g=K.r(.058,.068),v=.5;for(let i=0;i<9;i++){t+=g;g*=K.r(.72,.84);v*=.82;K.hit(t,'token',{ms:.2,v:v*1.3*K.r(.6,1.2),pos:K.R()}).hit(t,'table',{ms:1.2,v:v*.3})}}),
- item1:T(1.1,1,-16.5,K=>{K.hit(.04,'steel',{ms:.07,v:1}).hit(.0402,'parts',{ms:.09,v:.8}).hit(.0405,'deck',{ms:2,v:.5}).hit(.0408,'handle',{ms:.3,v:.6}).hit(K.r(.076,.09),'steel',{ms:.18,v:.38,pos:.6}).hit(.084,'deck',{ms:3,v:.4}).hit(K.r(.118,.13),'steel',{ms:.24,v:.12,pos:.8})}),
- item2:T(2.1,1,-15.5,K=>{K.hit(.04,'brass',{ms:.08,v:1}).hit(.0402,'parts',{ms:.1,v:.6}).hit(.0405,'deck',{ms:2.2,v:.5}).hit(.0408,'table',{ms:.9,v:.5}).hit(K.r(.09,.105),'brass',{ms:.3,v:.3,pos:.62}).hit(.098,'deck',{ms:3.5,v:.4}).hit(K.r(.142,.155),'brass',{ms:.4,v:.1,pos:.8})}),
- item3:T(2.1,1,-16,K=>{K.hit(.04,'glass',{ms:.1,v:.9,pos:.2}).hit(.0401,'pin',{ms:.06,v:.22}).hit(.0405,'table',{ms:1.2,v:.7}).hit(K.r(.072,.082),'glass',{ms:.14,v:.34,pos:.55}).hit(K.r(.1,.11),'glass',{ms:.2,v:.12,pos:.8}).hit(.076,'table',{ms:1.6,v:.2})}),
- item4:T(3.6,2,-14.5,K=>{K.hit(.04,'bowl',{ms:.42,v:1.1,grit:.6,pos:.12}).hit(.04,'deck',{ms:3,v:1.2}).hit(.0402,'handle',{ms:.4,v:.7}).hit(.0405,'brass',{ms:.25,v:.35,ring:.3}).hit(K.r(.088,.1),'bowl',{ms:.6,v:.22,pos:.4});sprinkle(K,.26,15,.64,.4,-1)}),
+ item0:T(.62,1,-15.5,K=>{K.hit(.04,'token',{ms:.15,v:1.3}).hit(.0402,'parts',{ms:.12,v:.5}).hit(.0405,'deck',{ms:1.8,v:.35}).hit(.041,'table',{ms:.9,v:.55});let t=.04,g=K.r(.058,.068),v=.5;for(let i=0;i<9;i++){t+=g;g*=K.r(.72,.84);v*=.82;K.hit(t,'token',{ms:.2,v:v*1.3*K.r(.6,1.2),pos:K.R()}).hit(t,'table',{ms:1.2,v:v*.3})}},5),
+ item1:T(1.1,1,-14.5,K=>{K.hit(.04,'steel',{ms:.07,v:1}).hit(.0402,'parts',{ms:.09,v:.8}).hit(.0405,'deck',{ms:2,v:.5}).hit(.0408,'handle',{ms:.3,v:.6}).hit(K.r(.076,.09),'steel',{ms:.18,v:.38,pos:.6}).hit(.084,'deck',{ms:3,v:.4}).hit(K.r(.118,.13),'steel',{ms:.24,v:.12,pos:.8})}),
+ item2:T(2.1,1,-13.5,K=>{K.hit(.04,'brass',{ms:.08,v:1}).hit(.0402,'parts',{ms:.1,v:.6}).hit(.0405,'deck',{ms:2.2,v:.5}).hit(.0408,'table',{ms:.9,v:.5}).hit(K.r(.09,.105),'brass',{ms:.3,v:.3,pos:.62}).hit(.098,'deck',{ms:3.5,v:.4}).hit(K.r(.142,.155),'brass',{ms:.4,v:.1,pos:.8})}),
+ item3:T(2.1,1,-14,K=>{K.hit(.04,'glass',{ms:.1,v:.9,pos:.2}).hit(.0401,'pin',{ms:.06,v:.22}).hit(.0405,'table',{ms:1.2,v:.7}).hit(K.r(.072,.082),'glass',{ms:.14,v:.34,pos:.55}).hit(K.r(.1,.11),'glass',{ms:.2,v:.12,pos:.8}).hit(.076,'table',{ms:1.6,v:.2})}),
+ item4:T(3.6,2,-12.5,K=>{K.hit(.04,'bowl',{ms:.42,v:1.1,grit:.6,pos:.12}).hit(.04,'deck',{ms:3,v:1.2}).hit(.0402,'handle',{ms:.4,v:.7}).hit(.0405,'brass',{ms:.25,v:.35,ring:.3}).hit(K.r(.088,.1),'bowl',{ms:.6,v:.22,pos:.4});sprinkle(K,.26,15,.64,.4,-1)}),
  // the same things touched, not set down
- touch:T(.8,1,-24,(K,r)=>{K.hit(0,SET[r],{ms:[.3,.2,.3,.16,1][r],v:.8,ring:[1,.6,.4,.5,.16][r]}).hit(.0004,'table',{ms:1.3,v:.42}).hit(0,'parts',{ms:.18,v:.12}).hit(K.r(.02,.034),SET[r],{ms:.35,v:.14,ring:.3,pos:.7})}),
+ touch:T(.8,1,-21.5,(K,r)=>{K.hit(0,SET[r],{ms:[.3,.2,.3,.16,1][r],v:.8,ring:[1,.6,.4,.5,.16][r]}).hit(.0004,'table',{ms:1.3,v:.42}).hit(0,'parts',{ms:.18,v:.12}).hit(K.r(.02,.034),SET[r],{ms:.35,v:.14,ring:.3,pos:.7})}),
  // a heavy case comes down one edge first, its latches rattle; heavier with what is in it
- cache:T(1.3,1,-16,(K,r)=>{const w=1+.1*r,b=K.r(.05,.066);K.hit(0,'trunk',{ms:.7,v:1*w,pos:.15,grit:1}).hit(.0005,'handle',{ms:.3,v:.7}).hit(.001,'floor',{ms:6,v:.6*w}).hit(b,'trunk',{ms:.75,v:1.7*w,pos:.6,grit:1}).hit(b+.001,'floor',{ms:7,v:1*w}).hit(b+.0006,'handle',{ms:.28,v:1.7}).hit(b+.0008,'parts',{ms:.14,v:.9}).rattle(.006,'hasp',5,.02,{v:.6,ms:.12}).rattle(b+.003,'hasp',10,.026,{v:1.1,ms:.12}).rattle(b+.02,'handle',5,.04,{v:.3,ms:.3}).rub(b+.01,.12,fall(2),'trunk',{v:.3,rate:900,soft:.7}).hit(b+K.r(.05,.062),'trunk',{ms:.9,v:.55*w,pos:.3,grit:1}).hit(b+.056,'floor',{ms:7,v:.3*w})},1.8),
+ cache:T(1.3,1,-14,(K,r)=>{const w=1+.1*r,b=K.r(.05,.066);K.hit(0,'trunk',{ms:.7,v:1*w,pos:.15,grit:1}).hit(.0005,'handle',{ms:.3,v:.7}).hit(.001,'floor',{ms:6,v:.6*w}).hit(b,'trunk',{ms:.75,v:1.7*w,pos:.6,grit:1}).hit(b+.001,'floor',{ms:7,v:1*w}).hit(b+.0006,'handle',{ms:.28,v:1.7}).hit(b+.0008,'parts',{ms:.14,v:.9}).rattle(.006,'hasp',5,.02,{v:.6,ms:.12}).rattle(b+.003,'hasp',10,.026,{v:1.1,ms:.12}).rattle(b+.02,'handle',5,.04,{v:.3,ms:.3}).rub(b+.01,.12,fall(2),'trunk',{v:.3,rate:900,soft:.7}).hit(b+K.r(.05,.062),'trunk',{ms:.9,v:.55*w,pos:.3,grit:1}).hit(b+.056,'floor',{ms:7,v:.3*w})},6),
  // a ratchet winch wound faster and tighter: the picture's own 0.78 s
- charge:T(1.2,1,-16,K=>{let t=0,d=.13;for(let i=0;i<11;i++){const q=i/10,v=.6+.4*q;K.hit(t,'pawl',{ms:.06,v:1.5*v*K.r(.7,1.15),pos:K.R(),ring:1.1-.4*q}).hit(t+.0006,'drumwinch',{ms:1-.5*q,v:.2*v,pos:.2+.4*q}).hit(t+K.r(.0045,.0075)*(1.2-.5*q),'pawl',{ms:.14,v:.36*v,pos:K.R(),ring:.7});if(d>.05)K.hit(t+d*.52,'pawl',{ms:.2,v:.13*v,ring:.6});K.rub(t,d,x=>.35+.65*sin(PI*x),'drumwinch',{v:.1+.2*q,rate:700+900*q,soft:.6});t+=d;d*=.84}K.rub(.5,.27,x=>x*x,'spring',{v:.08,rate:900,soft:.5,ring:.6}).hit(.762,'drumwinch',{ms:.5,v:.4}).hit(.762,'pawl',{ms:.12,v:.5})},2.2),
+ charge:T(1.2,1,-13.5,K=>{let t=0,d=.13;for(let i=0;i<11;i++){const q=i/10,v=.6+.4*q;K.hit(t,'pawl',{ms:.06,v:1.5*v*K.r(.7,1.15),pos:K.R(),ring:1.1-.4*q}).hit(t+.0006,'drumwinch',{ms:1-.5*q,v:.2*v,pos:.2+.4*q}).hit(t+K.r(.0045,.0075)*(1.2-.5*q),'pawl',{ms:.14,v:.36*v,pos:K.R(),ring:.7});if(d>.05)K.hit(t+d*.52,'pawl',{ms:.2,v:.13*v,ring:.6});K.rub(t,d,x=>.35+.65*sin(PI*x),'drumwinch',{v:.1+.2*q,rate:700+900*q,soft:.6});t+=d;d*=.84}K.rub(.5,.27,x=>x*x,'spring',{v:.08,rate:900,soft:.5,ring:.6}).hit(.762,'drumwinch',{ms:.5,v:.4}).hit(.762,'pawl',{ms:.12,v:.5})},8),
  // the seal breaks: snap, the lid clangs, the air comes out
- crack:T(1.7,2,-14.5,(K,r)=>{K.hit(0,'parts',{ms:.05,v:1.1,p:-.1}).hit(.0015,'spring',{ms:.08,v:.35,p:.15}).hit(.005,'lid',{ms:.16,v:.85,pos:.2,p:.05}).hit(.0052,'trunk',{ms:1.6,v:1.5}).hit(.006,'floor',{ms:7,v:2.2+.4*r}).hit(K.r(.07,.085),'lid',{ms:.24,v:.32,pos:.55,p:.2}).hit(K.r(.125,.145),'lid',{ms:.3,v:.14,pos:.8,p:.25}).rattle(.02,'hasp',6,.022,{v:.16,p:-.2}).air(.004,1.05+.15*r,x=>min(1,x*30)*pow(1-x,1.25),{v:1.5,f:4300,z:[[.55,1,.7],[1,2.2,1],[1.75,2.6,.7],[2.5,2,.35]],bed:.2,gust:.32,follow:.35,p:-.35,p2:.35})}),
+ crack:T(1.7,2,-12.5,(K,r)=>{K.hit(0,'parts',{ms:.05,v:1.1,p:-.1}).hit(.0015,'spring',{ms:.08,v:.35,p:.15}).hit(.005,'lid',{ms:.16,v:.85,pos:.2,p:.05}).hit(.0052,'trunk',{ms:1.6,v:1.5}).hit(.006,'floor',{ms:7,v:2.2+.4*r}).hit(K.r(.07,.085),'lid',{ms:.24,v:.32,pos:.55,p:.2}).hit(K.r(.125,.145),'lid',{ms:.3,v:.14,pos:.8,p:.25}).rattle(.02,'hasp',6,.022,{v:.16,p:-.2}).air(.004,1.05+.15*r,x=>min(1,x*30)*pow(1-x,1.25),{v:1.5,f:4300,z:[[.55,1,.7],[1,2.2,1],[1.75,2.6,.7],[2.5,2,.35]],bed:.2,gust:.32,follow:.35,p:-.35,p2:.35})},6),
  // a metal pin pushed into a board: six pins
- badge:T(.5,1,-20,(K,i)=>{const L=K.of('pin').map(m=>({...m,f:m.f*[1,1.09,.93,1.17,.87,1.26][i]}));K.hit(0,'cork',{ms:1.6,v:.75,pos:.1+.12*i}).hit(.0003,L,{ms:.12,v:.75,pos:.1+.13*i}).rub(.001,.03,fall(1.6),'cork',{v:.8,rate:1800,soft:.6}).hit(K.r(.031,.04),L,{ms:.12,v:.5,pos:.5}).hit(.036,'cork',{ms:1.4,v:.6}).hit(K.r(.047,.056),L,{ms:.2,v:.14,pos:.7})}),
+ badge:T(.5,1,-17.5,(K,i)=>{const L=K.of('pin').map(m=>({...m,f:m.f*[1,1.09,.93,1.17,.87,1.26][i]})).sort((a,b)=>b.a-a.a).map((m,k)=>k<3?{...m,t:.27}:m);K.hit(0,'cork',{ms:1.6,v:.75,pos:.1+.12*i}).hit(.0003,L,{ms:.12,v:.75,pos:.1+.13*i}).rub(.001,.03,fall(1.6),'cork',{v:.8,rate:1800,soft:.6}).hit(K.r(.031,.04),L,{ms:.12,v:.5,pos:.5}).hit(.036,'cork',{ms:1.4,v:.6}).hit(K.r(.047,.056),L,{ms:.2,v:.14,pos:.7})},7),
  // a tally counter: the wheel, its pawl, and the next number; tighter as it goes
- tally:T(.13,1,-27,(K,s)=>{const L=K.of('tally').map(m=>({...m,f:m.f*(1+.045*s),t:m.t*(1-.05*s)})),g=K.r(.0085,.011)*(1-.05*s);K.hit(0,L,{ms:.16-.008*s,v:.7,pos:K.R()}).hit(.0003,'keycase',{ms:.6,v:.35,grit:1}).rub(0,g,x=>.5+.5*x,L,{v:.16,rate:4200,soft:.3}).hit(g,L,{ms:.08,v:1.15,pos:K.R()}).hit(g+.0003,'keycase',{ms:.5,v:.6,pos:.6}).hit(g+K.r(.004,.0065),L,{ms:.12,v:.5,pos:K.R()}).hit(g+K.r(.012,.017),L,{ms:.16,v:.24,pos:K.R()}).hit(g+.0145,'keycase',{ms:.7,v:.16})}),
+ tally:T(.13,1,-24,(K,s)=>{const L=K.of('tally').map(m=>({...m,f:m.f*(1+.045*s),t:m.t*(1-.05*s)})),g=K.r(.0085,.011)*(1-.05*s);K.hit(0,L,{ms:.16-.008*s,v:.7,pos:K.R()}).hit(.0003,'keycase',{ms:.6,v:.35,grit:1}).rub(0,g,x=>.5+.5*x,L,{v:.16,rate:4200,soft:.3}).hit(g,L,{ms:.08,v:1.15,pos:K.R()}).hit(g+.0003,'keycase',{ms:.5,v:.6,pos:.6}).hit(g+K.r(.004,.0065),L,{ms:.12,v:.5,pos:K.R()}).hit(g+K.r(.012,.017),L,{ms:.16,v:.24,pos:K.R()}).hit(g+.0145,'keycase',{ms:.7,v:.16})},8),
  // a big rubber stamp slammed on paper on a desk; what stands on the desk jumps
- stamp:T(1.1,1,-15,K=>{K.hit(0,'paper',{ms:.3,v:2.6,grit:1.2}).hit(.0003,'grip',{ms:.4,v:1.8,pos:.7}).hit(.0052,'desk',{ms:1.6,v:2,grit:1}).hit(.0052,'trunk',{ms:.8,v:.9,grit:1}).hit(.0055,'floor',{ms:7,v:.5}).hit(.0055,'paper',{ms:.25,v:4.2,grit:1}).hit(.0058,'grip',{ms:.35,v:3.6}).hit(.006,'table',{ms:.6,v:3.6}).hit(K.r(.021,.027),'desk',{ms:1.8,v:.8,pos:.6}).hit(.0242,'table',{ms:.8,v:1}).hit(.0244,'paper',{ms:.5,v:1,grit:1}).rattle(.018,'hasp',6,.028,{v:.13,ms:.18}).rattle(.024,'token',3,.04,{v:.12,ms:.25}).rub(.19,.05,swell,'paper',{v:.42,rate:3200,soft:.5}).hit(.232,'spring',{ms:.2,v:.06}).hit(.234,'grip',{ms:1,v:.12})},1.9),
+ stamp:T(1.1,1,-13,K=>{K.hit(0,'paper',{ms:.3,v:2.6,grit:1.2}).hit(.0003,'grip',{ms:.4,v:1.8,pos:.7}).hit(.0052,'desk',{ms:1.6,v:2,grit:1}).hit(.0052,'trunk',{ms:.8,v:.9,grit:1}).hit(.0055,'floor',{ms:7,v:.5}).hit(.0055,'paper',{ms:.25,v:4.2,grit:1}).hit(.0058,'grip',{ms:.35,v:3.6}).hit(.006,'table',{ms:.6,v:3.6}).hit(K.r(.021,.027),'desk',{ms:1.8,v:.8,pos:.6}).hit(.0242,'table',{ms:.8,v:1}).hit(.0244,'paper',{ms:.5,v:1,grit:1}).rattle(.018,'hasp',6,.028,{v:.13,ms:.18}).rattle(.024,'token',3,.04,{v:.12,ms:.25}).rub(.19,.05,swell,'paper',{v:.42,rate:3200,soft:.5}).hit(.232,'spring',{ms:.2,v:.06}).hit(.234,'grip',{ms:1,v:.12})},7),
  // the great gong, struck hard: the shimmer comes up after the stroke
- gong:T(5,2,-14.5,K=>{K.hit(0,'gong',{ms:2.1,v:1,grit:.6,pos:.08,p:-.12,feed:3}).hit(.0004,'gong',{ms:1.4,v:.5,grit:.8,pos:.21,p:.3,feed:3}).hit(0,'skin',{ms:2,v:.4,grit:.9}).hit(0,'floor',{ms:8,v:.6})}),
+ gong:T(5,2,-12.5,K=>{K.hit(0,'gong',{ms:1.75,v:1,grit:.3,pos:.08,p:-.12}).hit(.0012,'gong',{ms:1.6,v:.5,grit:.5,pos:.21,p:.3,feed:0}).hit(0,'skin',{ms:4,v:.12,grit:.6})}),
  // the same gong with a soft mallet, and the air let out of the deck
- rest:T(4.2,2,-14.5,K=>{K.hit(0,'gong',{ms:3.4,v:1,grit:.4,pos:.07,p:-.1,feed:.55}).hit(.002,'gong',{ms:2.4,v:.5,grit:.5,pos:.19,p:.25,feed:.55}).hit(0,'skin',{ms:4,v:.3}).air(.03,1.5,x=>min(1,x*14)*pow(1-x,1.7),{v:.42,f:2500,z:[[.5,.9,1],[1,1.8,.9],[1.9,2.2,.45],[3.1,1.6,.2]],bed:.3,gust:.35,follow:.75,p:.3,p2:-.3})}),
- tower:T(4.5,1,-17,(K,i)=>{K.hit(0,'tower'+i,{ms:.3,v:1,pos:.15}).hit(.0002,'clank',{ms:.3,v:.4,ring:.25}).hit(0,'handle',{ms:.3,v:.5}).hit(.0002,'parts',{ms:.09,v:.25})}),
+ rest:T(4.2,2,-12,K=>{K.hit(0,'gong',{ms:2.5,v:1,grit:.3,pos:.07,p:-.1,feed:.7}).hit(.002,'gong',{ms:2.6,v:.5,grit:.4,pos:.19,p:.25,feed:0}).hit(0,'skin',{ms:5,v:.1}).air(.03,1.5,x=>min(1,x*14)*pow(1-x,1.7),{v:.42,f:2500,z:[[.5,.9,1],[1,1.8,.9],[1.9,2.2,.45],[3.1,1.6,.2]],bed:.3,gust:.35,follow:.75,p:.3,p2:-.3})},4),
+ tower:T(4.5,1,-15.5,(K,i)=>{K.hit(0,'tower'+i,{ms:.13,v:1,pos:.15}).hit(.0002,'clank',{ms:.16,v:.8,ring:.3}).hit(0,'handle',{ms:.25,v:.7}).hit(.0002,'parts',{ms:.08,v:.5}).hit(K.r(.004,.007),'tower'+i,{ms:.2,v:.12,pos:.5})}),
  // a heavy bolt falls home
- bolt:T(.7,1,-18,K=>{K.rub(0,.034,x=>.3+.7*x,'rail',{v:.9,rate:2400,soft:.4,ring:.6}).hit(.034,'lever',{ms:.22,v:1.3}).hit(.0342,'parts',{ms:.09,v:2.4}).hit(.0342,'handle',{ms:.2,v:1.4}).hit(.0345,'floor',{ms:5,v:1.6}).hit(.049,'lever',{ms:.5,v:.6,pos:.6}).hit(.0492,'handle',{ms:.3,v:.4}).rattle(.055,'hasp',5,.02,{v:.3,ms:.14}).hit(.082,'lever',{ms:.8,v:.18,pos:.3})}),
+ bolt:T(.7,1,-15.5,K=>{K.rub(0,.034,x=>.3+.7*x,'rail',{v:.9,rate:2400,soft:.4,ring:.6}).hit(.034,'lever',{ms:.22,v:1.3}).hit(.0342,'parts',{ms:.09,v:2.4}).hit(.0342,'handle',{ms:.2,v:1.4}).hit(.0345,'floor',{ms:5,v:1.6}).hit(.049,'lever',{ms:.5,v:.6,pos:.6}).hit(.0492,'handle',{ms:.3,v:.4}).rattle(.055,'hasp',5,.02,{v:.3,ms:.14}).hit(.082,'lever',{ms:.8,v:.18,pos:.3})},7),
  // cast hand bells, three sizes; the clapper grazes once on the way back
- bell:T(2.4,1,-17.5,(K,i)=>{K.hit(0,'bell'+i,{ms:.085,v:1,pos:.18}).hit(.0002,'pin',{ms:.05,v:.5}).hit(.0003,'handle',{ms:.3,v:.22}).hit(K.r(.055,.09),'bell'+i,{ms:.16,v:.09,pos:.6})}),
+ bell:T(2.4,1,-15.5,(K,i)=>{const L=i>2?K.of('bell2'):K.of('bell'+i).map(m=>m.f>4200?{...m,a:m.a*(m.f>5e3?.5:1),t:min(m.t,.2*pow(5000/m.f,2))}:m);K.hit(0,L,{ms:.085,v:1,pos:.18}).hit(.0002,'pin',{ms:.05,v:.5}).hit(.0003,'handle',{ms:.3,v:.22}).hit(K.r(.055,.09),L,{ms:.16,v:.09,pos:.6})},5),
  // singing bowl, felt striker
- bowl:T(4,1,-16,K=>{K.hit(0,'bowl',{ms:.8,v:1,grit:.6,pos:.1}).hit(0,'grip',{ms:1.6,v:.9,grit:.8}).hit(0,'table',{ms:1.4,v:.5})}),
+ bowl:T(4,1,-14,K=>{K.hit(0,'bowl',{ms:.8,v:1,grit:.6,pos:.1}).hit(0,'grip',{ms:1.6,v:.9,grit:.8}).hit(0,'table',{ms:1.4,v:.5})}),
  // a bell tree, brushed from top to bottom
- tree:T(3,2,-17,K=>{sprinkle(K,0,22,.54,.16,1)}),
+ tree:T(3,2,-15,K=>{sprinkle(K,0,22,.54,.16,1)},4),
  // the main breaker thrown
- breaker:T(1.1,1,-16,K=>{K.hit(0,'handle',{ms:.6,v:.5}).rub(.002,.045,x=>.4+.6*x,'lever',{v:.5,rate:1500,soft:.6}).hit(.05,'lever',{ms:.3,v:1.4}).hit(.0502,'parts',{ms:.09,v:2.3}).hit(.0504,'blade',{ms:.1,v:.9}).hit(.051,'floor',{ms:5,v:1.3}).taps(.05,'lever',[[.0112,.55,.4],[.0265,.26,.6],[.05,.1,.9]]).taps(.05,'parts',[[.011,.5,.1],[.0268,.24,.14]]).taps(.05,'handle',[[.0113,.4,.3]]).rattle(.062,'hasp',7,.024,{v:.3}).hum(.052,.16,fall(1.6),{v:.16,rasp:1.6})}),
- relay:T(.22,1,-24,(K,i)=>{K.hit(0,'keycase',{ms:.6,v:.45,pos:.7,grit:1}).hit(.0002,'relay',{ms:.15,v:.4,pos:.6});const s=K.r(.0055,.008);K.hit(s,'relay',{ms:.08,v:1.2,pos:.1+.2*i}).hit(s+.0003,'keycase',{ms:.5,v:.8,pos:.15+.15*i}).hit(s+.0004,'handle',{ms:.25,v:.3}).taps(s,'relay',[[.0024,.6,.09],[.0061,.36,.11],[.0125,.18,.14],[.0215,.08,.16]]).taps(s,'keycase',[[.0126,.24,.8]])}),
+ breaker:T(1.1,1,-13.5,K=>{K.hit(0,'handle',{ms:.6,v:.5}).rub(.002,.045,x=>.4+.6*x,'lever',{v:.5,rate:1500,soft:.6}).hit(.05,'lever',{ms:.3,v:1.4}).hit(.0502,'parts',{ms:.09,v:2.3}).hit(.0504,'blade',{ms:.1,v:.9}).hit(.051,'floor',{ms:5,v:1.3}).taps(.05,'lever',[[.0112,.55,.4],[.0265,.26,.6],[.05,.1,.9]]).taps(.05,'parts',[[.011,.5,.1],[.0268,.24,.14]]).taps(.05,'handle',[[.0113,.4,.3]]).rattle(.062,'hasp',7,.024,{v:.3}).hum(.052,.16,fall(1.6),{v:.16,rasp:1.6})},7),
+ relay:T(.22,1,-21.5,(K,i)=>{K.hit(0,'keycase',{ms:.6,v:.45,pos:.7,grit:1}).hit(.0002,'relay',{ms:.15,v:.4,pos:.6});const s=K.r(.0055,.008);K.hit(s,'relay',{ms:.08,v:1.2,pos:.1+.2*i}).hit(s+.0003,'keycase',{ms:.5,v:.8,pos:.15+.15*i}).hit(s+.0004,'handle',{ms:.25,v:.3}).taps(s,'relay',[[.0024,.6,.09],[.0061,.36,.11],[.0125,.18,.14],[.0215,.08,.16]]).taps(s,'keycase',[[.0126,.24,.8]])},7),
  // the deck coming alive: current, then the fans
- wake:T(2.6,2,-25,K=>{K.hum(0,2.5,x=>min(1,x*7)*pow(1-x,1.2),{v:.16,rasp:.25}).air(.1,2.45,x=>pow(sin(PI*pow(x,.6)),1.2),{v:1,f:520,z:[[.35,1,.8],[1,1.2,.8],[2.2,1.4,.4],[4.5,1.3,.14]],bed:.5,gust:.16,follow:1.1,p:-.3,p2:.3})}),
+ wake:T(2.6,2,-23,K=>{const up=x=>pow(min(1,x/.6),1.4)*min(1,(1-x)/.3);K.hum(0,2.6,up,{v:.5,f:60,rasp:.1,spin:.5}).hum(0,2.6,up,{v:.2,f:87,rasp:.2,spin:.7,p:.3}).air(0,2.6,up,{v:1,f:330,z:[[.4,1,1],[1,1.1,.8],[2.1,1.2,.22],[4.2,1,.05]],bed:.3,gust:0,follow:.5,p:-.2,p2:.2})}),
  // a hardwood block, near the ear
- block:T(.55,1,-17,(K,s)=>{K.hit(0,s?'block1':'block',{ms:.2,v:1,pos:.12,grit:.6}).hit(.0001,'slat',{ms:.1,v:.95}).hit(0,'table',{ms:.9,v:.14}).hit(K.r(.0006,.001),'grip',{ms:.4,v:.3,grit:1}).hit(K.r(.0016,.0026),s?'block1':'block',{ms:.4,v:.13,pos:.6})},2.4),
+ block:T(.55,1,-13.5,(K,s)=>{K.hit(0,s?'block1':'block',{ms:.2,v:1,pos:.12,grit:.6}).hit(.0001,'slat',{ms:.1,v:.95}).hit(0,'table',{ms:.9,v:.14}).hit(K.r(.0006,.001),'grip',{ms:.4,v:.3,grit:1}).hit(K.r(.0016,.0026),s?'block1':'block',{ms:.4,v:.13,pos:.6})},12),
  // the bell of a boxing ring, a steel hammer on a steel dome
- ring:T(2.7,1,-13.5,K=>{K.hit(0,'ring',{ms:.075,v:1,pos:.14}).hit(.0001,'parts',{ms:.05,v:1.1}).hit(.0004,'handle',{ms:.25,v:.8}).hit(.0005,'lever',{ms:.8,v:.5}).hit(K.r(.0055,.008),'ring',{ms:.12,v:.12,pos:.5})}),
- bigdrum:T(1.2,1,-16,K=>{K.drum(0,BD,{v:1,rise:.0035}).hit(0,'skin',{ms:1,v:3.6,grit:1}).hit(.0008,'skin',{ms:.7,v:1.8,pos:.7,grit:1}).hit(0,'floor',{ms:7,v:.8}).hit(.002,'desk',{ms:1.6,v:1.4})}),
- timpani:T(2.3,1,-16.5,K=>{K.drum(0,TI,{v:1,rise:.004,bend:.02}).hit(0,'skin',{ms:1,v:3.6,grit:1}).hit(.001,'desk',{ms:1.8,v:.8})}),
+ ring:T(2.7,1,-10,K=>{K.hit(0,'ring',{ms:.055,v:1,pos:.14}).hit(.0001,'parts',{ms:.045,v:1.5}).hit(.0004,'handle',{ms:.25,v:.8}).hit(.0005,'lever',{ms:.8,v:.5}).hit(K.r(.0055,.008),'ring',{ms:.12,v:.12,pos:.5})},8),
+ bigdrum:T(1.2,1,-12.5,K=>{K.drum(0,BD,{v:1,rise:.0035}).hit(0,'skin',{ms:1,v:3.6,grit:1}).hit(.0008,'skin',{ms:.7,v:1.8,pos:.7,grit:1}).hit(0,'floor',{ms:7,v:.8}).hit(.002,'desk',{ms:1.6,v:1.4})},8),
+ timpani:T(2.3,1,-14.5,K=>{K.drum(0,TI,{v:1,rise:.004,bend:.02}).hit(0,'skin',{ms:1,v:3.6,grit:1}).hit(.001,'desk',{ms:1.8,v:.8})}),
  // two tongues of a wooden slit drum
- slit:T(1.1,1,-19,(K,i)=>{K.hit(0,i?'slit2':'slit',{ms:.8,v:1,pos:.1,grit:.8}).hit(0,'hull',{ms:.75,v:2.1,pos:.1+.4*i,grit:1}).hit(K.r(.0012,.002),'hull',{ms:1.1,v:.8,pos:.6,grit:1}).hit(0,'slat',{ms:.5,v:.18})},1.8),
- clack:T(.5,1,-17,(K,i)=>{K.hit(0,i?'clave2':'clave',{ms:.12,v:1,pos:.13,grit:.6}).hit(0,'slat',{ms:.1,v:.7}).hit(K.r(.002,.0034),i?'clave2':'clave',{ms:.3,v:.12,pos:.6}).hit(.0003,'grip',{ms:.7,v:.14})},2.2),
- swish:T(.22,2,-26,(K,s)=>{K.air(0,.17,x=>pow(sin(PI*pow(x,.85)),1.1),{v:1,f:1080,z:[[1,1.1,1],[1.9,1.2,.12]],bed:.05,gust:1.1,follow:.9,p:s?.8:-.8,p2:s?-.8:.8})}),
+ slit:T(1.1,1,-19.5,(K,i)=>{K.hit(0,i?'slit2':'slit',{ms:.8,v:1,pos:.1,grit:.8}).hit(0,'hull',{ms:.75,v:2.1,pos:.1+.4*i,grit:1}).hit(K.r(.0012,.002),'hull',{ms:1.1,v:.8,pos:.6,grit:1}).hit(0,'slat',{ms:.5,v:.18})},7),
+ clack:T(.5,1,-13.5,(K,i)=>{const b='stick'+i;K.hit(0,b,{ms:.055,v:1,pos:.13,grit:.9}).hit(K.r(.0006,.0012),b,{ms:.07,v:.7,pos:.5,grit:1}).hit(K.r(.0024,.004),b,{ms:.1,v:.34,pos:.75,grit:1}).air(0,.035,fall(2.5),{v:1.1,f:5200,z:[[.5,1,.25],[1,.9,1]],bed:.3,gust:.2,follow:.3})},13),
+ swish:T(.22,2,-23,(K,s)=>{K.air(0,.17,x=>pow(sin(PI*pow(x,.85)),1.1),{v:1,f:1080,z:[[1,1.1,1],[1.9,1.2,.12]],bed:.05,gust:1.1,follow:.9,p:s?.8:-.8,p2:s?-.8:.8})}),
  // two flat boards
- clapper:T(.4,1,-16,K=>{K.hit(0,'slat',{ms:.06,v:1,pos:K.r(.05,.3),grit:.9}).hit(K.r(.0005,.0011),'slat',{ms:.08,v:.8,pos:K.r(.4,.8),grit:1}).hit(K.r(.0026,.004),'slat',{ms:.12,v:.34,pos:K.R(),grit:1}).hit(K.r(.007,.011),'slat',{ms:.16,v:.14,pos:K.R(),grit:1}).air(0,.045,fall(2.5),{v:1.6,f:5200,z:[[.55,1,.35],[1,1,1]],bed:.3,gust:.2,follow:.3}).hit(.0004,'grip',{ms:.3,v:.12})},2.4),
+ clapper:T(.4,1,-13,K=>{K.hit(0,'board',{ms:.05,v:1,pos:K.r(.05,.3),grit:.9}).hit(K.r(.0005,.0011),'board',{ms:.06,v:.85,pos:K.r(.4,.8),grit:1}).hit(K.r(.0026,.004),'board',{ms:.08,v:.45,pos:K.R(),grit:1}).hit(K.r(.007,.011),'board',{ms:.1,v:.2,pos:K.R(),grit:1}).air(0,.045,fall(2.5),{v:2,f:5600,z:[[.5,1,.25],[1,.9,1]],bed:.3,gust:.2,follow:.3})},13),
  // a pendulum metronome: the pallet drops, then locks; s: accent, beat, the light one between
- metro:T(.24,1,-20.5,(K,s)=>{const v=[1,.8,.5][s],g=K.r(.0072,.0098);K.hit(0,'parts',{ms:[.08,.1,.12][s],v:.8*v,pos:.1+.2*s}).hit(.0001,'slat',{ms:.12,v:.5*v}).hit(.0002,'metro',{ms:[.16,.2,.2][s],v:v,pos:[.12,.42,.7][s]}).hit(g,'parts',{ms:.09,v:.6*v,pos:.6}).hit(g+.0002,'metro',{ms:.35,v:.6*v,pos:.55}).hit(g+K.r(.007,.011),'parts',{ms:.14,v:.26*v}).hit(g+.0095,'metro',{ms:.6,v:.22*v,pos:.3}).hit(g+K.r(.024,.03),'metro',{ms:.9,v:.08*v,pos:.7});K.hit(.0003,'table',{ms:1,v:[.7,.3,.1][s]});if(!s)K.hit(.0002,'grip',{ms:.3,v:2.2}).hit(.0002,'metro',{ms:.2,v:.9,pos:.3}).hit(g+.0004,'grip',{ms:.5,v:.6})},2),
+ metro:T(.24,1,-16.5,(K,s)=>{const v=[1,.8,.5][s],g=K.r(.0072,.0098);K.hit(0,'parts',{ms:[.08,.1,.12][s],v:.8*v,pos:.1+.2*s}).hit(.0001,'slat',{ms:.12,v:.5*v}).hit(.0002,'metro',{ms:[.16,.2,.2][s],v:v,pos:[.12,.42,.7][s]}).hit(g,'parts',{ms:.09,v:.6*v,pos:.6}).hit(g+.0002,'metro',{ms:.35,v:.6*v,pos:.55}).hit(g+K.r(.007,.011),'parts',{ms:.14,v:.26*v}).hit(g+.0095,'metro',{ms:.6,v:.22*v,pos:.3}).hit(g+K.r(.024,.03),'metro',{ms:.9,v:.08*v,pos:.7});K.hit(.0003,'table',{ms:1,v:[.7,.3,.1][s]});if(!s)K.hit(.0002,'grip',{ms:.3,v:2.2}).hit(.0002,'metro',{ms:.2,v:.9,pos:.3}).hit(g+.0004,'grip',{ms:.5,v:.6})},12),
  // a desk bell, once, and a weight set down beside it
- cleared:T(2.2,1,-17,K=>{K.hit(0,'desktop',{ms:.12,v:.8,pos:.16}).hit(0,'parts',{ms:.08,v:.3}).hit(.0005,'keycase',{ms:.9,v:.4}).hit(K.r(.1,.115),'iron3',{ms:.3,v:.7}).hit(.106,'bar',{ms:2.2,v:.8}).hit(.1062,'deck',{ms:3,v:.6}).hit(K.r(.138,.15),'iron3',{ms:.5,v:.26,pos:.6}).hit(.143,'deck',{ms:3,v:.2})}),
- tube:T(3.4,1,-18,(K,i)=>{K.hit(0,'tube'+i,{ms:.34,v:1,pos:.1}).hit(0,'grip',{ms:.5,v:.7}).hit(.0002,'pin',{ms:.07,v:.4}).hit(.0002,'table',{ms:1.1,v:.3})}),
+ cleared:T(2.2,1,-14,K=>{K.hit(0,'desktop',{ms:.12,v:.8,pos:.16}).hit(0,'parts',{ms:.08,v:.3}).hit(.0005,'keycase',{ms:.9,v:.4}).hit(K.r(.1,.115),'iron3',{ms:.3,v:.7}).hit(.106,'bar',{ms:2.2,v:.8}).hit(.1062,'deck',{ms:3,v:.6}).hit(K.r(.138,.15),'iron3',{ms:.5,v:.26,pos:.6}).hit(.143,'deck',{ms:3,v:.2})},8),
+ tube:T(3.4,1,-15.5,(K,i)=>{K.hit(0,'tube'+i,{ms:.34,v:1,pos:.1}).hit(0,'grip',{ms:.5,v:.7}).hit(.0002,'pin',{ms:.07,v:.4}).hit(.0002,'table',{ms:1.1,v:.3})}),
  // water out of a bottle: each gulp of air a large bubble, the stream a crowd of small ones
- glug:T(1.6,1,-19,K=>{let t=.03,g=.15;for(let i=0;i<9;i++){const f=K.r(265,315)*(1+.045*i),v=K.r(.75,1.1);K.bubble(t,f,{v,up:.3,t:.12}).bubble(t+.004,f*2.07,{v:v*.35,up:.25,t:.07}).bubble(t+K.r(.018,.034),f*K.r(1.35,1.7),{v:v*.4,up:.3,t:.08});for(let k=0;k<16;k++)K.bubble(t+K.r(0,.1),620*pow(7.5,K.R()),{v:.2*pow(K.R(),1.6),up:.15});t+=g*K.r(.82,1.15);g*=.965}K.air(.02,1.4,x=>.5+.5*sin(PI*x),{v:.055,f:2600,gust:1.2,bed:.1})}),
+ glug:T(1.6,1,-16.5,K=>{let t=.03,g=.15;for(let i=0;i<9;i++){const f=K.r(265,315)*(1+.045*i),v=K.r(.75,1.1);K.bubble(t,f,{v,up:.3,t:.12}).bubble(t+.004,f*2.07,{v:v*.35,up:.25,t:.07}).bubble(t+K.r(.018,.034),f*K.r(1.35,1.7),{v:v*.4,up:.3,t:.08});for(let k=0;k<16;k++)K.bubble(t+K.r(0,.1),620*pow(7.5,K.R()),{v:.2*pow(K.R(),1.6),up:.15});t+=g*K.r(.82,1.15);g*=.965}K.air(.02,1.4,x=>.5+.5*sin(PI*x),{v:.055,f:2600,gust:1.2,bed:.1})}),
  // a big lever thrown down, and the air let go
- leverdn:T(1.5,1,-16.5,K=>{K.hit(0,'handle',{ms:.35,v:.9}).hit(.0003,'parts',{ms:.1,v:.8}).rub(.004,.07,x=>.3+.7*x,'lever',{v:.9,rate:1300,soft:.5}).rattle(.02,'hasp',3,.018,{v:.18}).hit(.076,'lever',{ms:.35,v:1.7}).hit(.0761,'parts',{ms:.09,v:1.6}).hit(.0763,'handle',{ms:.25,v:.9}).hit(.077,'floor',{ms:5,v:1.3}).taps(.076,'lever',[[.017,.5,.6],[.041,.2,.9]]).taps(.076,'handle',[[.0172,.4,.3],[.0413,.14,.4]]).rattle(.085,'hasp',6,.022,{v:.3}).air(.082,1.1,x=>min(1,x*24)*pow(1-x,1.7),{v:.95,f:2300,z:[[.5,1,.8],[1,1.9,1],[2,2.4,.5],[3.3,1.8,.2]],bed:.25,gust:.4,follow:.85})}),
+ leverdn:T(1.5,1,-13.5,K=>{K.hit(0,'handle',{ms:.35,v:.9}).hit(.0003,'parts',{ms:.1,v:.8}).rub(.004,.07,x=>.3+.7*x,'lever',{v:.9,rate:1300,soft:.5}).rattle(.02,'hasp',3,.018,{v:.18}).hit(.076,'lever',{ms:.35,v:1.7}).hit(.0761,'parts',{ms:.09,v:1.6}).hit(.0763,'handle',{ms:.25,v:.9}).hit(.077,'floor',{ms:5,v:1.3}).taps(.076,'lever',[[.017,.5,.6],[.041,.2,.9]]).taps(.076,'handle',[[.0172,.4,.3],[.0413,.14,.4]]).rattle(.085,'hasp',6,.022,{v:.3}).air(.082,1.1,x=>min(1,x*24)*pow(1-x,1.7),{v:.95,f:2300,z:[[.5,1,.8],[1,1.9,1],[2,2.4,.5],[3.3,1.8,.2]],bed:.25,gust:.4,follow:.85})},7),
  // and up again: the valve opens, pressure comes back, it latches
- leverup:T(1.05,1,-17,K=>{K.hit(0,'parts',{ms:.1,v:.6}).hit(.0004,'handle',{ms:.4,v:.7}).rub(.004,.06,x=>1-.5*x,'lever',{v:.5,rate:1500,soft:.6}).air(.012,.4,x=>pow(x,1.3)*(x>.9?(1-x)*10:1),{v:1,f:2700,z:[[.5,1,.8],[1,2,1],[2,2.4,.4]],bed:.2,gust:.6,follow:1.1}).hit(.066,'lever',{ms:.4,v:.9,pos:.6}).hit(.0662,'handle',{ms:.3,v:.6}).hit(.4,'lever',{ms:.3,v:1.3}).hit(.4001,'parts',{ms:.09,v:1.6}).hit(.4003,'handle',{ms:.25,v:.8}).hit(.401,'floor',{ms:5,v:.8}).taps(.4,'parts',[[.0125,.5,.12],[.027,.2,.16]]).taps(.4,'lever',[[.0126,.4,.6]]).rattle(.41,'hasp',4,.018,{v:.2})}),
+ leverup:T(1.05,1,-14,K=>{K.hit(0,'parts',{ms:.1,v:.6}).hit(.0004,'handle',{ms:.4,v:.7}).rub(.004,.06,x=>1-.5*x,'lever',{v:.5,rate:1500,soft:.6}).air(.012,.4,x=>pow(x,1.3)*(x>.9?(1-x)*10:1),{v:1,f:2700,z:[[.5,1,.8],[1,2,1],[2,2.4,.4]],bed:.2,gust:.6,follow:1.1}).hit(.066,'lever',{ms:.4,v:.9,pos:.6}).hit(.0662,'handle',{ms:.3,v:.6}).hit(.4,'lever',{ms:.3,v:1.3}).hit(.4001,'parts',{ms:.09,v:1.6}).hit(.4003,'handle',{ms:.25,v:.8}).hit(.401,'floor',{ms:5,v:.8}).taps(.4,'parts',[[.0125,.5,.12],[.027,.2,.16]]).taps(.4,'lever',[[.0126,.4,.6]]).rattle(.41,'hasp',4,.018,{v:.2})},7),
  // the comms set closing: noise bursts through and is cut off
- squelch:T(.26,1,-31,K=>{K.hit(0,'keycase',{ms:.5,v:.2}).air(.004,K.r(.1,.15),x=>x<.04?x*25:x>.96?(1-x)*25:.8+.2*x,{v:1,f:1900,z:[[.6,.9,.8],[1,1,1],[1.5,1.2,.6]],bed:.1,gust:.3,follow:0}).hit(.15,'parts',{ms:.2,v:.12})}),
+ squelch:T(.26,1,-28,K=>{K.hit(0,'keycase',{ms:.5,v:.2}).air(.004,K.r(.1,.15),x=>x<.04?x*25:x>.96?(1-x)*25:.8+.2*x,{v:1,f:1900,z:[[.6,.9,.8],[1,1,1],[1.5,1.2,.6]],bed:.1,gust:.3,follow:0}).hit(.15,'parts',{ms:.2,v:.12})}),
  // far off in the big room: metal somewhere, a drip
- far:T(1.8,1,-30,(K,i)=>{if(i)K.hit(0,'clank',{ms:2.4,v:.5,pos:.6}).hit(K.r(.1,.3),'clank',{ms:3.4,v:.16,pos:.3});else K.hit(0,'clank',{ms:1.3,v:.7}).hit(.001,'door',{ms:3,v:.8}).hit(K.r(.06,.12),'clank',{ms:2,v:.2,pos:.7})}),
- drip:T(.2,1,-33,K=>{K.hit(0,'paper',{ms:.4,v:.05}).bubble(K.r(.006,.012),K.r(900,1500),{v:1,up:.35,t:.05}).bubble(K.r(.03,.05),K.r(1700,2600),{v:.25,up:.3,t:.03})})
+ clank:T(1.8,1,-28,(K,i)=>{if(i)K.hit(0,'clank',{ms:2.4,v:.5,pos:.6}).hit(K.r(.1,.3),'clank',{ms:3.4,v:.16,pos:.3});else K.hit(0,'clank',{ms:1.3,v:.7}).hit(.001,'door',{ms:3,v:.8}).hit(K.r(.06,.12),'clank',{ms:2,v:.2,pos:.7})}),
+ drip:T(.2,1,-31,K=>{K.hit(0,'paper',{ms:.4,v:.05}).bubble(K.r(.006,.012),K.r(900,1500),{v:1,up:.35,t:.05}).bubble(K.r(.03,.05),K.r(1700,2600),{v:.25,up:.3,t:.03})})
 };
 // small bells one after another, never evenly: n of them over dur seconds
 function sprinkle(K,at,n,dur,v,dir){
@@ -2368,21 +2388,27 @@ function vent(sec,seed){
   for(const[h,a]of[[1,.0035],[2,.002],[3,.0011],[5,.0005]])K.J.push(()=>{const W=TAU*Math.round(120*h*sec)/n;for(let i=0;i<n;i++)z[i]+=a*sin(W*i+h)})}
  return K;
 }
-const plan=(n,s=0,pk='',seed=1)=>{const d=THINGS[n],K=new Take(d.sec*(pk==='sp02'?1.25:1),d.ch,hash(n+s+pk)+seed*7919,pk);d.f(K,s);return K.fin(d.lu+({sp02:-1.5,sp03:-2.5,sp06:-1.8}[pk]||0),d.hot)};
+// sketch: only its first moments and strongest modes, for when it is wanted now
+const plan=(n,s=0,pk='',seed=1,sketch=0)=>{const d=THINGS[n],K=new Take(sketch?min(d.sec,.6):d.sec*(pk==='sp02'?1.25:1),d.ch,hash(n+s+pk)+seed*7919,pk);K.few=sketch?12:0;d.f(K,s);
+ // a pack that has flattened the stroke would come out louder than the plain take
+ return K.fin(d.lu+({sp02:-1.5,sp03:d.hot>7?-6:-1,sp04:-4.6,sp05:-3.3,sp06:-5}[pk]||0),d.hot)};
 const done=K=>{K.step(0);return K};
-return{SR,THINGS,ROOMS,vent,plan,done,make:(...a)=>done(plan(...a))};
-})();
+// by name, as SND asks for it: a thing and its [variant, pack, take], a room, or the ventilation
+const work=(n,...a)=>n==='vent'?vent(...a):ROOMS[n]?ROOMS[n]():plan(n,...a);
+return{SR,THINGS,ROOMS,vent,plan,work,done,make:(...a)=>done(plan(...a))};
+}
+const FOLEY=foley();
 /* foley:end */
-// What plays the things above. Takes are struck ahead of time while the page is idle and wait on a shelf; a cue
-// whose take is not there yet is worked out on the spot. [settings group, thing, variants, takes], first needed first.
-const STOCK=[['ui','click',1,4],['ui','hover',1,4],['','near',1,1],['fx','block',2,3],['fx','ring',1,3],['fx','bigdrum',1,2],['ui','baton',1,2],['ui','batoff',1,2],['ui','nav',1,3],['ui','open',1,2],['ui','close',1,2],['ui','type',1,5],['ui','pick',5,2],['ui','deny',1,2],['','far',1,1],
- ['pace','metro',3,4],['fx','rest',1,2],['fx','slit',2,3],['fx','clapper',1,4],['fx','clack',2,3],['fx','swish',2,2],['fx','cleared',1,2],['ui','level',5,1],['ui','notch',5,2],['ui','touch',5,1],['amb','vents',1,1],
- ['fx','leverdn',1,1],['fx','leverup',1,1],['fx','gong',1,1],['fx','tube',4,1],['fx','glug',1,2],['fx','timpani',1,2],['fx','breaker',1,1],['fx','relay',4,2],['fx','wake',1,1],['fx','tally',8,3],['fx','charge',1,2],['fx','crack',5,1],['fx','item0',1,2],['fx','item1',1,2],['fx','item2',1,2],['fx','item3',1,1],['fx','item4',1,1],['fx','badge',6,2],['fx','cache',5,1],['fx','stamp',1,1],['fx','bolt',1,2],['fx','bell',3,2],['fx','tower',2,1],['fx','bowl',1,1],['fx','tree',1,1],['amb','clank',2,1],['amb','drip',1,3]];
+// What plays the things above. Takes are struck ahead of time and wait on a shelf. [settings group, thing, variants,
+// takes], first needed first: one press, the workout, then the rest of the panel and the rewards.
+const STOCK=[['ui','click',1,4],['fx','block',2,3],['','near',1,1],['fx','ring',1,3],['fx','bigdrum',1,2],['fx','rest',1,2],['fx','clapper',1,4],['fx','clack',2,3],['fx','swish',2,2],['fx','cleared',1,2],['pace','metro',3,4],['fx','slit',2,3],['','far',1,1],
+ ['ui','hover',1,4],['ui','baton',1,2],['ui','batoff',1,2],['ui','nav',1,3],['ui','open',1,2],['ui','close',1,2],['ui','type',1,5],['ui','pick',5,2],['ui','deny',1,2],['ui','level',5,1],['ui','notch',5,2],['ui','touch',5,1],['amb','vents',1,1],
+ ['fx','leverdn',1,1],['fx','leverup',1,1],['fx','gong',1,1],['fx','tube',4,1],['fx','glug',1,2],['fx','timpani',1,2],['fx','breaker',1,1],['fx','relay',4,2],['fx','wake',1,1],['fx','tally',8,3],['fx','charge',1,2],['fx','crack',5,1],['fx','item0',1,2],['fx','item1',1,2],['fx','item2',1,2],['fx','item3',1,1],['fx','item4',1,1],['fx','badge',6,2],['fx','cache',5,1],['fx','stamp',1,1],['fx','bolt',1,2],['fx','bell',4,2],['fx','tower',2,1],['fx','bowl',1,1],['fx','tree',1,1],['amb','clank',2,1],['amb','drip',1,3]];
 // the sound packs are heard in the workout only
 const RUN=new Set(['block','ring','bigdrum','metro','rest','slit','clapper','clack','swish','cleared','leverdn','leverup','gong','tube','glug','timpani','bell']);
 const SND={
- c:null,m:null,near:null,far:null,vents:null,amb:null,men:null,act:0,lastHover:0,shelf:new Map(),live:{},job:null,busy:false,pk_:null,
- get pk(){return this.pk_},set pk(v){this.pk_=v;this.brew()},
+ c:null,m:null,near:null,far:null,vents:null,amb:null,men:null,act:0,lastHover:0,shelf:new Map(),spare:new Map(),live:{},hand:null,hired:false,out:[],still:0,job:null,busy:false,pk_:null,last:'',
+ get pk(){return this.pk_},set pk(v){this.pk_=v;if(v)this.last=v.id;this.brew()},
  get on(){return !!this.c&&this.c.state==='running'},
  init(){
   this.act=performance.now();if(this.c){if(this.c.state==='suspended')this.c.resume().catch(()=>{});if(!this.men&&!this.amb)this.menuStart();return}
@@ -2390,8 +2416,8 @@ const SND={
    const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=this.c=new A();
    this.m=c.createGain();this.m.gain.value=S.snd.vol;
    // only a ceiling for when several things land together; the strokes keep their edge
-   const cp=c.createDynamicsCompressor();cp.threshold.value=-4;cp.knee.value=4;cp.ratio.value=12;cp.attack.value=.002;cp.release.value=.12;
-   const tr=c.createGain();tr.gain.value=.8;this.m.connect(cp).connect(tr).connect(c.destination);
+   const cp=c.createDynamicsCompressor();cp.threshold.value=-5;cp.knee.value=5;cp.ratio.value=12;cp.attack.value=.002;cp.release.value=.12;
+   const tr=c.createGain();tr.gain.value=.89;this.m.connect(cp).connect(tr).connect(c.destination);
    for(const k of['near','far']){const v=this[k]=c.createConvolver();v.normalize=false;v.connect(this.m);const K=this.shelf.get(k);if(K)this.room(k,K)}
    setTimeout(()=>this.menuStart(),900);
   }catch(e){this.c=null}
@@ -2399,17 +2425,40 @@ const SND={
  vol(v){S.snd.vol=v;if(this.m)this.m.gain.setTargetAtTime(v,this.c.currentTime,.05)},
  buf(K){if(!K.b){const b=K.b=new AudioBuffer({numberOfChannels:K.c.length,length:K.c[0].length,sampleRate:K.sr});K.c.forEach((x,i)=>b.copyToChannel(x,i));K.c=null}return K.b},
  // a room must come at the rate the device plays
- room(k,K){const r=K.sr/this.c.sampleRate,n=K.c[0].length/r|0,b=this.c.createBuffer(2,n,this.c.sampleRate);K.c.forEach((x,q)=>{const d=b.getChannelData(q);for(let i=0;i<n;i++){const p=i*r,j=p|0;d[i]=((x[j]||0)*(1-p+j)+(x[j+1]||0)*(p-j))*Math.sqrt(r)}});this[k].buffer=b},
- // strike the next missing take, a few milliseconds at a time
- want(){const pk=this.pk_?this.pk_.id:'';for(let t=1;t<6;t++)for(const[g,n,V,N]of STOCK){if(t>N||g&&!S.snd[g])continue;for(let s=0;s<V;s++){
-   if(!g||n==='vents'){if(!this.shelf.has(n))return{k:n,K:n==='vents'?[FOLEY.vent(7.3,3),FOLEY.vent(11.9,8)]:[FOLEY.ROOMS[n]()]};continue}
-   const p=RUN.has(n)?pk:'',k=n+s+p,L=this.shelf.get(k);if(!L||L.length<t)return{k,K:[FOLEY.plan(n==='clank'?'far':n,s,p,t+1)]}}}
-  for(const k of this.shelf.keys())if(/sp0\d$/.test(k)&&!k.endsWith(pk||'-'))this.shelf.delete(k);return null},
- brew(){if(this.busy)return;this.busy=true;const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:500}):f=>setTimeout(()=>f({timeRemaining:()=>6}),30);
-  const go=d=>{const t=performance.now(),e=Math.max(2,Math.min(8,d.timeRemaining()));let l;while((l=e-(performance.now()-t))>0){const J=this.job||(this.job=this.want());if(!J){this.busy=false;return}if(J.K.every(K=>K.step(Math.max(.5,l))))this.put(J)}idle(go)};idle(go)},
- put(J){this.job=null;const{k,K}=J;if(k==='near'||k==='far'){this.shelf.set(k,K[0]);if(this.c)this.room(k,K[0])}else if(k==='vents'){this.shelf.set(k,K);this.vents=K.map(x=>this.buf(x))}else{const L=this.shelf.get(k)||[];L.push(K[0]);this.shelf.set(k,L)}},
- // never the same take twice running
- take(n,s){const p=this.pk_&&RUN.has(n)?this.pk_.id:'',k=n+s+p;let L=this.shelf.get(k);if(!L||!L.length){if(this.job&&this.job.k===k){FOLEY.done(this.job.K[0]);this.put(this.job)}else this.put.call({shelf:this.shelf},{k,K:[FOLEY.make(n==='clank'?'far':n,s,p,1)]});L=this.shelf.get(k);this.brew()}
+ room(k,K){const r=K.sr/this.c.sampleRate,n=K.c[0].length/r|0,b=this.c.createBuffer(2,n,this.c.sampleRate);K.c.forEach((x,q)=>{const d=b.getChannelData(q);if(r===1)d.set(x);else for(let i=0;i<n;i++){const p=i*r,j=p|0;d[i]=((x[j]||0)*(1-p+j)+(x[j+1]||0)*(p-j))*Math.sqrt(r)}});this[k].buffer=b},
+ // the next take that is neither on the shelf nor being struck: its name there, and what foley is asked for
+ want(){const pk=this.pk_?this.pk_.id:'',have=k=>(this.shelf.get(k)||[]).length+this.out.filter(x=>x===k).length;
+  for(let t=1;t<6;t++)for(const[g,n,V,N]of STOCK){if(t>N||g&&!S.snd[g])continue;
+   if(!g||n==='vents'){if(!this.shelf.has(n)&&!this.out.includes(n))return{k:n,W:g?[['vent',7.3,3],['vent',11.9,8]]:[[n]]};continue}
+   for(let s=0;s<V;s++){const p=RUN.has(n)?pk:'';if(have(n+s+p)<t)return{k:n+s+p,W:[[n,s,p,t+1]]}}}
+  // all there: keep the takes of the pack in use and of the last one tried
+  for(const k of this.shelf.keys())if(/sp0\d$/.test(k)&&!k.endsWith(pk||'-')&&!k.endsWith(this.last))this.shelf.delete(k);if(!this.out.length)this.spare.clear();return null},
+ // A worker does the striking, run from the text of foley() itself: no sound waits for the page to finish drawing, and no
+ // drawing waits for a sound. Three looks without an answer, or an error, and it is let go
+ hire(){
+  const w=new Worker(URL.createObjectURL(new Blob([foley+`
+const F=foley();
+onmessage=({data:{k,W}})=>{
+ const K=W.map(a=>F.done(F.work(...a))).map(({sr,c})=>({sr,c}));
+ postMessage({k,K},K.flatMap(x=>x.c.map(y=>y.buffer)));
+}`],{type:'text/javascript'})));
+  w.onmessage=({data:J})=>{if(w!==this.hand)return;this.still=0;this.out.splice(this.out.indexOf(J.k),1);this.put(J);this.brew()};
+  w.onerror=w.onmessageerror=e=>{if(e.preventDefault)e.preventDefault();this.fire(w)};
+  return w},
+ fire(w){if(w!==this.hand)return;this.hand=null;this.out=[];w.terminate();this.brew()},
+ look(w){setTimeout(()=>{if(w!==this.hand||!this.out.length)return;if(++this.still>2)this.fire(w);else this.look(w)},1100)},
+ // see to it that the next takes are struck: by the worker, four asked for at a time, or where a page may not have one in
+ // its idle moments, a few milliseconds each
+ brew(){
+  if(!this.hired){this.hired=true;try{this.hand=this.hire()}catch(e){}}
+  const w=this.hand;if(w){const n=this.out.length;for(let J;this.out.length<4&&(J=this.want());){this.out.push(J.k);w.postMessage(J)}if(!n&&this.out.length){this.still=0;this.look(w)}return}
+  if(this.busy)return;this.busy=true;const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:120}):f=>setTimeout(()=>f({timeRemaining:()=>6}),30);
+  const go=d=>{const t=performance.now(),e=d.didTimeout?8:Math.max(2,Math.min(8,d.timeRemaining()));let l;while((l=e-(performance.now()-t))>0){if(!this.job){const J=this.want();if(!J){this.busy=false;return}this.job={k:J.k,K:J.W.map(a=>FOLEY.work(...a))}}if(this.job.K.every(K=>K.step(Math.max(.5,l)))){this.put(this.job);this.job=null}}idle(go)};idle(go)},
+ put({k,K}){if(k==='near'||k==='far'){this.shelf.set(k,K[0]);if(this.c)this.room(k,K[0])}else if(k==='vents'){this.shelf.set(k,K);this.vents=K.map(x=>this.buf(x))}else{const L=this.shelf.get(k)||[];L.push(K[0]);this.shelf.set(k,L)}},
+ // Never the same take twice running. When none is there yet, a short thing is struck on the spot; for a long one the page
+ // would stand still, so under a pack the plain one answers, or else a sketch of it
+ take(n,s){const p=this.pk_&&RUN.has(n)?this.pk_.id:'',k=n+s+p,T=FOLEY.THINGS[n];let L=this.shelf.get(k);
+  if(!L){if(T.sec*T.ch<.7)this.put({k,K:[FOLEY.make(n,s,p,1)]});else if(!(p&&this.shelf.has(n+s))&&!this.spare.has(k))this.spare.set(k,[FOLEY.make(n,s,p,1,1)]);L=this.shelf.get(k)||this.spare.get(k)||this.shelf.get(n+s);this.brew()}
   let i=Math.random()*L.length|0;if(L.length>1&&i===L.i)i=(i+1)%L.length;L.i=i;return this.buf(L[i])},
  // s variant, g level, p left or right, at seconds from now, near and far how much of each room, max how many may sound at once
  cue(n,{s=0,g=1,p=0,at=0,near=.15,far=0,max=3}={}){
@@ -2426,7 +2475,7 @@ const SND={
  nav(){this.cue('nav',{near:.18,max:2})},
  open(){this.cue('open',{near:.2,max:2})},
  close(){this.cue('close',{near:.2,max:2})},
- toggle(on){this.cue(on?'baton':'batoff',{g:on?1.1:.95,max:2})},
+ toggle(on){this.cue(on?'baton':'batoff',{g:on?1.18:.9,max:2})},
  level(n){this.cue('level',{s:Math.max(1,Math.min(5,n|0))-1,near:.2,max:2})},
  pick(i){this.cue('pick',{s:i<0?Math.random()*5|0:i%5})},
  deny(){this.cue('deny',{max:1})},
@@ -2444,33 +2493,33 @@ const SND={
  crack(r){this.cue('crack',{s:Math.max(0,Math.min(4,r|0)),near:.22});if(r>=3)this.cue('gong',{at:.03,g:.62,far:.2});this.buzz(r>=3?[90,40,140]:[60,30,60])},
  tierup(){this.cue('bolt',{near:.22});[.15,.29,.44].forEach((t,i)=>this.cue('bell',{s:i,at:t+.02*Math.random(),g:.72+.1*i,p:-.3+.3*i,far:.1,max:6}))},
  feat(){this.cue('bowl',{g:.9,far:.16});this.cue('tree',{at:.42,g:.9,far:.12})},
- milestone(){this.cue('bell',{s:2,g:.8,far:.08,max:6});this.cue('bell',{s:2,at:.235,g:1,far:.08,max:6})},
+ milestone(){this.cue('bell',{s:3,g:.8,far:.08,max:6});this.cue('bell',{s:3,at:.235,g:1,far:.08,max:6})},
  // the workout
- count(n){this.cue('block',{s:n===1?1:0,near:.28});this.buzz(30)},
- go(){this.cue('ring',{g:.88,near:.2,far:.1});this.cue('bigdrum',{g:.72,near:.2,far:.08});this.buzz([60,40,60])},
+ count(n){this.cue('block',{s:n===1?1:0,g:1.2,near:.28});this.buzz(30)},
+ go(){this.cue('ring',{g:.86,near:.2,far:.1});this.cue('bigdrum',{g:.7,near:.2,far:.08});this.buzz([60,40,60])},
  rest(){this.cue('rest',{far:.16,max:1})},
  easy(){this.cue('slit',{s:0,near:.22});this.cue('slit',{s:1,at:.19,near:.22})},
- swap(R){const a=R?-.85:.85;this.cue('clack',{s:0,p:a,near:.2,max:4});this.cue('swish',{s:R?0:1,at:.02});this.cue('clack',{s:1,p:-a,at:.18,near:.2,max:4});this.buzz([40,60,40])},
- ten(){[0,.17,.34].forEach(t=>this.cue('clapper',{at:t+(t&&.012*Math.random()),near:.28,max:6}))},
- ptick(){this.cue('metro',{s:2,g:.62,near:.15})},
- pace(h){this.cue('metro',{s:h?0:1,g:h?1.3:.95,near:.18})},
+ swap(R){const a=R?-.85:.85;this.cue('clack',{s:0,p:a,g:1.15,near:.2,max:4});this.cue('swish',{s:R?0:1,at:.02});this.cue('clack',{s:1,p:-a,at:.18,g:1.15,near:.2,max:4});this.buzz([40,60,40])},
+ ten(){[0,.17,.34].forEach(t=>this.cue('clapper',{at:t+(t&&.012*Math.random()),g:1.2,near:.28,max:6}))},
+ ptick(){this.cue('metro',{s:2,g:.48,near:.15})},
+ pace(h){this.cue('metro',{s:h?0:1,g:h?1.5:1.15,near:.18})},
  block(){[2,1,0].forEach((s,i)=>this.cue('tube',{s,at:i*.36,g:.8,p:-.25+.25*i,far:.12,max:6}));this.cue('glug',{at:1.15,near:.22})},
- finish(){[0,.33,.65].forEach(t=>this.cue('ring',{at:t,g:.8,near:.2,far:.12,max:5}));this.cue('gong',{at:1.1,far:.18});this.cue('timpani',{at:1.1,g:.75,near:.2,far:.14});this.cue('timpani',{at:.98,g:.4,far:.14});this.buzz([80,60,160])},
+ finish(){[0,.33,.65].forEach(t=>this.cue('ring',{at:t,g:.8,near:.2,far:.12,max:5}));this.cue('gong',{at:1.1,g:.85,far:.18});this.cue('timpani',{at:1.1,g:.55,near:.2,far:.14});this.cue('timpani',{at:.98,g:.32,far:.14});this.buzz([80,60,160])},
  pause(){this.cue('leverdn',{near:.22})},
  resume(){this.cue('leverup',{near:.22})},
  cleared(){this.cue('cleared',{near:.2});this.buzz([30,40,30])},
  // the air of the deck: two loops that never fall in step, and now and then something far away
  wind(level,cut,gap){const c=this.c,g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;f.Q.value=.4;g.gain.value=.0001;g.gain.setTargetAtTime(level,c.currentTime,1.4);f.connect(g).connect(this.m);const W={g,f,src:[],rate:1,t:0,w:0,off:false};
-  const run=()=>{if(W.off)return;if(!this.vents){W.w=setTimeout(run,250);return}this.vents.forEach((b,i)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;s.k=i?.87:1;s.playbackRate.value=s.k*W.rate;s.connect(f);s.start(0,Math.random()*b.duration);W.src.push(s)})};
+  const run=()=>{if(W.off)return;if(!this.vents){this.brew();W.w=setTimeout(run,250);return}this.vents.forEach((b,i)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;s.k=i?.87:1;s.playbackRate.value=s.k*W.rate;s.connect(f);s.start(0,Math.random()*b.duration);W.src.push(s)})};
   const now=()=>{W.t=setTimeout(()=>{if(W.off)return;if(!P&&performance.now()-this.act>24e4){this.menuStop();return}if(this.on&&S.snd.amb){const r=Math.random(),p=Math.random()*1.6-.8;if(r<.5)this.cue('drip',{g:.2+.25*Math.random(),p,near:.1,far:.3});else if(r<.92)this.cue('clank',{s:r<.72?0:1,g:.1+.14*Math.random(),p,near:0,far:.45});else if(!P)this.cue('bowl',{g:.06,p,near:0,far:.4})}now()},gap*(.5+1.3*Math.random()))};
   run();now();return W},
  calm(W,k,s){W.off=true;clearTimeout(W.t);clearTimeout(W.w);const t=this.c.currentTime;W.g.gain.cancelScheduledValues(t);W.g.gain.setTargetAtTime(.0001,t,k);setTimeout(()=>{try{W.src.forEach(x=>x.stop());W.g.disconnect()}catch(e){}},s)},
- menuStart(){if(!this.on||!S.snd.amb||this.men||this.amb||document.visibilityState==='hidden'||P||!$('lift').hidden||performance.now()-this.act>24e4)return;this.men=this.wind(.115,1100,11e3)},
+ menuStart(){if(!this.on||!S.snd.amb||this.men||this.amb||document.visibilityState==='hidden'||P||!$('lift').hidden||performance.now()-this.act>24e4)return;this.men=this.wind(.1,1100,11e3)},
  menuStop(fast){const M=this.men;if(!M)return;this.men=null;this.calm(M,fast?.1:.5,fast?500:2600)},
- ambStart(){this.menuStop();if(!this.c||!S.snd.amb||this.amb)return;this.amb=this.wind(.115,1300,19e3)},
+ ambStart(){this.menuStop();if(!this.c||!S.snd.amb||this.amb)return;this.amb=this.wind(.1,1300,19e3)},
  // the fans run faster while you work and settle while you rest
  ambMode(m){const a=this.amb;if(!a)return;const t=this.c.currentTime,W=m==='work',R=m==='rest'||m==='prep';a.rate=W?1.34:R?.84:1;for(const s of a.src)s.playbackRate.setTargetAtTime(s.k*a.rate,t,W?.7:1.3);
-  a.f.frequency.setTargetAtTime(W?3400:R?760:1300,t,.8);a.g.gain.setTargetAtTime(S.snd.amb?(W?.13:.105):.0001,t,.8)},
+  a.f.frequency.setTargetAtTime(W?3400:R?760:1300,t,.8);a.g.gain.setTargetAtTime(S.snd.amb?(W?.112:.09):.0001,t,.8)},
  ambStop(){const a=this.amb;if(!a){setTimeout(()=>this.menuStart(),2600);return}this.amb=null;this.calm(a,.3,1500);setTimeout(()=>this.menuStart(),6500)}
 };
 {const gate=(ks,f,raw)=>ks.forEach(k=>{const fn=SND[k];SND[k]=function(...a){if(!f()||!SND.on)return;if(!raw)return fn.apply(SND,a);const q=SND.pk;SND.pk=null;try{return fn.apply(SND,a)}finally{SND.pk=q}}});

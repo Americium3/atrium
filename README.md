@@ -396,9 +396,10 @@ Its sounds are made in the page, and there is no recording among them. The
 block between `foley:begin` and `foley:end` in the page's script describes
 some fifty things (a hardwood block, a ring bell, a rail, a gong) by the
 frequencies they really ring at and how long each one lasts, and how each is
-struck, rubbed or blown. The page works the sounds out while it is idle, a few
-takes of each, so the same key pressed twice is two presses. `SND`, just below
-it, says which things answer which moment and how loud.
+struck, rubbed or blown. A worker started from that same text strikes a few
+takes of each ahead of time, so the same key pressed twice is two presses.
+Where a page may not start a worker, it does the work itself in its idle
+moments. `SND`, just below, says which things answer which moment and how loud.
 
 That block touches no DOM and no WebAudio, so it can be run and measured
 without a browser:
