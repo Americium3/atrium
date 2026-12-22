@@ -4557,31 +4557,35 @@ mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float gr(float d,float w){return S(w,0.,abs(d));}
 vec3 hd(vec3 p){p.y+=1.1;p.yz=rot(pit)*p.yz;p.xz=rot(yaw)*p.xz;p.y-=1.1;return p;}
 // x: distance, y: what it is. 1 shell, 2 glass, 3 rubber, 4 the lamps in it, 5 shell of the body
+// Most of what is asked is far from most of the parts. Each is worked out only where a ball or a plane around it is nearer
+// than what has been found so far, which changes nothing in the picture and halves the work
 vec2 mp(vec3 w){
- vec3 p=hd(w),q=p;q.x=abs(q.x);vec2 r;
+ vec3 p=hd(w),q=p;q.x=abs(q.x);vec2 r=vec2(length(p-vec3(0,.07,-.06))-1.25,1);
+ if(r.x<.5){
  // the shell of the head
  float k=ell(q-vec3(0,.36,-.12),vec3(.77,.80,.96)),j=ell(q-vec3(0,-.30,.16),vec3(.55,.70,.64)),c=ell(q-vec3(0,-.80,.44),vec3(.25,.19,.24)),d=smin(smin(k,j,.34),c,.22);
  d=smin(d,ell(q-vec3(0,-.02,-.42),vec3(.56,.62,.52)),.25);d=smin(d,box(q-vec3(0,-.30,.52),vec3(.075,.16,.20),.07),.16);
  d=smin(d,ell(q-vec3(.47,-.12,.36),vec3(.2,.13,.3)),.16);
  // where its plates meet
- float cor=q.z+.16+.32*(q.y-.4)*(q.y-.4),jaw=q.y+.30-.42*(q.z-.2),mid=q.x;
+ if(d<.06){float cor=q.z+.16+.32*(q.y-.4)*(q.y-.4),jaw=q.y+.30-.42*(q.z-.2),mid=q.x;
  float g=gr(cor,.013)*S(-.42,-.36,q.y)+gr(q.y+.52-.5*(q.z+.3),.011)*S(-.12,-.2,q.z)+gr(jaw,.012)*S(-.1,-.04,q.x-.12)*S(.75,.7,q.z)+gr(mid,.009)*S(.62,.66,q.y+.25*q.z)+gr(length(q.yz-vec2(.86,.30))-.13,.009)*S(.1,.2,q.y);
- d+=.02*g;
+ d+=.02*g;}
  // the bed of the glass, and the glass
- float band=box(q-vec3(0,.10+.05*q.x*q.x,.62),vec3(.95,.215,.72),.17),bed=max(d-.03,-(band-.03));
- d=max(d,-(band-.022));
- float gl=max(smin(ell(q-vec3(0,.10,-.02),vec3(.735,.60,.95)),ell(q-vec3(0,.12,.10),vec3(.62,.44,.90)),.2),band);
- r=vec2(d,1);if(gl<r.x)r=vec2(gl,2);
- float inn=max(ell(q-vec3(0,.06,-.06),vec3(.66,.55,.86)),band-.06);if(inn<r.x)r=vec2(inn,3);
+ float band=box(q-vec3(0,.10+.05*q.x*q.x,.62),vec3(.95,.215,.72),.17);
+ d=max(d,-(band-.022));r=vec2(d,1);
+ if(band-.06<r.x){float gl=max(smin(ell(q-vec3(0,.10,-.02),vec3(.735,.60,.95)),ell(q-vec3(0,.12,.10),vec3(.62,.44,.90)),.2),band);
+ if(gl<r.x)r=vec2(gl,2);
+ float inn=max(ell(q-vec3(0,.06,-.06),vec3(.66,.55,.86)),band-.06);if(inn<r.x)r=vec2(inn,3);}
  // what it breathes through
- vec3 m=q-vec3(0,-.60,.70);m.yz=rot(-.22)*m.yz;float mo=box(m,vec3(.20,.115,.10),.05);mo=max(mo,-box(m-vec3(0,0,.1),vec3(.15,.075,.05),.02));if(mo<r.x)r=vec2(mo,3);
- float sl=box(vec3(q.x,mod(m.y+.018,.036)-.018,m.z-.045),vec3(.145,.008,.03),.006);if(abs(m.y)<.066&&sl<r.x)r=vec2(sl,1);
+ vec3 m=q-vec3(0,-.60,.70);if(length(m)-.27<r.x){m.yz=rot(-.22)*m.yz;float mo=box(m,vec3(.20,.115,.10),.05);mo=max(mo,-box(m-vec3(0,0,.1),vec3(.15,.075,.05),.02));if(mo<r.x)r=vec2(mo,3);
+ float sl=box(vec3(q.x,mod(m.y+.018,.036)-.018,m.z-.045),vec3(.145,.008,.03),.006);if(abs(m.y)<.066&&sl<r.x)r=vec2(sl,1);}
  // the ears: a drum, a ring, a lamp
- vec3 e=q-vec3(.735,.02,-.16);float o=cyx(e,.225,.075)-.018;o=max(o,-(cyx(e-vec3(.09,0,0),.165,.05)));if(o<r.x)r=vec2(o,1);
+ vec3 e=q-vec3(.735,.02,-.16);if(length(e)-.3<r.x){float o=cyx(e,.225,.075)-.018;o=max(o,-(cyx(e-vec3(.09,0,0),.165,.05)));if(o<r.x)r=vec2(o,1);
  float e2=cyx(e-vec3(.025,0,0),.15,.03)-.008;e2+=.012*S(.0,.7,sin(atan(e.y,e.z)*12.))*S(.05,.09,length(e.yz));if(e2<r.x)r=vec2(e2,3);
- float e3=cyx(e-vec3(.05,0,0),.05,.022)-.006;if(e3<r.x)r=vec2(e3,4);
- float br=min(cap(q,vec3(.76,-.16,-.02),vec3(.60,-.47,.40),.026),cap(q,vec3(.60,-.47,.40),vec3(.16,-.62,.76),.026));br=min(br,max(cap(q,vec3(.66,-.36,.24),vec3(.585,-.49,.43),.043),.0));if(br<r.x)r=vec2(br,3);
+ float e3=cyx(e-vec3(.05,0,0),.05,.022)-.006;if(e3<r.x)r=vec2(e3,4);}
+ if(q.y+.11<r.x){float br=min(cap(q,vec3(.76,-.16,-.02),vec3(.60,-.47,.40),.026),cap(q,vec3(.60,-.47,.40),vec3(.16,-.62,.76),.026));br=min(br,max(cap(q,vec3(.66,-.36,.24),vec3(.585,-.49,.43),.043),.0));if(br<r.x)r=vec2(br,3);}}
  // the neck does not turn: bellows, and hoses to a collar
+ float un=w.y+.42;if(un>.5)return un<r.x?vec2(un,5):r;
  vec3 n=w-vec3(0,-1.2,-.16);n.z-=-.10*n.y;float nk=length(n.xz)-.37-.018*sin(w.y*46.)-.05*S(-.2,-.75,n.y);nk=max(nk*.8,abs(n.y)-.72);if(nk<r.x)r=vec2(nk,3);
  vec3 a=w;a.x=abs(a.x);float hs=min(cap(a,vec3(.36,-.62,.18),vec3(.44,-1.62,.24),.055),cap(a,vec3(.42,-.66,-.32),vec3(.58,-1.66,-.30),.07));hs+=.006*sin(w.y*90.);if(hs<r.x)r=vec2(hs,3);
  vec3 t=w-vec3(0,-1.72,-.06);t.y+=.16*t.z;float cl=length(vec2(length(t.xz*vec2(1,1.06))-.66,t.y*.72))-.135;cl+=.016*gr(t.y-.02,.012)+.014*gr(abs(atan(t.x,t.z))-.62,.02);
@@ -4714,15 +4718,20 @@ function openShow(b,off,still){
  const end=e=>{if(done)return;done=true;if(e)SND.hush('intro');removeEventListener('pointerdown',end,true);removeEventListener('keydown',end,true);removeEventListener('resize',size);off()};
  addEventListener('pointerdown',end,true);addEventListener('keydown',end,true);addEventListener('resize',size);setTimeout(end,6500);
  const draw=s=>{const[o,q]=SHOW.at(s,cv.width,cv.height);g.draw(o,{...q,cell:cv._c})};
+ // The close shot costs most. It is drawn once to wake the chip and once more against the clock: a strong one then gets every
+ // point of the picture, a weak one as many as it can keep moving, and where even that crawls the still opening is better
+ const px=new Uint8Array(4),cost=()=>{const q=performance.now();draw(.7);g.G.readPixels(0,0,1,1,g.G.RGBA,g.G.UNSIGNED_BYTE,px);return performance.now()-q};
+ const fits=()=>{cost();const c=cost();if(c<7&&!PHONE)k=1;else if(c>24)k=Math.max(.3,k*Math.sqrt(18/(c-6)));else return true;g.scale(k);return cost()<90};
+ const pass=()=>{if(!done){done=true;removeEventListener('pointerdown',end,true);removeEventListener('keydown',end,true);removeEventListener('resize',size);still()}};
  const tick=now=>{
   if(!b.isConnected){g.free();return}
-  if(g.dead||!t0&&now-b0>3000){if(!done){done=true;removeEventListener('pointerdown',end,true);removeEventListener('keydown',end,true);still()}return}
+  if(g.dead||!t0&&now-b0>3000){pass();return}
   requestAnimationFrame(tick);
-  if(!t0){if(warm){t0=now;b.classList.add('on');SND.intro()}else if(g.ready()&&(now-b0>900||fonts&&SND.filmed())){warm=1;draw(0)}return}
+  if(!t0){if(warm){t0=now;b.classList.add('on');SND.intro()}else if(g.ready()&&(now-b0>900||fonts&&SND.filmed())){warm=1;if(!fits()){pass();return}draw(0)}return}
   const s=(now-t0)/1000,c=SHOW.cuts.filter(x=>x<=s).length-1;if(c!==shot){shot=c;b.dataset.shot=c}
   if(s<1.1)$('bcur').textContent=String(Math.min(100,Math.max(0,(s-.2)*128)|0)).padStart(3,'0');
   // too slow for this chip: fewer points in the picture, the print over it stays sharp
-  if(last){sum+=now-last;if(++n===8){if(sum/n>21&&k>.3){k*=.74;g.scale(k)}n=sum=0}}last=now;
+  if(last){sum+=now-last;if(++n===8){if(sum/n>38&&k>.3){k*=.74;g.scale(k)}n=sum=0}}last=now;
   draw(Math.min(s,SHOW.end+.6));if(s>=SHOW.end)end()};
  requestAnimationFrame(tick);
 }
