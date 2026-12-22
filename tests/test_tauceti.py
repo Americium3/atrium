@@ -5,6 +5,7 @@ and that the page and the hub merge two copies the same way.
 """
 import asyncio
 import json
+import logging
 import random
 import re
 import subprocess
@@ -102,6 +103,16 @@ def test_the_page_plans_the_same_week():
 
 
 def test_the_book_never_loses_a_session():
+    # server.py logs to the hub's own hub.log from the moment it is imported.
+    # The log broken below on purpose is not news for whoever reads that.
+    logging.disable(logging.CRITICAL)
+    try:
+        _a_book_through_its_troubles()
+    finally:
+        logging.disable(logging.NOTSET)
+
+
+def _a_book_through_its_troubles():
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp) / "tauceti"
         now = datetime.now()
