@@ -8,7 +8,7 @@
      live      {how}                       the hall stands, once per load
      layout    {}                          the stage was solved again
      throw     {beat, to}                  pull, break, make, seat, releaf, landed
-     gate      {beat, el, id, state}       enter, leave, press, open, dark, state
+     gate      {beat, el, id, state}       enter, leave, press, open, close, dark, state
      ledger    {beat, el, n}               open, close, dwell, still, read, stamp, chip, drop
      prefs     {beat, pref, value}         open, close, set
      theme     {to, x, y}                  the iris opens, from the control pressed

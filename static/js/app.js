@@ -1705,13 +1705,32 @@ function gateClick(e, a, svc) {
   a.classList.add('opening');
   say('gate', { beat: 'open', el: a, id: svc.id });
   setTimeout(function () { a.classList.remove('flash'); }, 180);
-  // The tabs fly within the flash; they fall back once the new tab has the
-  // reader, so the house is closed again when they come back to the hall.
-  setTimeout(function () { a.classList.remove('opening'); }, 1600);
+  // The house stays open until the reader is back to see it close: the new
+  // tab hides the hall, and the curtain falls as the hall comes into view
+  // again. A tab that never covers it (another window) closes it on time.
+  if (a._unwatch) a._unwatch();
+  var shutT = 0;
+  var shut = function () {
+    a._unwatch();
+    a.classList.remove('opening');
+    say('gate', { beat: 'close', el: a, id: svc.id });
+  };
+  var back = function () {
+    clearTimeout(shutT);
+    if (document.visibilityState === 'visible') shutT = setTimeout(shut, 180);
+  };
+  a._unwatch = function () {
+    clearTimeout(shutT);
+    document.removeEventListener('visibilitychange', back);
+  };
+  shutT = setTimeout(shut, 1600);
+  document.addEventListener('visibilitychange', back);
   setTimeout(function () {
     // Named window: each service reuses one tab instead of littering.
+    // The curtain is let fly first: at 150ms the new tab covered it. This is
+    // far inside the seconds a browser lets a press open a window for.
     window.open(svc.url, 'atrium-' + svc.id);
-  }, 150);
+  }, root.dataset.motion === 'reduced' ? 150 : 420);
 }
 
 /* Triptych stage: slots computed from the registry so future services
@@ -3831,45 +3850,6 @@ if (window.MutationObserver) {
   new MutationObserver(function () { fitCases(); })
     .observe(root, { attributes: true, attributeFilter: ['data-ui', 'lang'] });
 }
-
-/* Pointer parallax: one rAF writer. It writes each gate shell's transform
-   directly. It used to write two custom properties on #stage for the shells
-   to read through calc(), but a custom property inherits, so every frame
-   invalidated style for the whole stage subtree: at 3440 the median frame
-   during a pointer sweep was 83ms. Gated on fine pointers, live
-   reduced-motion (the CSS kill-switch can't stop rAF-written transforms),
-   visibility, and the entrance having finished. */
-(function () {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
-  function write() {
-    var t = 'rotateY(' + (cx * 5).toFixed(3) + 'deg) rotateX(' + (cy * -3).toFixed(3) + 'deg)';
-    var shells = document.querySelectorAll('#gates .g-shell');
-    for (var i = 0; i < shells.length; i++) shells[i].style.transform = t;
-  }
-  function frame() {
-    raf = null;
-    if (root.dataset.motion === 'reduced') {
-      if (cx || cy) { cx = 0; cy = 0; write(); }
-      return;
-    }
-    cx += (tx - cx) * 0.1;
-    cy += (ty - cy) * 0.1;
-    write();
-    if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) schedule();
-  }
-  function schedule() { if (!raf) raf = requestAnimationFrame(frame); }
-  window.addEventListener('pointermove', function (e) {
-    if (root.dataset.entered !== 'yes') return;   // let the entrance land
-    tx = (e.clientX / window.innerWidth - 0.5) * 2;
-    ty = (e.clientY / window.innerHeight - 0.5) * 2;
-    schedule();
-  }, { passive: true });
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') schedule();
-    else if (raf) { cancelAnimationFrame(raf); raf = null; }
-  });
-})();
 
 /* ========================================================================
    Mode lever — re-lights the hall; never touches the Ledger (R11)
