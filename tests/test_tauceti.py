@@ -283,17 +283,18 @@ def test_the_app_goes_by_one_name():
     assert "quiet-hiit" not in page
 
 
-def _sounds(js: str):
+def _sounds(js: str, agent: str = ""):
     """The page's sound block (FOLEY, what is struck, and SND, what the page
     calls) under node, with `js` after it to print one JSON answer."""
     page = PAGE.read_text(encoding="utf-8")
     i = page.index("/* foley:begin */")
     block = page[i:page.index("SND.brew();\n", i)]
     stubs = """
-const S={snd:{vol:.8,ui:true,fx:true,pace:true,amb:true,voice:true}},P=null,$=()=>({hidden:true}),innerWidth=1200;
+const S={snd:{vol:.8,ui:true,fx:true,pace:true,amb:true,sil:true,voice:true}},P=null,els={},$=i=>els[i]=els[i]||{hidden:true},$t=x=>x,innerWidth=1200;
+const navigator={userAgent:AGENT,maxTouchPoints:5,audioSession:{type:'auto'}};
 const requestIdleCallback=f=>setTimeout(()=>f({timeRemaining:()=>12}),1),window={requestIdleCallback},document={visibilityState:'visible'};
 """
-    out = subprocess.run(["node", "-"], input=stubs + block + js, capture_output=True,
+    out = subprocess.run(["node", "-"], input=stubs.replace("AGENT", json.dumps(agent)) + block + js, capture_output=True,
                          text=True, encoding="utf-8", timeout=180)
     assert out.returncode == 0, out.stderr[-2000:]
     return json.loads(out.stdout)
@@ -372,6 +373,69 @@ wait();
         got = _sounds(js.replace("HOW", json.dumps(how)))
         assert got == {"used": used, "n0": 0, "still": still, "sketch": True, "keys": shelf,
                        "clicks": 2, "finite": True}, how
+
+
+IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15"
+
+# A context as an iPhone gives it: it starts only in a press, takes a moment,
+# and can be `interrupted`. An audio element, which plays in a press too.
+FAKES = """
+const log=[],ctxs=[];let pressed=false,deaf=false;
+const node=()=>({gain:{value:0,setTargetAtTime(){},cancelScheduledValues(){}},pan:{},frequency:{},Q:{},playbackRate:{setTargetAtTime(){}},threshold:{},knee:{},ratio:{},attack:{},release:{},connect(n){return n},disconnect(){},stop(){}});
+window.AudioContext=class{constructor(){this.state='suspended';this.free=false;this.sampleRate=48000;this.t0=Date.now();this.destination=node();ctxs.push(this);
+   for(const k of['createGain','createDynamicsCompressor','createConvolver','createBiquadFilter','createStereoPanner'])this[k]=node}
+  get currentTime(){return(Date.now()-this.t0)/1000}
+  createBufferSource(){return Object.assign(node(),{start(){log.push(this.buffer.thing)}})}
+  createBuffer(){return{getChannelData:()=>new Float32Array(9)}}
+  set(s){this.state=s;if(this.onstatechange)this.onstatechange()}
+  resume(){if(pressed)this.free=true;if(!this.free||deaf||this.held)return new Promise(()=>{});return new Promise(r=>setTimeout(()=>{this.set('running');r()},80))}
+  close(){this.state='closed';return Promise.resolve()}};
+const audio={paused:true,setAttribute(){},play(){if(!pressed&&!this.ok)return Promise.reject(Object.assign(new Error,{name:'NotAllowedError'}));this.ok=true;this.paused=false;return Promise.resolve()},pause(){this.paused=true}};
+document.createElement=()=>audio;
+SND.brew=()=>{};SND.take=n=>({thing:n});SND.menuStart=()=>{};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),heard=()=>log.splice(0).join(' '),press=f=>{pressed=true;SND.init();if(f)f();pressed=false};
+"""
+
+
+def test_the_first_press_is_heard_and_an_iphone_counts_it_as_media():
+    """What the owner met on the phone (2026-12-22): the voice spoke and every
+    cue was silent. Silent Mode mutes Web Audio unless a media element plays,
+    and the first press fell into the moment the context takes to start."""
+    js = FAKES + """
+(async()=>{const o={};
+ SND.go();o.before=heard();
+ press(()=>SND.go());o.atonce=heard();await wait(200);o.first=heard();
+ o.silence=[audio.paused,audio.loop,!audio.muted,(audio.src||'').slice(0,22),(audio.src||'').length>1e5];o.session=navigator.audioSession.type;o.says=$('sstat').textContent;
+ // no sound while another app has the speaker, and what waited too long is let go
+ ctxs[0].held=true;ctxs[0].set('interrupted');SND.count(3);await wait(1200);o.taken=heard();
+ ctxs[0].held=false;SND.count(2);await wait(500);SND.count(1);await wait(200);o.back=heard();
+ S.snd.sil=false;press();o.off=[audio.paused,navigator.audioSession.type];
+ console.log(JSON.stringify(o));process.exit()})();
+"""
+    got = _sounds(js, IPHONE)
+    assert got["before"] == "" and got["atonce"] == ""
+    assert got["first"] == "ring bigdrum"
+    assert got["silence"] == [False, True, True, "data:audio/wav;base64,", True]
+    assert got["session"] == "playback" and got["says"] == "Sound is on, in Silent Mode too."
+    assert got["taken"] == "" and got["back"] == "block block"
+    assert got["off"] == [True, "auto"]
+    # elsewhere nothing of the kind is needed, and no element is made
+    got = _sounds(js, "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+    assert got["first"] == "ring bigdrum" and got["session"] == "auto"
+    assert got["silence"][0] is True and got["says"] == "Sound is on."
+
+
+def test_the_page_says_when_sound_does_not_start():
+    """A cue that cannot be heard must be seen: a line comes up, and a press on
+    it builds the context anew."""
+    got = _sounds(FAKES + """
+(async()=>{const o={};
+ deaf=true;press(()=>SND.go());await wait(600);o.early=$('nosnd').hidden;await wait(1400);o.shown=!$('nosnd').hidden&&$('nosnd').textContent;o.silent=heard();
+ deaf=false;press(()=>SND.go());await wait(200);o.then=[ctxs.length,ctxs[0].state,heard(),$('nosnd').hidden];
+ console.log(JSON.stringify(o));process.exit()})();
+""", IPHONE)
+    assert got == {"early": True, "shown": "Sound has not started. Tap here.", "silent": "",
+                   "then": [2, "closed", "ring bigdrum", True]}
 
 
 if __name__ == "__main__":

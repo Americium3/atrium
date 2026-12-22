@@ -1784,6 +1784,9 @@ same breath. So every sound is a thing with a body, and these hold:
 - A sound pack changes what the things are made of or what they are heard
   through (glass, an old 8-bit board, the comms, worn tape), never which thing
   answers.
+- A workout is steered by ear, so silence is a fault. The cues play in an
+  iPhone's Silent Mode as the voice does. If sound cannot start, one violet
+  button above the controls says so, and a press on it tries again.
 
 ## Mode lever (R11)
 
