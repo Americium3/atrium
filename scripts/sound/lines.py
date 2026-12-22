@@ -31,5 +31,5 @@ if __name__=='__main__':
         if len(sys.argv)<3 or re.search(sys.argv[2],n): G.setdefault(n,[]).append(look(yard.load(p)))
     print('%-14s %7s %7s %7s %7s %7s'%('sound','line ms','at Hz','block','haze','later'))
     for n,v in G.items():
-        if n=='echo': continue
+        if n in('near','echo'): continue
         v=np.array(v); i=int(np.argsort(v[:,0])[len(v)//2]); print('%-14s %7.0f %7.0f %7.1f %7.0f %7.0f'%(n,np.median(v[:,0]),v[i,1],np.median(v[:,2]),np.median(v[:,3]),np.nanmedian(v[:,4]) if np.isfinite(v[:,4]).any() else np.nan))

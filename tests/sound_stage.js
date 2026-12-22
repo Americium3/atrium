@@ -55,12 +55,12 @@ module.exports = function stage(set) {
       const c = this, n = new Node();
       n.playbackRate = new Param(1);
       n.start = t => {
-        const at = Math.max(t || 0, c.currentTime), e = { at, ms: c.base + at * 1000, id: n.buffer.id, take: n.buffer.take, buffer: n.buffer, rate: n.playbackRate.value, loop: !!n.loop, gain: 0, hall: 0, pan: 0, end: Infinity };
+        const at = Math.max(t || 0, c.currentTime), e = { asked: now, at, ms: c.base + at * 1000, id: n.buffer.id, take: n.buffer.take, buffer: n.buffer, rate: n.playbackRate.value, loop: !!n.loop, gain: 0, hall: 0, pan: 0, end: Infinity };
         // What reaches the bus and what reaches the hall, whatever hangs between.
         (function walk(m, a, inHall) {
           if (m.pan) e.pan = m.pan.value;
           if (m.kind === 'gain') a *= m.gain.value;
-          if (m.kind === 'hall') { e.hall += a; return; }
+          if (m.kind === 'hall') { e.hall += a; e.tail = m.buffer && m.buffer.id; return; }
           if (!m.to.length || m.frequency) { e.gain += a; return; }
           m.to.forEach(k => walk(k, a));
         })(n, 1);
@@ -98,7 +98,7 @@ module.exports = function stage(set) {
     Motion: { hear: (name, fn) => on('m')(name, fn) }
   };
   const document = { documentElement: S.root, currentScript: { src: 'http://hall/static/js/sound.js?v=1' }, visibilityState: 'visible', addEventListener: on('d'), querySelectorAll: () => hung };
-  const box = Object.assign(window, { window, document, navigator: { userActivation: { isActive: false } }, performance: { now: () => now }, AudioBuffer, setTimeout: later, clearTimeout: cancel, WeakMap, Float32Array, Math: FairMath, console });
+  const box = Object.assign(window, { window, document, navigator: { userActivation: { isActive: false } }, performance: { now: () => now }, AudioBuffer, Date: { now: () => 1.7e12 + now }, setTimeout: later, clearTimeout: cancel, WeakMap, Float32Array, Math: FairMath, console });
   SOUND.runInNewContext(box);
   S.sound = window.Sound;
   S.bells = hung;
@@ -107,7 +107,7 @@ module.exports = function stage(set) {
   S.press = (key = 'pointerdown', counts = true) => { box.navigator.userActivation.isActive = counts; fire('w', key); box.navigator.userActivation.isActive = false; };
   S.hide = yes => { document.visibilityState = yes ? 'hidden' : 'visible'; fire('d', 'visibilitychange'); };
   S.turn = to => { S.root.dataset.sound = to; fire('w', 'atrium:soundchange'); };
-  S.since = ms => S.played.filter(p => p.ms >= ms);
+  S.since = ms => S.played.filter(p => p.asked >= ms);
   S.sounding = (ms = now) => S.played.filter(p => p.ms <= ms && p.end > ms);
   return S;
 };

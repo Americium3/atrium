@@ -69,13 +69,13 @@ def test_every_take_is_sound():
             let peak = 0, sum = 0;
             for (const x of chs) for (const v of x) { if (!Number.isFinite(v)) { bad.push(id + ' is not a number'); break; } peak = Math.max(peak, Math.abs(v)); sum += v * v; }
             if (!sum) bad.push(id + ' is silent');
-            if (id === 'echo') continue;
+            if (/^(near|echo)$/.test(id)) continue;
             if (peak > 0.501) bad.push(id + ' peaks at ' + peak);
             if (!looped && chs.some(x => Math.abs(x[x.length - 1]) > 1e-4)) bad.push(id + ' ends in a click');
             loud.push(Foley.loudness(chs));
             print.add(sum);
           }
-          if (id !== 'echo' && print.size < 3) bad.push(id + ' repeats itself');
+          if (loud.length && print.size < 3) bad.push(id + ' repeats itself');
           if (loud.length && (Math.max(...loud) > -18 || Math.min(...loud) < (/^room/.test(id) ? -72 : -56))) bad.push(id + ' at ' + loud.map(v => v.toFixed(1)));
         }
         say(bad);""")
@@ -83,23 +83,49 @@ def test_every_take_is_sound():
 
 
 @_needs_node
-def test_the_hall_dies_within_its_second():
-    """What the hall sends back falls 45 dB in its first second. A longer echo
-    hangs a haze behind every click and the hand's own sounds lose their edge."""
+def test_the_echoes_die_in_time():
+    """Behind anything in the room the echo is 45 dB down in 0.35 s: a longer
+    tail, however faint, hangs a haze behind every click. Only what rings up in
+    the vault has the whole hall behind it, and that is gone in a second."""
     fall = _node("""
-        const e = Foley.make('echo')[0], win = Foley.rate / 20, power = at => { let s = 0; for (let i = 0; i < win; i++) s += (e[at + i] || 0) ** 2; return 10 * Math.log10(s + 1e-20); };
-        say(power(Math.round(0.05 * Foley.rate)) - power(Math.round(1.0 * Foley.rate)));""")
-    assert fall > 45, f"only {fall:.1f} dB down after a second"
+        const win = Foley.rate / 50, power = (e, at) => { let s = 0; for (let i = 0; i < win; i++) s += (e[Math.round(at * Foley.rate) + i] || 0) ** 2; return 10 * Math.log10(s + 1e-20); };
+        say([['near', 0.35], ['echo', 1]].map(([id, t]) => { const e = Foley.make(id)[0]; return power(e, 0.007) - power(e, t); }));""")
+    assert min(fall) > 45, fall
+    js = (JS / "sound.js").read_text(encoding="utf-8")
+    far = re.findall(r"'([\w.]+)': \{[^}]*far: true", js)
+    assert sorted(far) == ["bell.answer", "bell.enter", "bell.ring", "hour", "live"], far
+
+
+@_needs_node
+def test_a_blow_falls_when_the_thing_lands():
+    """The loudest moment of a take stands where the movement on the page lands:
+    the drawer on its stop, the dater on its pad, the notice on its tacks. The
+    times are read from living-*.js, app.js and the sheets."""
+    lands = {"ledger.open": 260, "ledger.close": 300, "ledger.stamp": 58, "ledger.drop": 260, "prefs.close": 190,
+             "gate.dark": 127, "throw.make": 0, "throw.seat": 0}
+    late = _node("""
+        const lands = %s, out = {}, win = Foley.rate / 200;
+        for (const id in lands) out[id] = [1, 2, 3, 4, 5].map(s => {
+          Foley.sow(s * 104729);
+          const chs = Foley.make(id), e = [];
+          for (let i = 0; i + win <= chs[0].length; i += win) { let p = 0; for (const x of chs) for (let k = 0; k < win; k++) p += x[i + k] ** 2; e.push(p); }
+          return e.indexOf(Math.max(...e)) * 5 - lands[id];
+        }).sort((a, b) => a - b)[2];
+        say(out);""" % json.dumps(lands))
+    off = {k: v for k, v in late.items() if not -10 <= v <= 25}
+    assert not off, f"ms late: {off}"
 
 
 @_needs_node
 def test_every_sound_can_be_had():
     """Whatever the hall can ask for, the foley room can make, and the shelf
-    has it before the first press."""
+    has it before the first press. The doors open once, and theirs is made for
+    a reader who pressed before the hall had landed."""
     out = _node("""
         const S = await lit({ bells: 6 }), names = new Set(Foley.names);
-        say({ unknown: S.asked.filter(id => !names.has(id.split('@')[0])), missing: S.sound.names.filter(n => !S.asked.some(id => id.split('@')[0] === n)), broken: S.sound.state().broken });""")
-    assert out == {"unknown": [], "missing": [], "broken": False}, out
+        const T = stage(); T.press(); await T.run(50); T.land(); T.tell('live', { how: 'landed' }); await T.run(200);
+        say({ live: T.played.map(p => p.id), unknown: S.asked.filter(id => !names.has(id.split('@')[0])), missing: S.sound.names.filter(n => n !== 'live' && !S.asked.some(id => id.split('@')[0] === n)), broken: S.sound.state().broken });""")
+    assert out == {"live": ["live"], "unknown": [], "missing": [], "broken": False}, out
 
 
 @_needs_node
@@ -193,15 +219,17 @@ def test_the_ledgers_cards_answer_in_step():
 
 @_needs_node
 def test_the_arches_stop_when_they_land():
-    """The roll of the arches is cut by their landing, however long they take."""
+    """The roll of the arches is cut by their landing, however long they take,
+    and the creak of the lever by its blades leaving the jaws."""
     out = _node("""
         const S = await lit();
         S.press(); await S.run(20);
         S.tell('throw', { beat: 'releaf' }); await S.run(600);
         const t = S.now(); S.tell('throw', { beat: 'landed' }); await S.run(3000);
-        const roll = S.played.find(p => p.id === 'throw.releaf');
-        say([roll.end - t, S.since(t).map(p => p.id)]);""")
-    assert 0 < out[0] < 250 and out[1] == ["throw.landed"], out
+        const roll = S.played.find(p => p.id === 'throw.releaf'), landed = S.since(t).map(p => p.id), u = S.now();
+        S.tell('throw', { beat: 'pull' }); await S.run(56); S.tell('throw', { beat: 'break', at: 'salon' }); await S.run(900);
+        say([roll.end - t, landed, S.since(u).find(p => p.id === 'throw.pull').end - u]);""")
+    assert 0 < out[0] < 250 and out[1] == ["throw.landed"] and 56 < out[2] < 200, out
 
 
 if __name__ == "__main__":

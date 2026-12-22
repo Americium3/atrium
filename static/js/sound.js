@@ -34,7 +34,7 @@ var errand = null;      // the id the worker is on
 var urgent = [];
 var worker = null;
 var broken = false;     // no worker to be had: a silent house, not a broken one
-var STOCK = ['echo', 'gate.enter', 'hover', 'gate.press', 'gate.open', 'throw.pull', 'throw.break', 'throw.make', 'throw.releaf',
+var STOCK = ['near', 'echo', 'gate.enter', 'hover', 'gate.press', 'gate.open', 'gate.close', 'throw.pull', 'throw.break', 'throw.make', 'throw.releaf',
   'throw.landed', 'throw.seat', 'ledger.open', 'ledger.close', 'prefs.open', 'prefs.close', 'bell.enter', 'ledger.dwell', 'ledger.read',
   'card.tick@0', 'card.tick@1', 'ledger.stamp', 'ledger.chip', 'set.same', 'set.theme', 'set.sound', 'set.motion', 'set.lang', 'set.ui', 'theme.ivory',
   'theme.onyx', 'plate.open', 'plate.close', 'bell.answer', 'bell.ring', 'gate.dark', 'gate.up', 'gate.down', 'ledger.drop', 'sound.on', 'hour'];
@@ -136,10 +136,16 @@ function House(ctx) {
   this.ctx = ctx;
   this.voices = [];
   var bus = this.bus = ctx.createGain();
-  var hall = this.hall = ctx.createConvolver();
-  hall.normalize = false;
-  // Pressed before the echo is made, the first sound is heard without it.
-  (function hang() { var b = has('echo') ? shelf.echo[0] : null; if (b) hall.buffer = b; else { (waits.echo = waits.echo || []).push(hang); order('echo'); } })();
+  // What stands in the room hears its near walls; what rings up in the vault
+  // hears the whole hall. With nothing sent to it a convolver rests.
+  var near = this.near = echo('near'), hall = this.hall = echo('echo');
+  function echo(id) {
+    var v = ctx.createConvolver();
+    v.normalize = false;
+    // Pressed before the echo is made, the first sound is heard without it.
+    (function hang() { if (has(id)) v.buffer = shelf[id][0]; else { (waits[id] = waits[id] || []).push(hang); order(id); } })();
+    return v;
+  }
   // Below 28 Hz there is nothing to hear, only a cone being pushed.
   var floor = ctx.createBiquadFilter();
   floor.type = 'highpass';
@@ -155,6 +161,7 @@ function House(ctx) {
   ceiling.curve = ceilingCurve();
   this.out = ctx.createGain();
   bus.connect(floor);
+  near.connect(floor);
   hall.connect(floor);
   floor.connect(hand);
   hand.connect(ceiling);
@@ -179,14 +186,14 @@ House.prototype.play = function (name, d, x, t) {
     if (s.slight) return null;
     sounding[0].hush(0.03);
   }
-  var v = new Voice(this, x || 0, level(s.db || 0) * near(1, 0.12), s.wet), at = t === undefined ? this.ctx.currentTime + 0.003 : t;
+  var v = new Voice(this, x || 0, level(s.db || 0) * near(1, 0.12), s.wet, s.far), at = t === undefined ? this.ctx.currentTime + 0.003 : t;
   v.lay(b, at, 1, near(1, s.bend === undefined ? 0.012 : s.bend));
   if (s.also) s.also(v, at, d || {});
   return v;
 };
 
 /* ---- a voice: one thing that made a sound, and where it stands ------------- */
-function Voice(house, x, gain, wet) {
+function Voice(house, x, gain, wet, far) {
   var c = this.ctx = house.ctx;
   this.house = house;
   this.x = x;
@@ -199,7 +206,7 @@ function Voice(house, x, gain, wet) {
   this.send.gain.value = wet;
   this.out.connect(house.bus);
   this.out.connect(this.send);
-  this.send.connect(house.hall);
+  this.send.connect(far ? house.hall : house.near);
   house.voices.push(this);
 }
 Voice.prototype.lay = function (buf, t, a, rate, dx) {
@@ -237,34 +244,36 @@ Voice.prototype.hush = function (secs) {
 
 /* ---- the sounds ------------------------------------------------------------
    Each is a take of the same name in foley.js, where the thing that makes it
-   is written down. wet is how much of it the hall hears: what a hand holds is
-   close to the ear, what hangs on a wall is not. gap is the least number of
+   is written down. wet is how much of it the walls hear: what a hand holds is
+   close to the ear, what hangs on a wall is not. far has the whole hall behind
+   it and not only the near walls. gap is the least number of
    ms between two, `as` whom it shares that with, and slight gives way to
    anything else. */
 function bell(kind) { return function (d) { return 'bell.' + kind + '@' + (d.i || 0) % BELLS; }; }
 var SOUNDS = {
   /* the arches */
-  'gate.enter': { wet: 0.14, gap: 90, as: 'hover', slight: true },
-  'gate.press': { wet: 0.1 },
-  'gate.open': { wet: 0.15 },
-  'gate.dark': { wet: 0.14 },
-  'gate.up': { wet: 0.14, gap: 140, as: 'state' },
-  'gate.down': { wet: 0.14, gap: 140, as: 'state' },
+  'gate.enter': { wet: 0.2, gap: 90, as: 'hover', slight: true },
+  'gate.press': { wet: 0.17 },
+  'gate.open': { wet: 0.22 },
+  'gate.close': { wet: 0.22 },
+  'gate.dark': { wet: 0.2 },
+  'gate.up': { wet: 0.2, gap: 140, as: 'state' },
+  'gate.down': { wet: 0.2, gap: 140, as: 'state' },
   /* the lever */
-  'throw.pull': { wet: 0.1 },
-  'throw.break': { wet: 0.11 },
-  'throw.make': { wet: 0.14 },
-  'throw.seat': { wet: 0.11 },
+  'throw.pull': { wet: 0.17 },
+  'throw.break': { wet: 0.18 },
+  'throw.make': { wet: 0.22 },
+  'throw.seat': { wet: 0.18 },
   // Cut short by the landing: the hall knows how long the arches take, this does not.
-  'throw.releaf': { wet: 0.18 },
-  'throw.landed': { wet: 0.18 },
+  'throw.releaf': { wet: 0.25 },
+  'throw.landed': { wet: 0.24 },
   /* the Ledger */
-  'ledger.open': { wet: 0.11 },
-  'ledger.close': { wet: 0.1 },
-  'ledger.drop': { wet: 0.11, gap: 70 },
-  'ledger.dwell': { wet: 0.08, slight: true },
-  'ledger.read': { wet: 0.12, gap: 60 },
-  'ledger.stamp': { wet: 0.1, also: function (v, t, d) {
+  'ledger.open': { wet: 0.18 },
+  'ledger.close': { wet: 0.17 },
+  'ledger.drop': { wet: 0.18, gap: 70 },
+  'ledger.dwell': { wet: 0.15, slight: true },
+  'ledger.read': { wet: 0.18, gap: 60 },
+  'ledger.stamp': { wet: 0.17, also: function (v, t, d) {
     // A card answers 60 ms after its turn in the column. A long column runs
     // faster than ticks can be told apart, so past 60 a second some are let go.
     var step = d.step || 40, n = d.n || 1, gap = Math.max(step, 16), k = Math.ceil(n * step / gap), sharp = shelf['card.tick@0'] || [], dull = shelf['card.tick@1'] || [];
@@ -278,29 +287,29 @@ var SOUNDS = {
     dull.splice(0, 2);
     restock();
   } },
-  'ledger.chip': { wet: 0.08 },
+  'ledger.chip': { wet: 0.15 },
   /* Preferences and the key plate */
-  'prefs.open': { wet: 0.1 },
-  'prefs.close': { wet: 0.1 },
-  'set.theme': { wet: 0.08 },
-  'set.motion': { wet: 0.08 },
-  'set.sound': { wet: 0.08 },
-  'set.lang': { wet: 0.09 },
-  'set.ui': { wet: 0.08 },
-  'set.same': { wet: 0.08 },
-  'sound.on': { wet: 0.2 },
-  'theme.onyx': { wet: 0.15 },
-  'theme.ivory': { wet: 0.16 },
-  'plate.open': { wet: 0.11 },
-  'plate.close': { wet: 0.1 },
+  'prefs.open': { wet: 0.17 },
+  'prefs.close': { wet: 0.18 },
+  'set.theme': { wet: 0.15 },
+  'set.motion': { wet: 0.15 },
+  'set.sound': { wet: 0.15 },
+  'set.lang': { wet: 0.16 },
+  'set.ui': { wet: 0.15 },
+  'set.same': { wet: 0.15 },
+  'sound.on': { wet: 0.22 },
+  'theme.onyx': { wet: 0.22 },
+  'theme.ivory': { wet: 0.22 },
+  'plate.open': { wet: 0.18 },
+  'plate.close': { wet: 0.17 },
   /* the call bells: each hangs in its place and has its own voice */
-  'bell.enter': { of: bell('enter'), wet: 0.22, bend: 0, gap: 90, as: 'hover', slight: true },
-  'bell.ring': { of: bell('ring'), wet: 0.25, bend: 0, gap: 700 },
-  'bell.answer': { of: bell('answer'), wet: 0.25, bend: 0 },
+  'bell.enter': { of: bell('enter'), wet: 0.22, far: true, bend: 0, gap: 90, as: 'hover', slight: true },
+  'bell.ring': { of: bell('ring'), wet: 0.25, far: true, bend: 0, gap: 700 },
+  'bell.answer': { of: bell('answer'), wet: 0.25, far: true, bend: 0 },
   /* the clock, the door, the finger */
-  'hour': { wet: 0.3, bend: 0 },
-  'live': { wet: 0.28 },
-  'hover': { wet: 0.06, gap: 90, as: 'hover', slight: true }
+  'hour': { wet: 0.3, far: true, bend: 0 },
+  'live': { wet: 0.28, far: true },
+  'hover': { wet: 0.12, gap: 90, as: 'hover', slight: true }
 };
 
 /* ---- FULL HOUSE: the room itself --------------------------------------------
@@ -322,8 +331,8 @@ function Room(house, day) {
   me.night = gain(day ? 0 : 1, me.out);
   me.day = gain(day ? 1 : 0, me.out);
   me.clock = gain(1, me.out);
-  var echo = gain(0.5, me.far);
-  me.clock.connect(echo);
+  me.near = gain(0, house.near);
+  me.clock.connect(gain(0.2, me.near));
   function loop(id, rate, x, into, offset) {
     var b = (shelf[id] || [])[0];
     if (!b) {
@@ -385,7 +394,7 @@ Room.prototype.dress = function (day, secs) {
 };
 Room.prototype.fade = function (to, secs) {
   var t = this.ctx.currentTime;
-  [this.out.gain, this.far.gain].forEach(function (g) {
+  [this.out.gain, this.near.gain, this.far.gain].forEach(function (g) {
     g.cancelScheduledValues(t);
     g.setValueAtTime(g.value, t);
     g.linearRampToValueAtTime(to, t + secs);
@@ -430,6 +439,7 @@ function open() {
   try {
     ctx = new AudioContext({ latencyHint: 'interactive', sampleRate: RATE });
     house = new House(ctx);
+    if (!standing) order('live');       // the doors are about to open, and once
   } catch (e) {
     mute = true;        // no device, or the rate refused: a silent house, not a broken one
     if (ctx) ctx.close();
@@ -510,6 +520,7 @@ hear('gate', function (d) {
   if (d.beat === 'enter') play('gate.enter', d, where(d.el));
   else if (d.beat === 'press') play('gate.press', d, where(d.el));
   else if (d.beat === 'open') { play('gate.open', { to: d.el.dataset.wing }, where(d.el)); opened = performance.now(); }
+  else if (d.beat === 'close') play('gate.close', d, where(d.el));
   else if (d.beat === 'dark') play('gate.dark', d, where(d.el));
   else if (d.beat === 'state' && (d.state === 'open' || d.state === 'dark')) {
     // Said from the middle of writing every gate's state. Asking where the
@@ -519,7 +530,7 @@ hear('gate', function (d) {
   }
 });
 
-var rolling = null;
+var rolling = null, pulled = null;
 hear('throw', function (d) {
   if (d.beat === 'releaf') {
     // Without motion the lever is simply over: no beat came before this one,
@@ -532,7 +543,13 @@ hear('throw', function (d) {
     if (rolling) rolling.hush(0.16);
     rolling = null;
     if (!calm()) play('throw.landed', d, 0);
-  } else play('throw.' + d.beat, d, d.at === 'bureau' ? 0.12 : d.at === 'salon' ? -0.12 : 0);
+  } else {
+    // The hinge creaks while the jaws still hold; out of them the arm is free.
+    if (pulled) pulled.hush(0.07);
+    pulled = null;
+    var v = play('throw.' + d.beat, d, d.at === 'bureau' ? 0.12 : d.at === 'salon' ? -0.12 : 0);
+    if (d.beat === 'pull') pulled = v;
+  }
 });
 
 var resting = null;
@@ -635,7 +652,7 @@ window.Sound = {
   names: Object.keys(SOUNDS),
   render: function (name, d, seconds) {
     d = d || {};
-    var s = SOUNDS[name], ids = ['echo'];
+    var s = SOUNDS[name], ids = ['near', 'echo'];
     if (name === 'room') ids = ids.concat(ROOM);
     else ids.push(typeof s.of === 'function' ? s.of(d) : name);
     if (name === 'ledger.stamp') ids.push('card.tick@0', 'card.tick@1');

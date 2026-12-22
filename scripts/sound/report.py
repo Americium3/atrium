@@ -9,12 +9,12 @@ K={'cloth':'cloth stir and sweep (whole file)','rings':'rings, belts, hangers on
    'heavy':'heavy switch, metal in a frame','small':'small switch, toggle','rotary':'rotary knob detent','key':'push key','latch':'latch, catch, clip',
    'wood':'wood knock, door settling','drawer':'drawer (whole file)','card':'card, paper','bell':'small bell','gong':'gong, chime','glass':'glass',
    'clock':'clock tick','ratchet':'ratchet, fine clicks','air':'air, whoosh (whole file)'}
-MAP=[('gate.enter','cloth',None),('gate.press','wood',(0,.1)),('gate.open','rings',(0,.45)),('gate.open','cloth',(.45,.95)),('gate.dark','card',(0,.3)),
+MAP=[('gate.enter','cloth',None),('gate.press','wood',(0,.1)),('gate.open','rings',(0,.3)),('gate.open','cloth',(.36,.95)),('gate.close','rings',(.1,.6)),('gate.close','cloth',(.6,1.1)),('gate.dark','card',(0,.26)),
  ('gate.up','small',(0,.045)),('gate.down','small',(0,.045)),('throw.pull','heavy',(0,.3)),('throw.break','heavy',(.028,.4)),('throw.make','heavy',(0,.068)),
  ('throw.seat','heavy',(0,.4)),('throw.releaf','drawer',None),('throw.landed','wood',(0,.5)),('ledger.open','drawer',(0,.4)),('ledger.open','air',(.4,1.2)),
- ('ledger.close','drawer',(0,.5)),('ledger.drop','heavy',(.08,.4)),('ledger.dwell','ratchet',(0,.1)),('ledger.read','latch',(0,.019)),('ledger.read','glass',(.02,.6)),
+ ('ledger.close','drawer',(0,.5)),('ledger.drop','heavy',(.25,.57)),('ledger.dwell','ratchet',(0,.1)),('ledger.read','latch',(0,.019)),('ledger.read','glass',(.02,.6)),
  ('ledger.stamp','wood',(.05,.38)),('card.tick@0','small',None),('card.tick@1','card',None),('ledger.chip','key',(0,.05)),('prefs.open','latch',(0,.02)),('prefs.open','wood',(.165,.6)),
- ('prefs.close','wood',(.1,.5)),('set.theme','rotary',(.1,.25)),('set.motion','small',(.02,.1)),('set.sound','rotary',(.08,.2)),('set.lang','heavy',(.04,.2)),
+ ('prefs.close','wood',(.18,.58)),('set.theme','rotary',(.1,.25)),('set.motion','small',(.02,.1)),('set.sound','rotary',(.08,.2)),('set.lang','heavy',(.04,.2)),
  ('set.ui','key',(0,.07)),('set.same','rotary',None),('theme.onyx','small',(0,.05)),('theme.ivory','cloth',None),('plate.open','ring1',(0,.6)),('plate.close','latch',(0,.034)),
  ('bell.enter','bell',(0,1)),('bell.ring','bell',(0,.28)),('bell.answer','bell',(0,.6)),('hour','gong',None),('live','wood',(0,.5)),('hover','key',None),
  ('room.tick','clock',None),('room.far@0','wood',None),('room.far@1','wood',(0,.4))]
