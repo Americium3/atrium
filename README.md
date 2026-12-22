@@ -10,7 +10,7 @@ Atrium serves `http://127.0.0.1:8769` and currently fronts:
 |---|---|---|
 | Ground Station | Salon (play) | `127.0.0.1:8768` · Paradox workshop mod tracker |
 | Arsenal | Salon (play) | `127.0.0.1:8770` · game utility tool bench |
-| Anime Autopilot | Salon (play) | `127.0.0.1:8767` · anime RSS automation panel |
+| Syzygy | Salon (play) | `127.0.0.1:8767` · the panel in `anime-rss-auto`, id `autopilot` |
 | Tau Ceti HIIT | Salon (play) | `127.0.0.1:8769/tauceti/` · home interval training, served by Atrium itself |
 | Outreach Desk | Bureau (work) | `127.0.0.1:8802` · LinkedIn outreach console |
 | The Press Room | Bureau (work) | `127.0.0.1:8765` · overnight news digest |
@@ -123,33 +123,32 @@ would not fit, the arches and the clock come down together until it does.
 
 ### The Ledger
 
-The Ledger is the message center, kept off the main page behind a domed
-brass hatch in the masthead. Opening it slides a black lacquer drawer over
-the right edge, with a brass pneumatic main down its spine and each dispatch
-a programme card in a small gilt holder. It collects the last week's news
-from all services: which anime got a new episode, premieres auto-subscribed,
-shows auto-completed, one-shots imported by hand, which watched workshop mod
-updated or got pulled, outreach daily-queue readiness and invites sent, the
-morning edition going to press, and the bourse desk's brief (with its market
-day and order count) plus any watchtower alarms. A card you have not read
-carries a lit jewel in its holder, and the hatch wears one jewel lamp while
-any card is unread; the count is in the button's tooltip rather than on the
-jewel. A card is read by resting on it: leave the cursor on a card for a
-moment and its jewel drains and that dispatch is marked read. Following a
-dispatch to its service, or tabbing onto it, does the same. Opening and
-closing the drawer marks nothing, so the count means what is still
-outstanding rather than whether you looked in today. When you would rather
-not rest on twenty of them, the brass dater under the head clears the whole
-window in one press: both wings, even while a chip is filtering the column,
-because the hatch's jewel counts both. Filter chips (ALL / SALON / BUREAU)
-are session-only and never touched by the mode lever. Both wings' news
-always arrives. Escape, the scrim, the close knob and the hatch all close
-it.
+The Ledger is the message center, kept off the main page behind a domed brass
+hatch in the masthead. Opening it slides a black lacquer drawer over the
+right edge, with a brass pneumatic main down its spine and each dispatch a
+programme card in a small gilt holder. It collects the last week's news from
+all services: that something new was shelved, added or finished (never what,
+see the adapter notes), which watched workshop mod updated or got pulled,
+outreach daily-queue readiness and invites sent, the morning edition going to
+press, and the bourse desk's brief (with its market day and order count) plus
+any watchtower alarms. A card you have not read carries a lit jewel in its
+holder, and the hatch wears one jewel lamp while any card is unread; the
+count is in the button's tooltip rather than on the jewel. A card is read by
+resting on it: leave the cursor on a card for a moment and its jewel drains
+and that dispatch is marked read. Following a dispatch to its service, or
+tabbing onto it, does the same. Opening and closing the drawer marks nothing,
+so the count means what is still outstanding rather than whether you looked
+in today. When you would rather not rest on twenty of them, the brass dater
+under the head clears the whole window in one press: both wings, even while a
+chip is filtering the column, because the hatch's jewel counts both. Filter
+chips (ALL / SALON / BUREAU) are session-only and never touched by the mode
+lever. Both wings' news always arrives. Escape, the scrim, the close knob and
+the hatch all close it.
 
 ### The call bells
 
-Four brass bells hang from the canopy, whichever wing is lit: Anime
-Autopilot, Tau Ceti HIIT, the Press Room and Bourse. A quiet bell is brass and a name. When
+Four brass bells hang from the canopy, whichever wing is lit: Syzygy,
+Tau Ceti HIIT, the Press Room and Bourse. A quiet bell is brass and a name. When
 something is waiting in its service (orders to review, or dispatches you
 haven't read) the bell lights, sways, and carries the count on its plate;
 when something new arrives it rings once. Rest on a bell and a paper leaf
@@ -295,14 +294,17 @@ and a DARK lamp there used to send the reader off to launch a second copy.
 
 Adapter notes:
 
-- Autopilot: polls `/api/notifications` (60 s) and `/api/overview`
-  (5 min); episode headlines follow `/api/events` (Autopilot's append-only
-  automation ledger) with an `ap_seq` cursor persisted in
-  `state/cursors.json`. A ledger entry is written when the episode is
-  hardlinked into the library, so a headline means "landed" rather than
-  "queued", every episode is announced exactly once, and nothing is missed
-  while the hub itself is down. Offline fallback reads `events.json`
-  directly. Never POSTs. The panel's unread banners belong to the user.
+- Syzygy (`autopilot`): polls `/api/notifications` (60 s) and `/api/overview` (5 min);
+  episode headlines follow `/api/events` (Autopilot's append-only automation
+  ledger) with an `ap_seq` cursor persisted in `state/cursors.json`. A ledger
+  entry is written when the episode is hardlinked into the library, so a
+  headline means "landed" rather than "queued", every episode is announced
+  exactly once, and nothing is missed while the hub itself is down. Offline
+  fallback reads `events.json` directly. Never POSTs. The panel's unread
+  banners belong to the user. No title, group or episode number leaves the
+  hub, and the hall's words for this service do not say what it looks after:
+  the owner wants nobody who sees the hall to be able to tell. For the same
+  reason its dark gate prints the concierge's task and not its own launcher.
   The overview poll also carries the watch daemon's pulse, and a stalled
   daemon or an unreachable qBittorrent takes a Ledger line of its own rather
   than only a tooltip on the gate's lamp. Those two lines are timestamped
@@ -476,7 +478,7 @@ belongs to the WMI host and not to whoever ran the script. A tree kill of the
 caller, or the end of a scheduled task, cannot reach it. Start fleet services
 by hand the same way, or run `schtasks /run /tn AtriumConcierge`.
 
-Anime Autopilot is in the list now, twice, because it is two processes. The
+Syzygy (`anime-rss-auto`) is in the list now, twice, because it is two processes. The
 panel on `:8767` is the half a human looks at; the watch daemon behind `:8766`
 is the half that does the work, mirroring new episodes into the Jellyfin
 library and writing the ledger this hub reads. The daemon holds a socket only
@@ -597,7 +599,8 @@ any directory outside this repository unless `--allow-outside-repo` is
 given, and rasterises through `icons/raster.js`, which runs only under the
 Atrium kit's Playwright shim. For Autopilot, `--allow-outside-repo` without
 `--out` also rewrites the inline `<symbol id="applogo">` in
-`anime-rss-auto/static/index.html`, between its sentinels. Builds under
+`anime-rss-auto/static/index.html`, between its sentinels, when the page has
+them. Builds under
 `icons/_build/` stay out of git. The owner syncs the apps after signing off
 on the marks.
 

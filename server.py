@@ -152,6 +152,12 @@ OUTREACH_DIR = Path(r"X:\A-Code\Github\linkedin-networking")
 # count keys. Names, draft text and per-person URLs never leave this process.
 OUTREACH_PARAM_ALLOW = {"n", "target", "done", "total", "ready", "invited"}
 
+# The owner's rule (2026-12-22): nobody who sees the hall, in English or in
+# Chinese, may be able to tell what Autopilot looks after. The hall calls it
+# Syzygy, the id and the folder keep the old name. So no title, group,
+# episode or season leaves this process, and the page's own words for it say
+# nothing of the kind either (tests hold both).
+
 log = logging.getLogger("atrium")
 
 # --------------------------------------------------------------------------
@@ -170,14 +176,16 @@ log = logging.getLogger("atrium")
 SERVICES = [
     {
         "id": "autopilot",
-        "name": "ANIME AUTOPILOT",
-        "short": "AUTOPILOT",
+        "name": "SYZYGY",
+        "short": "SYZYGY",
         "wing": "salon",
         "url": AUTOPILOT_URL + "/",
         "addr": "127.0.0.1:8767",
         "sigil": "autopilot",
         "desc_key": "autopilot",
-        "launch_hint": r"X:\A-Code\Github\anime-rss-auto\run_webui_hidden.vbs",
+        # Not its own launcher: the gate prints this, and the folder's name
+        # tells. The concierge starts whatever is not answering.
+        "launch_hint": "schtasks /run /tn AtriumConcierge",
         "bell": True,
         "order": 3,
     },
@@ -355,12 +363,10 @@ def anime_notifications_to_dispatches(items: list, now: int) -> dict:
         kind = n.get("kind")
         if kind == "completed":
             out[did] = _dispatch(did, "autopilot", "salon", "anime.completed",
-                                 {"title": n.get("title", "?"),
-                                  "eps": n.get("eps_total")}, ts)
+                                 {}, ts)
         elif kind is None:
             out[did] = _dispatch(did, "autopilot", "salon", "anime.premiere",
-                                 {"title": n.get("title", "?"),
-                                  "promoted": bool(n.get("promoted"))}, ts)
+                                 {"promoted": bool(n.get("promoted"))}, ts)
         else:
             log.info("autopilot: unknown notification kind %r dropped", kind)
     return out
@@ -374,7 +380,7 @@ def anime_unresolved_to_dispatches(items: list) -> dict:
             continue
         did = f"anime:unresolved:{u.get('bgm_id')}"
         out[did] = _dispatch(did, "autopilot", "salon", "anime.unresolved",
-                             {"title": u.get("title", "?")}, ts)
+                             {}, ts)
     return out
 
 
@@ -390,8 +396,7 @@ def anime_grace_to_dispatches(overview: dict) -> dict:
         ts = int((expires - grace_h * 3600) * 1000)
         did = f"anime:grace:{s.get('bgm_id')}"
         out[did] = _dispatch(did, "autopilot", "salon", "anime.grace",
-                             {"title": s.get("title", "?"),
-                              "expires_ms": int(expires * 1000)}, ts)
+                             {}, ts)
     return out
 
 
@@ -487,19 +492,8 @@ def anime_events_to_dispatches(events: list) -> dict:
         if kind is None:
             log.info("autopilot: unknown event kind %r dropped", raw)
             continue
-        p = ev.get("params") or {}
-        if kind == "anime.landed":
-            params = {"show": p.get("show", "?"), "cour": p.get("cour", "")}
-            # Batch/BD releases carry no episode number; the headline drops the
-            # number rather than the message.
-            if p.get("ep") is not None:
-                params["ep"] = str(p["ep"])
-        else:
-            params = {"title": p.get("title", "?")}
-            if p.get("group"):
-                params["group"] = p["group"]
         did = f"ap:{ev.get('seq')}"
-        out[did] = _dispatch(did, "autopilot", "salon", kind, params,
+        out[did] = _dispatch(did, "autopilot", "salon", kind, {},
                              int(ev.get("ts") or 0) * 1000)
     return out
 
