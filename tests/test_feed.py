@@ -774,6 +774,52 @@ def test_airing_today_walks_each_weekly_slot_forward():
     assert server.anime_airing_today(shows, datetime(2026, 9, 25, 8)) == 0
 
 
+def test_airing_today_follows_the_date_while_the_overview_fails(monkeypatch, caplog):
+    """2026-12-21: Autopilot answered /api/overview with a 500 while
+    qBittorrent was down, and Sunday's count stood on the gate all Monday."""
+    class Clock(datetime):
+        at = datetime(2026, 12, 20, 12)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.at
+
+    class Resp:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"shows": [_show(datetime(2026, 10, 4, 10)),      # Sundays
+                              _show(datetime(2026, 10, 6, 10))],     # Tuesdays
+                    "notifications": [], "seq": 0, "events": []}
+
+    class Panel:
+        overview_down = False
+
+        async def get(self, url, **kw):
+            if self.overview_down and url.endswith("/api/overview"):
+                raise server.httpx.HTTPError("500")
+            return Resp()
+
+    src, panel = server.SOURCES["autopilot"], Panel()
+    monkeypatch.setattr(server, "datetime", Clock)
+    monkeypatch.setattr(server, "save_cursors", lambda: None)
+    monkeypatch.setattr(server, "_cursors", {"ap_seq": 0})
+    monkeypatch.setattr(server, "_ap_shows", [])
+    monkeypatch.setattr(server, "_ap_overview_error", None)
+    for name in ("stat", "groups", "state", "note", "note_slow", "latency_ms"):
+        monkeypatch.setattr(src, name, getattr(src, name))
+    src.groups = {}
+    asyncio.run(server.tick_autopilot_slow(panel))
+    assert src.stat == {"watching": 2, "airing": 1}
+    panel.overview_down, Clock.at = True, datetime(2026, 12, 21, 12)
+    for _ in range(3):
+        asyncio.run(server.tick_autopilot_slow(panel))
+        asyncio.run(server.tick_autopilot(panel))
+    assert src.stat == {"watching": 2, "airing": 0}
+    assert caplog.text.count("autopilot overview failed") == 1
+
+
 def test_a_premiere_counts_only_on_its_own_day():
     first = datetime(2026, 10, 1, 21, 0)
     shows = [_show(first, airing=False)]   # not on the air yet

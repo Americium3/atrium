@@ -676,6 +676,8 @@ SOURCES: dict[str, Source] = {s["id"]: Source(s["id"]) for s in SERVICES}
 
 _cursors: dict = {}
 _gs_games: dict[str, str] = {}
+_ap_shows: list = []             # Autopilot's shows, as last read
+_ap_overview_error: str | None = None   # why the last read of them failed
 
 # Sources whose Ledger lines this process has already filled in.
 #
@@ -900,6 +902,7 @@ async def tick_autopilot(client: httpx.AsyncClient) -> None:
         src.state, src.latency_ms, src.note = "open", ms, None
         src.groups["notif"] = anime_notifications_to_dispatches(
             resp.json().get("notifications") or [], now)
+        _ap_count_today()
         try:
             resp2, _ = await _timed_get(client, f"{AUTOPILOT_URL}/api/unresolved")
             src.groups["unresolved"] = anime_unresolved_to_dispatches(
@@ -912,16 +915,31 @@ async def tick_autopilot(client: httpx.AsyncClient) -> None:
         _ap_offline_fallback()
 
 
+def _ap_count_today() -> None:
+    """Count today's broadcasts again from the shows last read.
+
+    The shows hold for weeks and the date does not. Counted only when a new
+    overview came in, the gate still said Sunday's 4 AIRING TODAY on Monday
+    night: Autopilot had answered every read with a 500 while qBittorrent
+    was not running.
+    """
+    if _ap_shows:
+        SOURCES["autopilot"].stat = {
+            "watching": len(_ap_shows),
+            "airing": anime_airing_today(_ap_shows, datetime.now())}
+
+
 async def tick_autopilot_slow(client: httpx.AsyncClient) -> None:
+    global _ap_shows, _ap_overview_error
     src = SOURCES["autopilot"]
     try:
         resp, _ = await _timed_get(client, f"{AUTOPILOT_URL}/api/overview",
                                    timeout=15.0)  # cold call can be slow
         overview = resp.json()
         src.groups["grace"] = anime_grace_to_dispatches(overview)
-        shows = overview.get("shows") or []
-        src.stat = {"watching": len(shows),
-                    "airing": anime_airing_today(shows, datetime.now())}
+        _ap_shows = overview.get("shows") or []
+        src.stat = {"watching": 0, "airing": 0}
+        _ap_count_today()
         health = anime_health_to_dispatches(overview, now_ms())
         src.groups["health"] = health
         # The lamp's tooltip still says the same thing, for a reader already
@@ -931,8 +949,15 @@ async def tick_autopilot_slow(client: httpx.AsyncClient) -> None:
         src.note_slow = ("daemon_stale" if "autopilot.stalled" in kinds else
                          "qb_down" if "autopilot.qb_down" in kinds else
                          None)   # healthy again — clear our own channel
+        if _ap_overview_error:
+            log.info("autopilot overview is back")
+        _ap_overview_error = None
     except Exception as exc:
-        log.debug("autopilot overview failed: %s", exc)
+        # Said once per outage, and out loud: the gate keeps its figures, so
+        # nothing on the page shows that they stopped moving.
+        if not _ap_overview_error:
+            log.warning("autopilot overview failed: %r", exc)
+        _ap_overview_error = repr(exc)
 
 
 GS_MAX_PAGES = 10
