@@ -179,6 +179,8 @@
   width: 0; height: 0;
   opacity: 0.5;
 }
+/* White light on white stone needs most of its strength to be seen at all. */
+:root[data-theme="ivory"] .mf-beams { opacity: 0.85; }
 .mb-arm { left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 .mb {
   left: 0; top: calc(var(--reach, 0px) * -0.105);
@@ -208,15 +210,17 @@
 /* ==========================================================================
    THE CROWN
    ========================================================================== */
-/* Laid over the fanlight: 37.5 units either side of the axis and from 28.5
-   down to 92 in the crown's 220 by 116 drawing. */
+/* Laid over what shows of the fanlight: 37.5 units either side of the axis,
+   and from the soffit of the front arch at 55 down to 92, in the crown's 220
+   by 116 drawing. Above that the arches stand in front of the glass, and
+   gilt does not glow. */
 .mc-lit { inset: 0; }
 .mc-core, .mc-pane {
-  left: 33%; right: 33%; top: 28%; bottom: 17.2%;
-  border-radius: 50% 50% 0 0 / 57.5% 57.5% 0 0;
+  left: 33%; right: 33%; top: 51%; bottom: 17.2%;
+  border-radius: 50% 50% 0 0 / 9% 9% 0 0;
 }
 .mc-core {
-  background: radial-gradient(62% 74% at 50% 58%, rgba(255, 248, 226, 0.88), rgba(255, 226, 164, 0.55) 48%, rgba(255, 186, 96, 0.12) 100%);
+  background: radial-gradient(64% 92% at 50% 48%, rgba(255, 250, 232, 0.92), rgba(255, 228, 168, 0.60) 50%, rgba(255, 190, 100, 0.16) 100%);
   opacity: 0;
 }
 .mc-hot {

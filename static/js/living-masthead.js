@@ -494,6 +494,15 @@ window.whenLive(function () {
       ], { duration: 1500 });
     });
     badge.addEventListener('pointerleave', function () { over = false; wind(); });
+    // The wheel is the drawing's own part, so motion.js does not stop it.
+    window.addEventListener('atrium:motionchange', function () {
+      if (M.full() || !wheel) return;
+      wheel.cancel();
+      wheel = null;
+      over = false;
+      spin.to = 0;
+      spin.rest();
+    });
   }
 
   /* The jewel in the hatch: one flash, one ring. */
@@ -538,7 +547,12 @@ window.whenLive(function () {
   M.hear('layout', measureSoon);
   document.addEventListener('visibilitychange', tend);
   window.addEventListener('resize', measureSoon);
-  window.addEventListener('atrium:motionchange', function () { reel = null; tend(); });
+  window.addEventListener('atrium:motionchange', function () {
+    reel = null;
+    // a knob caught half turned is let go: its spring has stopped too
+    if (!M.full()) letGo.forEach(function (fn) { if (fn) fn(); });
+    tend();
+  });
   if (window.MutationObserver) {
     new MutationObserver(function () { paintBeams(); tend(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     // room.js fits the crown and the panels to the lettering; the beams follow.
