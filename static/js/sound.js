@@ -420,103 +420,109 @@ var BRASS = [[1, 0.6, 0.32], [2.14, 0.4, 0.24], [3.42, 0.22, 0.15], [4.9, 0.07, 
 function warm(d) { return d.to !== 'bureau'; }
 
 /* ---- the sounds ------------------------------------------------------------
-   db was set so the rendered peak stands where `peak` in the check asks; wet
+   db was set so the rendered peak stands about -14 dBFS for an act, -18 for a
+   small control, and -27 to -30 for whatever a passing pointer sets off; wet
    is how much of it the hall hears. v is the voice, t the moment, d what the
    event carried. */
 var SOUNDS = {
   /* the arches */
-  'gate.enter': { db: -27.4, wet: 0.5, gap: 90, as: 'hover', slight: true, play: function (v, t, d) {
+  'gate.enter': { db: -26.6, wet: 0.5, gap: 90, as: 'hover', slight: true, play: function (v, t, d) {
     v.air(t, { type: 'bandpass', f: [[0, 380], [0.14, 900], [0.34, 420]], q: 0.6, a: 0.42, swell: 0.36, peak: 0.35 });
     v.air(t + 0.02, { f: 700, a: 0.2, up: 0.004, d: 0.03 });
     v.struck(t + near(0.024, 0.3), hz(d.note || 77), CELESTA, 0.6, { up: 0.007 });
   } },
-  'gate.press': { db: -6.2, wet: 0.22, play: function (v, t) {
+  'gate.press': { db: -6.4, wet: 0.22, play: function (v, t) {
     v.tap(t, 'tick', 0.9, 0.92);
     v.thud(t, 210, 160, 0.3, 0.06);
   } },
-  'gate.open': { db: -15.2, wet: 0.45, play: function (v, t, d) {
+  'gate.open': { db: -16.3, wet: 0.45, play: function (v, t, d) {
     // The rings leave the middle for both jambs, bunching as the cloth gathers.
+    // Quickly: the service's own tab takes the reader away 150 ms after the
+    // press, and a hidden hall goes quiet.
     for (var i = 0; i < 16; i++) {
       var p = i / 15, side = i % 2 ? 1 : -1;
-      v.tap(t + near(0.03 + 0.55 * Math.pow(p, 0.82), 0.05), 'ring', 0.1 + 0.07 * Math.random(),
+      v.tap(t + near(0.015 + 0.42 * Math.pow(p, 0.82), 0.05), 'ring', 0.1 + 0.07 * Math.random(),
         near(1 - 0.05 * p, 0.08), v.at(side * (0.04 + 0.28 * p)));
     }
     [-1, 1].forEach(function (side) {
-      v.air(t, { type: 'bandpass', f: [[0, 420], [0.3, 1150], [0.75, 480]], q: 0.55, a: 0.5, swell: 0.78, peak: 0.38,
+      v.air(t, { type: 'bandpass', f: [[0, 420], [0.2, 1150], [0.6, 480]], q: 0.55, a: 0.5, swell: 0.64, peak: 0.3,
         into: v.at(side * 0.05, side * 0.35, t, 0.6) });
     });
-    v.pad(t + 0.05, warm(d) ? [53, 60, 65, 69, 72] : [50, 57, 62, 65, 69],
-      { a: 0.17, swell: 1.0, peak: 0.5, stagger: 0.05, dim: 420, bright: 2300 });
-    v.thud(t + 0.6, 96, 62, 0.34, 0.2);
+    v.pad(t + 0.02, warm(d) ? [53, 60, 65, 69, 72] : [50, 57, 62, 65, 69],
+      { a: 0.17, swell: 0.9, peak: 0.36, stagger: 0.035, dim: 420, bright: 2300 });
+    v.thud(t + 0.46, 96, 62, 0.34, 0.2);
   } },
-  'gate.dark': { db: -6.8, wet: 0.2, play: function (v, t) {
+  'gate.dark': { db: -7.5, wet: 0.2, play: function (v, t) {
     v.thud(t, 118, 74, 0.9, 0.17);
     v.air(t, { f: 260, a: 0.8, up: 0.004, d: 0.08 });
     // The relay is thrown, and thrown again, and nothing lights.
     v.tap(t + 0.085, 'relay', 0.3, 0.66);
     v.tap(t + 0.21, 'relay', 0.14, 0.6);
   } },
-  'gate.up': { db: -19.5, wet: 0.5, gap: 140, as: 'state', play: function (v, t) {
+  'gate.up': { db: -19.3, wet: 0.5, gap: 140, as: 'state', play: function (v, t) {
     v.tap(t, 'relay', 0.42, 0.95);
     v.struck(t + 0.09, hz(72), CELESTA, 0.45, { up: 0.008 });
     v.struck(t + near(0.25, 0.04), hz(77), CELESTA, 0.5, { up: 0.008 });
   } },
-  'gate.down': { db: -18.8, wet: 0.5, gap: 140, as: 'state', play: function (v, t) {
+  'gate.down': { db: -19.6, wet: 0.5, gap: 140, as: 'state', play: function (v, t) {
     v.struck(t, hz(77), CELESTA, 0.45, { up: 0.012, d: 0.7 });
     v.struck(t + near(0.17, 0.04), hz(72), CELESTA, 0.45, { up: 0.012, d: 0.8 });
     v.tap(t + 0.36, 'relay', 0.36, 0.72);
   } },
 
   /* the lever */
-  'throw.pull': { db: -7.9, wet: 0.2, play: function (v, t) {
+  'throw.pull': { db: -7.7, wet: 0.2, play: function (v, t) {
     v.tap(t, 'key', 0.6, 0.72);
     v.thud(t, 205, 150, 0.4, 0.09);
     v.creak(t + 0.03, 0.2, 36, 64, 0.9);
   } },
-  'throw.break': { db: -1.9, wet: 0.3, play: function (v, t) {
+  'throw.break': { db: -3.5, wet: 0.3, play: function (v, t) {
     v.air(t, { white: true, type: 'bandpass', f: 2300, q: 0.5, a: 0.9, up: 0.0008, d: 0.02 });
     v.tap(t, 'relay', 0.6, 1.2);
     // The arc hangs on for a tenth of a second, chopped by the mains.
     v.air(t + 0.006, { white: true, type: 'bandpass', f: [[0, 3500], [0.18, 1900]], q: 0.9, a: 0.36, up: 0.004, d: 0.24, buzz: 120 });
     v.struck(t, 1190, [[1, 0.5, 0.14], [1.72, 0.3, 0.09]], 0.4);
   } },
-  'throw.make': { db: -13.2, wet: 0.42, play: function (v, t, d) {
+  'throw.make': { db: -15.9, wet: 0.42, play: function (v, t, d) {
     var salon = warm(d), f = salon ? 392 : 440;
     // Two blades, a hair apart in pitch and in time.
-    v.struck(t, near(f, 0.01), COPPER, 0.42);
-    v.struck(t + near(0.012, 0.3), near(f * 1.021, 0.006), COPPER, 0.28);
+    v.struck(t, near(f, 0.01), COPPER, 0.7);
+    v.struck(t + near(0.012, 0.3), near(f * 1.021, 0.006), COPPER, 0.46);
     v.air(t, { white: true, type: 'bandpass', f: 2100, q: 0.5, a: 0.7, up: 0.0006, d: 0.016 });
-    // The slab under them takes the weight.
-    v.thud(t + 0.003, 108, 47, 1, 0.45);
+    // The slab under them takes the weight. A laptop's speaker drops all of
+    // this, so the copper and the lamps have to be enough on their own.
+    v.thud(t + 0.003, 108, 47, 0.85, 0.45);
     v.thud(t + 0.003, 190, 124, 0.4, 0.13);
     v.air(t, { f: 320, a: 0.9, up: 0.002, d: 0.11 });
     // Relays answer outward from the lever to both walls.
     for (var i = 0, at = 0.075; i < 9; i++) {
-      v.tap(t + at, 'relay', 0.26 * Math.pow(0.9, i), near(1 - 0.02 * i, 0.06), v.at((i % 2 ? 1 : -1) * (0.08 + 0.08 * i)));
+      v.tap(t + at, 'relay', 0.4 * Math.pow(0.9, i), near(1 - 0.02 * i, 0.06), v.at((i % 2 ? 1 : -1) * (0.08 + 0.08 * i)));
       at += near(0.052, 0.4);
     }
     v.pad(t + 0.09, salon ? [53, 57, 60, 65] : [50, 57, 62, 67],
-      { a: 0.15, swell: 1.25, peak: 0.36, dim: 360, bright: salon ? 1500 : 2700 });
+      { a: 0.26, swell: 1.25, peak: 0.36, dim: 360, bright: salon ? 1500 : 2700 });
     v.tone(t + 0.09, { f: hz(salon ? 41 : 38), a: 0.26, swell: 1.2, peak: 0.36 });
   } },
-  'throw.seat': { db: -8, wet: 0.3, play: function (v, t) {
+  'throw.seat': { db: -7.5, wet: 0.3, play: function (v, t) {
     v.struck(t, near(560, 0.02), COPPER, 0.5, { d: 0.45 });
     v.tap(t, 'relay', 0.4, 0.85);
     v.thud(t, 128, 82, 0.55, 0.11);
   } },
   // Cut short by the landing: the hall knows how long the arches take, this does not.
-  'throw.releaf': { db: -25.7, wet: 0.3, play: function (v, t) {
+  'throw.releaf': { db: -26.6, wet: 0.3, play: function (v, t) {
     [-1, 1].forEach(function (side) {
       v.air(t, { f: [[0, 90], [0.4, 170], [1.3, 110]], a: 1.5, swell: 1.5, peak: 0.34, into: v.at(side * 0.5) });
     });
-    v.air(t, { type: 'bandpass', f: [[0, 300], [0.6, 460]], q: 1.4, a: 0.3, swell: 1.4, peak: 0.3, buzz: 17 });
+    v.air(t, { type: 'bandpass', f: [[0, 340], [0.6, 560]], q: 1.2, a: 0.95, swell: 1.4, peak: 0.3, buzz: 17 });
   } },
-  'throw.landed': { db: -10.1, wet: 0.4, play: function (v, t) {
+  'throw.landed': { db: -12.1, wet: 0.4, play: function (v, t) {
     v.thud(t, 92, 54, 0.8, 0.3);
-    v.air(t, { f: 380, a: 0.5, up: 0.005, d: 0.11 });
+    v.air(t, { f: 700, a: 0.6, up: 0.004, d: 0.1 });
     v.thud(t + near(0.05, 0.3), 118, 76, 0.32, 0.16, v.at(-0.45));
     v.thud(t + near(0.1, 0.3), 110, 72, 0.26, 0.16, v.at(0.45));
-    v.tap(t, 'key', 0.16, 0.6);
+    v.tap(t, 'key', 0.42, 0.6);
+    v.tap(t + near(0.06, 0.2), 'key', 0.2, 0.55, v.at(-0.45));
+    v.tap(t + near(0.11, 0.2), 'key', 0.16, 0.58, v.at(0.45));
   } },
 
   /* the Ledger */
@@ -526,105 +532,105 @@ var SOUNDS = {
     // The carrier comes down the tube from the hall to the drawer.
     var tube = v.at(-0.7, 0.1, t, 0.45), land = t + 0.53;
     v.air(t + 0.04, { type: 'bandpass', f: [[0, 260], [0.24, 1250], [0.52, 380]], q: 1.5, a: 1.25, swell: 0.55, peak: 0.52, into: tube });
-    v.air(t + 0.04, { type: 'bandpass', f: [[0, 520], [0.24, 2300], [0.52, 760]], q: 3, a: 0.3, swell: 0.55, peak: 0.52, into: tube });
+    v.air(t + 0.04, { type: 'bandpass', f: [[0, 520], [0.24, 2300], [0.52, 760]], q: 3, a: 0.45, swell: 0.55, peak: 0.52, into: tube });
     v.thud(land, 152, 92, 0.7, 0.15);
     v.air(land, { f: 460, a: 0.45, up: 0.004, d: 0.06 });
     v.tap(land, 'key', 0.22, 0.66);
   } },
-  'ledger.close': { db: -14.2, wet: 0.28, play: function (v, t) {
+  'ledger.close': { db: -14.1, wet: 0.28, play: function (v, t) {
     v.tap(t, 'key', 0.25, 0.8);
     v.air(t, { type: 'bandpass', f: [[0, 340], [0.08, 980], [0.32, 300]], q: 1.3, a: 1, swell: 0.36, peak: 0.24, into: v.at(0, -0.5, t, 0.34) });
     for (var i = 0; i < 4; i++) v.tap(t + near(0.05 + 0.055 * i, 0.1), 'detent', 0.1, 0.52);
     v.thud(t + 0.3, 138, 88, 0.6, 0.12);
     v.tap(t + 0.3, 'relay', 0.4, 0.8);
   } },
-  'ledger.drop': { db: -6.7, wet: 0.3, gap: 70, play: function (v, t) {
+  'ledger.drop': { db: -6.6, wet: 0.3, gap: 70, play: function (v, t) {
     v.air(t, { white: true, type: 'bandpass', f: 1900, q: 0.6, a: 0.16, up: 0.003, d: 0.04 });
     v.tap(t + 0.015, 'tick', 0.75, 1.12);
     v.tap(t + near(0.07, 0.15), 'ring', 0.14, 0.62);
   } },
   // Rises a fifth to the note the glass answers an octave up, if the reader stays.
-  'ledger.dwell': { db: -34.9, wet: 0.35, slight: true, play: function (v, t, d) {
+  'ledger.dwell': { db: -35.1, wet: 0.35, slight: true, play: function (v, t, d) {
     var secs = (d.ms || 420) / 1000;
     v.tone(t, { f: hz(65), to: hz(72), glide: secs, a: 0.8, swell: secs + 0.06, peak: 0.86 });
     v.tone(t, { f: hz(77), to: hz(84), glide: secs, a: 0.12, swell: secs + 0.06, peak: 0.86 });
   } },
-  'ledger.read': { db: -16.1, wet: 0.45, gap: 60, play: function (v, t) {
+  'ledger.read': { db: -18.2, wet: 0.45, gap: 60, play: function (v, t) {
     v.struck(t, hz(96), GLASS, 0.7, { up: 0.001 });
   } },
-  'ledger.stamp': { db: -8, wet: 0.24, play: function (v, t, d) {
-    v.thud(t, 172, 64, 1, 0.17);
-    v.air(t, { f: 560, a: 0.9, up: 0.0015, d: 0.05 });
+  'ledger.stamp': { db: -8.1, wet: 0.24, play: function (v, t, d) {
+    v.thud(t, 172, 64, 0.85, 0.17);
+    v.air(t, { f: 900, a: 1, up: 0.0015, d: 0.05 });
     v.thud(t, 112, 88, 0.4, 0.24);
-    v.tap(t, 'key', 0.35, 0.52);
+    v.tap(t, 'key', 0.6, 0.52);
     // One tick to a card, in step with the column. A long column runs faster
     // than ticks can be told apart, so past 60 a second some are let go.
     var step = d.step || 40, n = d.n || 1, gap = Math.max(step, 16), k = Math.ceil(n * step / gap);
     for (var i = 0; i < k; i++) v.tap(t + 0.04 + near(i * gap / 1000, 0.02), 'detent', 0.15, near(1 + 0.3 * i / k, 0.05), i % 3 ? v.mid : v.at(spread(0.3)));
   } },
-  'ledger.chip': { db: -6.5, wet: 0.16, play: function (v, t) {
+  'ledger.chip': { db: -5.9, wet: 0.16, play: function (v, t) {
     v.tap(t, 'key', 0.85, 1);
     v.tap(t + near(0.075, 0.12), 'key', 0.3, 1.25);
   } },
 
   /* Preferences and the key plate */
-  'prefs.open': { db: -16, wet: 0.26, play: function (v, t) {
+  'prefs.open': { db: -16.6, wet: 0.26, play: function (v, t) {
     v.tap(t, 'relay', 0.55, 0.82);
     v.tap(t + 0.035, 'tick', 0.25, 0.8);
     v.air(t + 0.02, { type: 'bandpass', f: [[0, 260], [0.18, 620]], q: 0.7, a: 0.5, swell: 0.32, peak: 0.45 });
     v.thud(t + 0.17, 122, 78, 0.75, 0.16);
     v.struck(t + 0.17, near(530, 0.03), [[1, 0.5, 0.08], [2.3, 0.2, 0.05]], 0.4);
   } },
-  'prefs.close': { db: -16.8, wet: 0.24, play: function (v, t) {
+  'prefs.close': { db: -16.5, wet: 0.24, play: function (v, t) {
     v.air(t, { type: 'bandpass', f: [[0, 560], [0.16, 250]], q: 0.7, a: 0.4, swell: 0.22, peak: 0.35 });
     v.thud(t + 0.11, 132, 84, 0.65, 0.13);
     v.tap(t + 0.12, 'relay', 0.55, 0.9);
     v.tap(t + 0.16, 'relay', 0.28, 1.08);
   } },
   // The rotary walks over its stops.
-  'set.theme': { db: -15.9, wet: 0.2, play: function (v, t) {
+  'set.theme': { db: -15.4, wet: 0.2, play: function (v, t) {
     [0.7, 0.55, 0.85].forEach(function (a, i) { v.tap(t + near(i * 0.052, 0.12), 'detent', a, 0.86 + 0.05 * i); });
     v.thud(t + 0.104, 230, 170, 0.3, 0.05);
   } },
   // A small knife switch: the slide of the blade, then the jaw.
-  'set.lang': { db: -13.9, wet: 0.24, play: function (v, t) {
+  'set.lang': { db: -14.6, wet: 0.24, play: function (v, t) {
     v.air(t, { white: true, type: 'bandpass', f: 1700, q: 0.8, a: 0.14, swell: 0.06, peak: 0.6 });
     v.struck(t + 0.05, near(820, 0.02), COPPER, 0.42, { d: 0.35 });
     v.tap(t + 0.05, 'relay', 0.5, 0.95);
     v.thud(t + 0.05, 170, 120, 0.3, 0.07);
   } },
-  'set.ui': { db: -6.8, wet: 0.16, play: function (v, t) {
+  'set.ui': { db: -6.3, wet: 0.16, play: function (v, t) {
     v.tap(t, 'key', 0.9, 0.86);
     v.thud(t, 165, 130, 0.3, 0.06);
     v.tap(t + near(0.09, 0.12), 'key', 0.28, 1.1);
   } },
   // The bat goes over centre: nothing, then all at once.
-  'set.motion': { db: -10.1, wet: 0.2, play: function (v, t) {
+  'set.motion': { db: -9.5, wet: 0.2, play: function (v, t) {
     v.tap(t, 'detent', 0.3, 0.7);
     v.tap(t + near(0.03, 0.15), 'relay', 0.85, 0.74);
     v.thud(t + 0.03, 215, 140, 0.45, 0.07);
   } },
-  'set.sound': { db: -6.6, wet: 0.2, play: function (v, t) {
+  'set.sound': { db: -7, wet: 0.2, play: function (v, t) {
     v.tap(t, 'detent', 0.75, 0.74);
     v.thud(t, 190, 150, 0.3, 0.05);
     v.tone(t, { f: hz(53), a: 0.16, swell: 0.4, peak: 0.3 });
   } },
   // Pressed where it already stands: it only knocks on its stop.
-  'set.same': { db: -8, wet: 0.16, play: function (v, t) { v.tap(t, 'detent', 0.7, 0.66); } },
+  'set.same': { db: -7.2, wet: 0.16, play: function (v, t) { v.tap(t, 'detent', 0.7, 0.66); } },
   // Sound comes on: what the house can do, in one breath.
-  'sound.on': { db: -16.2, wet: 0.5, play: function (v, t) {
+  'sound.on': { db: -15.6, wet: 0.5, play: function (v, t) {
     v.tap(t, 'detent', 0.4, 0.74);
     v.pad(t + 0.05, [53, 60, 65, 69], { a: 0.14, swell: 1.7, peak: 0.24, stagger: 0.05, dim: 420, bright: 1900 });
     [72, 77, 81, 84].forEach(function (n, i) { v.struck(t + 0.09 + near(i * 0.085, 0.06), hz(n), CELESTA, 0.3, { up: 0.007 }); });
   } },
-  'theme.onyx': { db: -16.8, wet: 0.45, play: function (v, t) {
+  'theme.onyx': { db: -13.4, wet: 0.45, play: function (v, t) {
     // Filaments take the current one by one, then the bank warms.
     for (var i = 0; i < 6; i++) {
       v.struck(t + near(0.03 + i * 0.085, 0.1), hz([84, 89, 86, 91, 93, 96][i]), GLASS, 0.075, { up: 0.004, d: 0.6, into: v.at((i % 2 ? 1 : -1) * (0.7 - i * 0.1)) });
     }
     v.pad(t, [41, 53, 57, 60, 65], { a: 0.17, swell: 1.7, peak: 0.45, stagger: 0.04, dim: 260, bright: 1700 });
   } },
-  'theme.ivory': { db: -19.6, wet: 0.6, play: function (v, t) {
+  'theme.ivory': { db: -20.2, wet: 0.6, play: function (v, t) {
     [77, 81, 84, 86, 89, 91, 93].forEach(function (n, i) {
       var at = t + near(0.02 + i * 0.075, 0.2), into = v.at(spread(0.1) + (i % 2 ? 1 : -1) * (0.15 + 0.09 * i));
       v.tone(at, { f: hz(n) * near(1, 0.0015), a: 0.2 * Math.pow(0.86, i), swell: near(1.15, 0.12), peak: 0.24, into: into });
@@ -632,37 +638,37 @@ var SOUNDS = {
     });
     v.air(t, { type: 'bandpass', f: [[0, 1200], [0.6, 3200], [1.4, 2000]], q: 0.7, a: 0.16, swell: 1.4, peak: 0.4 });
   } },
-  'plate.open': { db: -4.9, wet: 0.32, play: function (v, t) {
+  'plate.open': { db: -5.3, wet: 0.32, play: function (v, t) {
     v.struck(t, near(870, 0.02), BRASS, 0.5, { up: 0.002 });
     v.tap(t, 'tick', 0.4, 1);
     // It swings and touches twice more, each less.
     v.struck(t + near(0.13, 0.08), near(880, 0.02), BRASS, 0.16, { up: 0.003, d: 0.7 });
     v.struck(t + near(0.23, 0.08), near(885, 0.02), BRASS, 0.07, { up: 0.003, d: 0.6 });
   } },
-  'plate.close': { db: -6.1, wet: 0.24, play: function (v, t) {
+  'plate.close': { db: -6.3, wet: 0.24, play: function (v, t) {
     v.struck(t, near(760, 0.02), BRASS, 0.4, { up: 0.002, d: 0.35 });
     v.tap(t, 'tick', 0.5, 0.82);
     v.thud(t, 180, 130, 0.35, 0.07);
   } },
 
   /* the desk, the clock, the door */
-  'dispatch': { db: -18.6, wet: 0.5, gap: 1200, play: function (v, t) {
+  'dispatch': { db: -18.4, wet: 0.5, gap: 1200, play: function (v, t) {
     v.tap(t, 'tick', 0.1, 1.3);
     v.struck(t, hz(81), CUP, 0.5, { up: 0.003 });
     v.struck(t + near(0.27, 0.03), hz(77), CUP, 0.5, { up: 0.003, d: 1.15 });
   } },
-  'hour': { db: -16, wet: 0.55, play: function (v, t) {
+  'hour': { db: -15.5, wet: 0.55, play: function (v, t) {
     v.air(t, { f: 900, a: 0.35, up: 0.002, d: 0.03 });
     v.struck(t, hz(62), BELL, 0.42, { up: 0.004 });
   } },
-  'live': { db: -16.2, wet: 0.55, play: function (v, t) {
+  'live': { db: -15.8, wet: 0.55, play: function (v, t) {
     v.thud(t, 88, 56, 0.5, 0.3);
     v.pad(t, [41, 53, 60, 65, 69], { a: 0.17, swell: 2.1, peak: 0.17, stagger: 0.035, dim: 300, bright: 1700 });
     v.struck(t + 0.16, hz(72), CELESTA, 0.16, { up: 0.012, d: 1.3 });
     v.struck(t + 0.3, hz(81), CELESTA, 0.12, { up: 0.012, d: 1.3 });
   } },
   // The finger finding the edge of a button.
-  'hover': { db: -17.5, wet: 0.12, gap: 90, as: 'hover', slight: true, play: function (v, t) {
+  'hover': { db: -18.9, wet: 0.12, gap: 90, as: 'hover', slight: true, play: function (v, t) {
     v.tap(t, 'feather', 0.9, near(1, 0.05));
   } }
 };
@@ -720,7 +726,7 @@ CUTS.escapement = function () {
   return b;
 };
 
-var HUM = 0.0036, VENT = 0.0045, MURMUR = 0.0075, CLOCK = 0.0036, BREEZE = 0.0055;
+var HUM = 0.003, VENT = 0.004, MURMUR = 0.0055, CLOCK = 0.003, BREEZE = 0.0045;
 
 function Room(house, day) {
   var c = house.ctx, me = this, t = c.currentTime;
