@@ -2129,11 +2129,12 @@ lectern top on a pedestal that still read as a box lying on the floor.
 - The throw: the pin is upright, so the blades turn in a level plane. Seen
   from above, the handle comes round toward the room, points straight at
   it (shortened, and larger for being nearer) and goes on to the other
-  side. The swing is a stack of 43 poses of the moving parts, each drawn at
+  side. The swing is a stack of 49 poses of the moving parts, each drawn at
   its own angle with its shadows on the marble: 1.5 degrees apart where the
-  blades seat and bounce, 5 to 8 through the swing. The drive shows the
-  pose nearest the blades' angle, by opacity. The poses lie in five sheets
-  of one SVG (the lower blade with every shadow, the lower pole's top cheek
+  blades seat and bounce, about 5 through the swing. The drive shows the
+  pose nearest the blades' angle, by opacity, and turns it the rest of the
+  way about the pin, so a hand moving the blades sees no steps. The poses
+  lie in five sheets, each its own SVG (the lower blade with every shadow, the lower pole's top cheek
   and leaves, the upper blade, the upper pole's, the crossbar and handle),
   an order that holds at every angle because whatever stands higher or
   further out is nearer the eye. They are drawn while the hall is idle.
@@ -2156,8 +2157,10 @@ lectern top on a pedestal that still read as a box lying on the floor.
   plate, pilot and jaws light that side and never the other. The hit strip
   inside `#lever` runs from the hinge past the handle's end and turns and
   shortens with the handle's projection, (-cos a, k sin a) with k = sin 32
-  degrees; it takes a click as a throw and a pull toward the other side as
-  a throw that way. The wool under the plinth takes nothing.
+  degrees; it takes a click as a throw. Pulled, the blades follow the hand
+  on a spring: the jaws hold them for the first pixels, then let go; past
+  half way they throw themselves; let go short of it they fall back. A tug
+  of 6 px let go within 300 ms is still a throw that way. The wool under the plinth takes nothing.
 - Placement: fixed, body level, centred at the foot of the runner, scaled
   by `--desk-s = min(--desk-k, --desk-room)` with `--desk-k` at
   `0.62 + 0.4 × --ui`. `fitDesk()` caps it to the floor under the stage from

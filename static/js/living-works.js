@@ -110,7 +110,7 @@ function burst(side, n, force) {
 function puff(side) {
   for (var i = 0; i < 16; i++) {
     var m = D.mouth(side, i % 2 === 0);
-    puffs.push({ x: m[0] + rnd(-14, 14), y: m[1] + rnd(-8, 8), z: m[2], vx: rnd(-46, 46), vy: rnd(-4, 40), t: 0, life: rnd(0.7, 1.5), r: rnd(9, 20) });
+    puffs.push({ x: m[0] + rnd(-14, 14), y: m[1] + rnd(-8, 8), z: m[2], vx: rnd(-46, 46), vy: rnd(-4, 40), t: 0, life: rnd(0.7, 1.5), r: rnd(12, 26) });
   }
 }
 /* The arc holds between a jaw and the blade that left it, on both poles, as
