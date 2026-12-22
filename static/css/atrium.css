@@ -2,7 +2,7 @@
    ATRIUM — Art-Deco entrance hall for local web UIs.
    Contract: DESIGN.md v2. Ornament budget: sunburst = entrance only;
    rosettes = masthead/settings only; stepped frames = gates only; double
-   rules = ticker + ledger day-breaks only; medallions = ledger only.
+   rules = ledger day-breaks only; medallions = ledger only.
    Ban list: no multi-stop metallic gradients, no bevel/emboss, no outer
    glows on gold. Hairlines: 1px / 1.5px only.
    ========================================================================== */
@@ -332,11 +332,11 @@ svg { display: block; }
 
 /* The key plate. Dressed with the rest of the hall's plates in the
    materials pass; here it only has to be legible and out of the way.
-   Out of the way means over the ticker band, not in a corner: standing in
+   Out of the way means along the bells' air, not in a corner: standing in
    the bottom-left corner it covered the first arch's lamp, address and
-   plinth at 1280 and 1366 wide. The band is the one strip of the hall no
+   plinth at 1280 and 1366 wide. That air is the one strip of the hall no
    arch or clock can reach, since the wall's headroom stands between it and
-   the arch heads at every size. So the plate lies along the band, as wide
+   the arch heads at every size. So the plate lies along the air, as wide
    as it, its rows side by side; placeKeyplate() in app.js lays it on the
    band's box. */
 #keyplate {
@@ -402,9 +402,9 @@ html[lang="zh"] .display { letter-spacing: 0.26em; }
    it stands in for passes 4.5:1, so it takes its own ink round every stroke
    here too. Keyed on the lettering's own language; English signage inside
    it keeps its own weight. */
-:where(.m-sub, #dateline, .bd-sub, .al-vlabel, .al-slabel, .bay-plate, .t-track):lang(zh) { -webkit-text-stroke: 0.4px currentColor; }
+:where(.m-sub, #dateline, .bd-sub, .al-vlabel, .al-slabel, .bay-plate):lang(zh) { -webkit-text-stroke: 0.4px currentColor; }
 :where(.m-sub):lang(zh) { -webkit-text-stroke-width: 0.5px; }
-:where(.m-sub, #dateline, .bd-sub, .al-vlabel, .al-slabel, .bay-plate, .t-track) [lang="en"] { -webkit-text-stroke-width: 0; }
+:where(.m-sub, #dateline, .bd-sub, .al-vlabel, .al-slabel, .bay-plate) [lang="en"] { -webkit-text-stroke-width: 0; }
 /* Addresses / numerals: true caps + tabular figures (digits have no small caps). */
 .addr, .num {
   font-variant-numeric: tabular-nums;
@@ -446,7 +446,7 @@ html[lang="zh"] .display { letter-spacing: 0.26em; }
 #hall {
   /* The cap is now a wall, not a picture frame: on a 3440px display the old
      1720px ceiling left 860px of bare ground either side. The masthead rule
-     and the ticker run the full width of the hall so the architecture reads
+     and the cornice run the full width of the hall so the architecture reads
      as one building rather than a panel floated in a void. */
   max-width: min(3360px, 100%);
   margin: 0 auto;
@@ -455,7 +455,7 @@ html[lang="zh"] .display { letter-spacing: 0.26em; }
   --hall-pad-top: 20px;
   padding: var(--hall-pad-top) clamp(24px, 2.4vw, 68px) var(--hall-foot);
   /* The hall stands the full screen, and the concourse row eats whatever the
-     masthead and ticker leave. Content-height alone left ~270px of page
+     masthead and the bells' air leave. Content-height alone left ~270px of page
      ground below the floor on a 1235px viewport — a bright dead band under
      the terrazzo that no amount of tuning inside the floor could reach. */
   min-height: 100vh;
@@ -794,7 +794,7 @@ html[data-boot="suppressed"] #signal-desk {
   --cornice-h: calc(30px * var(--ui));
   padding-top: var(--pad-top);
   /* --floor-fit is what the screen actually leaves under the stage, written
-     by budgetHall() in app.js: the masthead and the marquee grow with --ui,
+     by budgetHall() in app.js: the masthead and the bells' air grow with --ui,
      which no height query can see. */
   padding-bottom: min(var(--floor-min), var(--floor-fit, 100vh));
   display: grid;
@@ -881,7 +881,7 @@ html[data-boot="suppressed"] #signal-desk {
   transition: background-image 0.4s;
 }
 /* Cornice: hairline soffit + a dentil course. Dentils are a wall-only
-   ornament (the ticker keeps the double rule; this is single + blocks). */
+   ornament (the Ledger keeps the double rule; this is single + blocks). */
 .wall-cornice {
   position: absolute; top: 0; left: 0; right: 0;
   height: var(--cornice-h);
@@ -3066,12 +3066,6 @@ html[lang="zh"] .g-name { letter-spacing: 0.17em; }
   --rug-veil: rgba(8, 3, 3, 0.42);
   --rope: #6b1019; --rope-lt: rgba(255, 150, 140, 0.35);
   --fascia: #080706;
-  /* Backlit milk glass: the brightest and most even field on the masthead,
-     warm white with a hot core. Its ends were a sandy tan, no brighter than
-     the dead glass by day, and on that tan the frost read as grit (AR-14). */
-  --glass-milk: #fdf2dc; --glass-milk-hi: #fffaf0; --glass-milk-lo: #f8e7c6;
-  --marquee-ink: #1b120a; --marquee-new: #8a1a14;
-  --bulb: #ffe7b0; --bulb-core: #fffaf0; --bulb-glow: rgba(255, 196, 110, 0.55);
   --stone-a: #3b150f; --stone-b: #0c0a08; --stone-c: #5e4524; --stone-d: #6d665a;
   --rug: #4a0f14; --rug-hi: #a37b34;
 }
@@ -3100,9 +3094,6 @@ html[lang="zh"] .g-name { letter-spacing: 0.17em; }
   --rug-veil: rgba(255, 250, 240, 0.04);
   --rope: #8c1a24; --rope-lt: rgba(255, 200, 190, 0.45);
   --fascia: #efe7d6;
-  --glass-milk: #ecebe4; --glass-milk-hi: #f8f7f2; --glass-milk-lo: #d2d0c6;
-  --marquee-ink: #17120c; --marquee-new: #8a1a14;
-  --bulb: #f4f1e6; --bulb-core: #ffffff; --bulb-glow: rgba(255, 196, 110, 0);
   --stone-a: #b88c80; --stone-b: #434b53; --stone-c: #c6a463; --stone-d: #ece6d8;
   --rug: #6d1820; --rug-hi: #b98d3e;
 }
@@ -3115,7 +3106,7 @@ html[lang="zh"] .g-name { letter-spacing: 0.17em; }
    (~90ms at 3440) and laid the floor's 700 terrazzo chips out again for a
    leaf they do not show (MO-1). The Bureau's nickel is set only on the
    fixtures that carry the wing's metal, so a throw restyles those. The
-   gates lead their own leaf (.gate), and the marquee, the frieze and the
+   gates lead their own leaf (.gate), and the frieze and the
    aisle walls ease theirs (palace-room.css). A new fixture that reads
    --lead-* or --metal outside all of these joins this list. */
 :root { --lead-0: var(--au-0); --lead-1: var(--au-1); --lead-2: var(--au-2);
@@ -3818,7 +3809,6 @@ html[lang="zh"] .g-desc { font-size: clamp(10px, 5.2cqw, calc(14px * var(--ui)))
 .dh-sheet, .dh-rotor { position: absolute; inset: 0; }
 .dh-rotor { will-change: transform; }
 .dh-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.t-chase { will-change: transform; }
 
 /* A plaque says "unread" to a screen reader only while it is. */
 .plaque:not(.new) .pl-unread { display: none; }

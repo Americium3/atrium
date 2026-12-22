@@ -14,6 +14,8 @@
      theme     {to, x, y}                  the iris opens, from the control pressed
      bell      {beat, el, id}              enter, ring, answer
      dispatch  {n}                         n lines arrived since the last poll
+     reading   {key, el, gauge, pct}       a dial of the works took a new reading
+     sky       {el, plate, at}             the Almanac's sky was drawn again
      tier      {tier}                      the machine asked for less (below)
      hour      {h}                         the clock strikes (0 to 23)
      plate     {open}                      the key plate

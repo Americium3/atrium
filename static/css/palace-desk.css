@@ -8,7 +8,7 @@
    app.js's.
 
    One light model, as in the rest of the palace. At night the room's lamps
-   stand behind and above the board (the fanlights, the niche, the marquee),
+   stand behind and above the board (the fanlights, the niche, the bells),
    so its tops and upper arrises take the light, its faces look back at the
    dark house, and the slab lies in a veil that the live pilot's pool breaks.
    By day the skylight is the key and nothing is lit. Only emitters glow: the
@@ -59,7 +59,7 @@
   --pt-0: #000; --pt-1: #060504; --pt-2: #2c261d; --pt-3: #6a5a42;
   /* The panel: Bardiglio facing the dark house. Its face takes little of
      the lamps behind the board, a little more toward its head, and the
-     marquee lies in its polish as one band. */
+     wall's lamps lie in its polish as one band. */
   --slab-top: rgba(26, 22, 20, 0.34); --slab-mid: rgba(10, 10, 14, 0.5); --slab-bot: rgba(4, 4, 6, 0.62);
   --slab-shade: rgba(0, 0, 0, 0.62); --slab-spec: rgba(255, 234, 204, 0.32);
   --cast-a: 0.62;
@@ -123,7 +123,7 @@
   .desk-core:has(.hit-arm:hover) .sw-poses { filter: brightness(1.2) contrast(1.04); }
 }
 
-/* The switch's focus ring: the gates' marquee at the board's scale. */
+/* The switch's focus ring: the gates' string of bulbs at the board's scale. */
 :root[data-theme="onyx"] #signal-desk {
   --focus-bed: rgba(6, 4, 2, 0.82); --focus-core: #ffdf9a; --focus-bulb: #fffbf0;
   --focus-glow: rgba(255, 196, 110, 0.55);
@@ -241,8 +241,8 @@
    eglomise in a gilt moulding, two gilt clips, the title in leaf, and each
    key set as a typewriter key (a ring in the wing's leaf, a black glass top,
    an ivory legend). Black glass in both themes, like every sign in the
-   hall, so it reads the same by day. It still lies along the marquee, the
-   one band no arch or clock can reach.
+   hall, so it reads the same by day. It still lies along the bells' air, the
+   one strip no arch or clock can reach.
    ===================================================================== */
 #keyplate {
   --kp-ink: #e3d5b2;

@@ -1468,7 +1468,7 @@ html[lang="zh"] #ledger :is(.pl-head, .pl-detail, .pl-time, .chip, .l-close-cap,
 .p-group .p-plaque:focus-visible > .p-name { text-decoration: underline 2px var(--focus); text-underline-offset: 4px; }
 /* By day the slate collar and a 2px slate rule sank into the mottled
    shagreen (2.6:1 against the unfocused column). They are drawn in the
-   rope's oxblood over a cream bed instead, as the gate and lever marquees
+   rope's oxblood over a cream bed instead, as the gate and lever rings
    mark focus by day, and the rule is a pixel heavier. */
 :root[data-theme="ivory"] .p-group .p-plaque:focus-visible > .p-jewel {
   box-shadow: 0 0 0 1.5px var(--br-1), 0 0 0 3px var(--br-3), 0 0 0 3.8px var(--br-0),

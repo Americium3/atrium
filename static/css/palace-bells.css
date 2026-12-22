@@ -12,12 +12,16 @@
   position: relative;
   z-index: 3;                 /* in front of the arches, under the board */
   pointer-events: none;
+  /* The room's width, past the hall's own margins, and no wider: the light
+     of a bell at the screen's edge used to make the page scroll. */
+  width: 100vw; margin-left: calc(50% - 50vw);
+  overflow-x: clip;
   /* the cords come down from behind the canopy */
-  clip-path: inset(0 -50vw -60vh);
+  clip-path: inset(0 0 -60vh);
 }
 /* the canopy's own shadow on the wall it stands in front of */
 #bells::before {
-  content: ""; position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw;
+  content: ""; position: absolute; top: 0; left: 0; right: 0;
   height: calc(34px * var(--ui));
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.36) 42%, transparent);
 }
@@ -164,7 +168,7 @@
 :root[data-theme="ivory"] .m-sub.alarm { color: #9b1c16; }
 
 @media (forced-colors: active) {
-  .bl-plate, .bl-leaf { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .bl-plate, .bl-leaf { background: Canvas !important; border: 1px solid CanvasText; }
   .bl-call, .bl-name { color: CanvasText; opacity: 1; }
   .bl-art { forced-color-adjust: none; }
   .bl-halo, .bl-cast { display: none; }

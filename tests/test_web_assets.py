@@ -715,6 +715,28 @@ def test_the_cloth_keeps_its_dye_under_forced_colours():
                for b in blocks), "the house's cloth is forced to Canvas under forced colours"
 
 
+def test_no_text_ever_runs_across_the_hall():
+    """The owner's rule (2026-12-22): no crawl, ticker or marquee of news, in
+    any part of the hall. What an app has waiting is said by its call bell."""
+    run = re.compile(r"role=['\"]marquee|<marquee|id=['\"]ticker|\.t-(?:track|page|twin|chase)\b|#ticker\b|"
+                     r"['\"]marquee['\"]")
+    bad = []
+    for path in [PAGE, *scripts(), *sorted((STATIC / "css").glob("*.css"))]:
+        for n, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+            if run.search(line):
+                bad.append(f"{path.name}:{n}: {line.strip()[:80]}")
+    assert not bad, "text runs across the hall: " + "; ".join(bad)
+
+
+def test_every_service_has_a_short_name_for_its_bell():
+    """`short` is engraved on the bell's plate; without one the plate is
+    blank or falls back to a name too long for it."""
+    sys.path.insert(0, str(ROOT))
+    import server
+    for svc in server.SERVICES:
+        assert svc.get("short"), svc["id"]
+
+
 def test_only_velvetfor_chooses_a_cloth():
     """The key a gate's cloth is dyed by is set in one place, from the mark
     (velvetFor). No script sets it again later, writes the attribute by

@@ -943,7 +943,7 @@ function buildSwitch(q) {
   });
 }
 
-/* The focus ring: the gates' marquee at the board's scale, a stepped
+/* The focus ring: the gates' string of bulbs at the board's scale, a stepped
    outline round the silhouette, clear of both plates. Laid first, so
    everything stands in front of it. */
 function buildFocus(q) {

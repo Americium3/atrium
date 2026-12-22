@@ -315,7 +315,7 @@ var STR = {
     replayDesc: '重新载入大厅，再演一遍',
     ariaBells: '唤铃',
     'bell.updates': '{n} 项更新', 'bell.orders': '{n} 笔待审',
-    'bell.send': '{n} 封待发', 'bell.news': '{n} 条新消息',
+    'bell.send': '{n} 封待发', 'bell.news': '{n} 条新讯',
     bellQuiet: '没有等待处理的事', bellDark: '未点亮', bellDarkMore: '按下查看如何点亮',
     allDarkSign: '全部熄灯',
     ariaLever: '事务翼',
@@ -1047,7 +1047,7 @@ function buildDesk() {
   if (desk && window.Desk) window.Desk.build(desk);
 }
 
-/* The one machined ring allowed above the ticker: a knurl band appended to
+/* The one machined ring allowed on the masthead: a knurl band appended to
    the rosette def (live <use> instances update automatically). */
 function buildRosetteKnurl() {
   var def = document.getElementById('rosette');
@@ -2457,8 +2457,10 @@ function buildAislesAtRest() {
   con.style.setProperty('--fit', stage.style.getPropertyValue('--fit') || '1');
   sizeFloor();
   var axis = sr.left + sr.width / 2;
-  [['--hinge', plan.hinge], ['--run', plan.run], ['--edge', plan.edge], ['--depth', plan.depth]]
-    .forEach(function (v) { con.style.setProperty(v[0], v[1].toFixed(2) + 'px'); });
+  con.style.setProperty('--hinge', plan.hinge.toFixed(2) + 'px');
+  con.style.setProperty('--run', plan.run.toFixed(2) + 'px');
+  con.style.setProperty('--edge', plan.edge.toFixed(2) + 'px');
+  con.style.setProperty('--depth', plan.depth.toFixed(2) + 'px');
   con.style.setProperty('--near', String(plan.near));
   con.style.setProperty('--turn', plan.turn + 'deg');
   con.style.setProperty('--axis', (axis - bw.left).toFixed(2) + 'px');
@@ -2555,7 +2557,7 @@ function budgetHall() {
 }
 if (window.ResizeObserver) {
   // The masthead wraps in Chinese and when its fonts land, and it and the
-  // marquee grow with the engraving size: each moves the stage's top.
+  // bells' air grow with the engraving size: each moves the stage's top.
   // Observers run after layout and before paint, so a scrollbar never gets
   // a frame. (The stage is not watched: the cap written here resizes it.)
   var budgetRO = new ResizeObserver(function () { budgetHall(); });
@@ -6187,12 +6189,13 @@ function renderKeyplate() {
 /* Laid along the bells' own strip (see #keyplate in atrium.css), which
    moves with the masthead above it, and that wraps in Chinese. */
 function placeKeyplate() {
-  var band = $('#bells');
-  if (!band) return;
-  var r = band.getBoundingClientRect();
+  // The bells' air is the room's width; the plate keeps the hall's margins.
+  var air = $('#bells'), mast = $('#masthead');
+  if (!air || !mast) return;
+  var r = mast.getBoundingClientRect();
   // Called up over the open Ledger, the plate stops short of the drawer:
   // laid across it, it covered the chips and the stamp and the focus on them.
-  // It stands clear by the band's own margin, the air it keeps on its left:
+  // It stands clear by the hall's own margin, the room it keeps on its left:
   // stopped at the drawer's edge, its moulding butted into the drawer's gilt
   // bead and its end clip sat on the bead.
   var drawer = $('#ledger');
@@ -6201,7 +6204,7 @@ function placeKeyplate() {
   var edge = drawer && drawer.classList.contains('open')
     ? window.innerWidth - drawer.offsetWidth - r.left : Infinity;
   if (edge - r.left >= 480) stop = Math.min(stop, edge);
-  keyplate.style.top = Math.round(r.top) + 'px';
+  keyplate.style.top = Math.round(air.getBoundingClientRect().top) + 'px';
   keyplate.style.left = Math.round(r.left) + 'px';
   keyplate.style.right = Math.round(window.innerWidth - stop) + 'px';
 }

@@ -169,7 +169,7 @@ def dentils(day=False):
         rgb = _height_to_rgb(H, (-0.35, -0.85, 0.55), (150, 118, 62), (226, 192, 120),
                              0.55, 0.40, 0.75, spec=0.45)
     else:
-        # the marquee's bulbs hang just above: tops lit, faces falling to glaze
+        # the room's light catches it from above: tops lit, faces falling to glaze
         rgb = _height_to_rgb(H, (-0.30, -0.90, 0.35), (40, 26, 12), (188, 142, 66),
                              0.85, 0.12, 1.05, spec=0.6)
     # the gap is a hole, not a surface: nearly black at night, deep umber by day
@@ -248,7 +248,7 @@ def mast_frieze(day=False, px=2):
         rgb = _height_to_rgb(H, (-0.3, -0.8, 0.6), (226, 212, 182), (226, 186, 104),
                              0.22, 0.64, 0.50, spec=0.45, px=px)
     else:
-        # lit from below by the marquee's bulbs, a hand's breadth under it
+        # lit from below by the room's lamps
         rgb = _height_to_rgb(H, (-0.2, 0.85, 0.45), (38, 26, 12), (206, 158, 76),
                              0.72, 0.14, 1.08, spec=0.65, px=px)
         yy = np.mgrid[0:H.shape[0], 0:H.shape[1]][0] / H.shape[0]

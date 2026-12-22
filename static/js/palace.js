@@ -518,7 +518,7 @@ function portal(gid, id) {
   // travels across the archivolts only, never the glass or the sign.
   defs += '<clipPath id="' + gid + '-gilt"><path d="' + ringD(bd[0], inner) + '"/></clipPath>';
   var sheen = '<g clip-path="url(#' + gid + '-gilt)"><rect class="p-sheen" x="-120" y="0" width="70" height="570"/></g>';
-  // Keyboard focus: the arch's own marquee comes up. A dark bed and a lit
+  // Keyboard focus: the arch's own string of bulbs comes up. A dark bed and a lit
   // core trace the outer arris five units out, and at night a string of
   // bulbs rides the core. It lies under the crest, so the crest still
   // stands on the crown.

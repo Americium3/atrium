@@ -177,7 +177,7 @@ if (M.fine) {
 }
 
 /* ----- The key plate --------------------------------------------------------
-   It hangs by the two gilt clips at its ends, so it drops onto the marquee
+   It hangs by the two gilt clips at its ends, so it drops across the bells
    and swings on the line between them until it is still. */
 var lifting = null;
 function drop() {

@@ -14,6 +14,7 @@
   perspective-origin: var(--axis, 50%) calc(100% - var(--eye, 0px));
   /* The near courses rise behind the canopy and are not seen over it. */
   clip-path: inset(0 0 -50vh);
+  overflow-x: clip;    /* nor do the near walls' ends widen the page */
 }
 .wall-fold { position: absolute; top: 0; bottom: 0; }
 .wall-fold[data-fold="far"] { left: calc(var(--axis, 50%) - var(--hinge, 0px)); width: calc(var(--hinge, 0px) * 2); }
