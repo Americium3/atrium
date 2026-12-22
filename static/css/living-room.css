@@ -1,1 +1,12 @@
 /* The living house (DESIGN.md v8): the room: rope, torchieres, streaks. */
+
+/* The light canvas (light.js): boxed as the wall and the floor together,
+   over both (z 0) and under everything that stands in the room (z 2). */
+.fx-light {
+  position: absolute;
+  left: calc(50% - 50vw); width: 100vw;
+  top: 0; height: calc(100% + var(--hall-foot, 0px));
+  z-index: 1;
+  pointer-events: none;
+}
+@media (forced-colors: active) { .fx-light { display: none; } }
