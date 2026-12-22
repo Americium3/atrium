@@ -1,1 +1,26 @@
 /* The living house (DESIGN.md v8): Preferences, the key plate and the change of theme. */
+
+/* ----- The iris ---------------------------------------------------------
+   The rim of light on the opening's edge. It stands in the page only while
+   .iris is on the root (openIris, app.js), as a picture of its own that the
+   view transition scales: gold round the night, the white of the sun round
+   the day. */
+.iris-rim {
+  position: fixed; left: 0; top: 0;
+  width: 400px; height: 400px;
+  display: none;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, transparent 70%, rgba(255, 206, 120, 0.16) 75%,
+    rgba(255, 232, 178, 0.95) 80%, rgba(244, 178, 82, 0.4) 84%, transparent 97%);
+}
+:root[data-theme="ivory"] .iris-rim {
+  background: radial-gradient(closest-side, transparent 70%, rgba(255, 253, 244, 0.3) 75%,
+    #fffdf4 80%, rgba(255, 240, 204, 0.5) 85%, transparent 99%);
+}
+.iris .iris-rim { display: block; view-transition-name: iris-rim; }
+::view-transition-group(iris-rim) { animation: none; transform-origin: 50% 50%; }
+::view-transition-new(iris-rim) { animation: none; mix-blend-mode: normal; }
+/* The rotary keeps turning through the cut: it is what the reader's hand is
+   on, and nothing about it changes colour. */
+:root.theme-cut .p-knob { transition: transform 0.3s cubic-bezier(0.3, 1.45, 0.5, 1) !important; }

@@ -3879,7 +3879,7 @@ if (window.MutationObserver) {
    Mode lever — re-lights the hall; never touches the Ledger (R11)
    ======================================================================== */
 var lever = $('#lever');
-var themeBusy = false;   // a theme crossfade is running, under its cut
+var themeBusy = false;   // the theme is changing, under its cut
 var afterTheme = null;   // the lever re-light waiting for it
 
 var flipRaf = 0;
@@ -3908,7 +3908,7 @@ function setWing(w) {
     if (root.dataset.motion === 'reduced' || document.visibilityState === 'hidden') flip();
     else flipRaf = requestAnimationFrame(function () { flipRaf = requestAnimationFrame(flip); });
   };
-  // Serialize: the lever re-light queues until a theme crossfade finishes
+  // Serialize: the lever re-light queues until a theme change finishes
   // and its cut is lifted; under the cut the throw would land in one frame.
   // The latest throw asked for is the one that runs.
   if (themeBusy) afterTheme = apply; else apply();
@@ -5791,7 +5791,7 @@ prefs.addEventListener('click', function (e) {
   var val = btn.dataset.value;
   say('prefs', { beat: 'set', pref: pref, value: val, el: btn,
     same: btn.getAttribute('aria-checked') === 'true' });
-  if (pref === 'theme') setThemePref(val);
+  if (pref === 'theme') setThemePref(val, jewelAt(btn));
   else if (pref === 'lang') setLang(val);
   else if (pref === 'motion') {
     root.dataset.motionPref = val;
@@ -5822,60 +5822,94 @@ var mq = matchMedia('(prefers-color-scheme: dark)');
    while the arches, clock and masthead were still fading; and the ~1,100
    transitions it started (310 on the clock's chapter ring alone) restyled
    the whole tree every frame, at 6-25 fps, after a ~280ms stall.
-   Now the old hall is captured as an image and the new one fades in over it
-   (a view transition, 400ms, css ::view-transition-*). Beneath the image the
-   flip itself lands with every transition cut (.theme-cut), so the new hall
-   is drawn once, finished, and nothing restyles per frame. Where a view
-   transition is unavailable, or motion is reduced, the flip is simply
-   instant: still one picture, never half and half.
+   Now the old hall is captured as an image and the new one opens over it as
+   an iris (a view transition, 620ms, openIris): a circle of the new light
+   that grows from the control pressed, with a bright rim on its edge.
+   Beneath the image the flip itself lands with every transition cut
+   (.theme-cut), so the new hall is drawn once, finished, and nothing
+   restyles per frame. Where a view transition is unavailable, or motion is
+   reduced, the flip is simply instant: still one picture, never half and
+   half.
    The flip lands whatever was chosen last. A choice made while the old hall
    is still being captured only retargets the flip on its way: compared
    with data-theme, which that flip had not written yet, a second choice in
    the window was taken as no change, and the hall stayed on the first. */
 var themeNext = null;   // what the flip on its way will write, until it lands
-var themeFade = null;   // the crossfade while it is on screen
+var themeFrom = null;   // where the iris opens from, {x, y}; the crown when no control was pressed
+var themeFade = null;   // the iris while it is on screen
 var themeGen = 0;
-function resolveTheme() {
+var IRIS_MS = 620;
+var KNOB_LEAD = 160;    // ms the rotary turns before the hall behind it changes
+var irisRim = null;
+function resolveTheme(from) {
   var pref = root.dataset.themePref || 'system';
   var dark = pref === 'onyx' || (pref === 'system' && mq.matches);
   var next = dark ? 'onyx' : 'ivory';
   if ((themeNext || root.dataset.theme) === next) return;
   landEntrance();
+  themeFrom = from || null;
   var pending = themeNext !== null;
   themeNext = next;
   if (pending) return;
   themeBusy = true;
-  say('theme', { to: next });
   var gen = ++themeGen;
   var flip = function () {
     root.classList.add('theme-cut');
     root.dataset.theme = themeNext;
     themeNext = null;
   };
-  // A newer crossfade started over this one owns the cut now.
+  // A newer change started over this one owns the cut now.
   var uncut = function () {
     if (gen === themeGen) root.classList.remove('theme-cut');
   };
   var done = function () {
     if (gen !== themeGen) return;
-    themeFade = null;
     uncut();
     themeBusy = false;
     if (afterTheme) { var f = afterTheme; afterTheme = null; f(); }
   };
-  if (document.startViewTransition && root.dataset.motion !== 'reduced') {
-    var vt = themeFade = document.startViewTransition(flip);
-    // The fade is held on its first millisecond until the new hall has been
-    // rastered, and the cut is lifted meanwhile. The fade starts at `ready`,
-    // before the new hall is drawn, and at 3440 that raster took 300-700ms:
-    // the fade ran out on the clock behind it and landed in two or three
-    // frames. Held at 1ms the new hall is on screen, too faint to see, so it
-    // is rastered, and the 400ms fade then plays in full. Lifting the cut
-    // restyles every element in the hall (88ms at 3440, and a 240ms raster
-    // after it); lifted after `finished` it froze the hall again once the
-    // fade was over (MO-7), so it goes in the frame after `ready`, inside
-    // the hold, when the flip is styled and nothing new is seen yet.
+  var start = function () {
+    // Turned back before it began: the hall already stands in this light.
+    if (themeNext === root.dataset.theme) { themeNext = null; done(); return; }
+    var at = themeFrom || { x: window.innerWidth / 2, y: 0 };
+    // Said as the iris opens rather than at the press: the hall is held
+    // still for a while first, and a sound that ran ahead of it read as late.
+    var told = false;
+    var tell = function () {
+      if (told) return;
+      told = true;
+      say('theme', { to: root.dataset.theme, x: at.x, y: at.y });
+    };
+    if (!document.startViewTransition || root.dataset.motion === 'reduced') {
+      flip();
+      void root.offsetWidth;   // the flip's style change happens under the cut
+      tell();
+      done();
+      return;
+    }
+    if (!irisRim) {
+      irisRim = el('i', 'fx iris-rim');
+      irisRim.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(irisRim);
+    }
+    root.classList.remove('iris');   // the old hall is captured without the rim
+    var vt = themeFade = document.startViewTransition(function () {
+      flip();
+      root.classList.add('iris');
+    });
+    // The iris is held on its first millisecond until the new hall has been
+    // rastered, and the cut is lifted meanwhile. The animation starts at
+    // `ready`, before the new hall is drawn, and at 3440 that raster took
+    // 300-700ms: the change ran out on the clock behind it and landed in two
+    // or three frames. Held at 1ms the new hall is on screen whole, too
+    // faint to see, so it is rastered, and the iris then opens in full.
+    // Lifting the cut restyles every element in the hall (88ms at 3440, and
+    // a 240ms raster after it); lifted after `finished` it froze the hall
+    // again once the change was over (MO-7), so it goes in the frame after
+    // `ready`, inside the hold, when the flip is styled and nothing new is
+    // seen yet.
     vt.ready.then(function () {
+      openIris(at);
       requestAnimationFrame(uncut);
       var fades = document.getAnimations().filter(function (a) {
         return a.effect && a.effect.pseudoElement &&
@@ -5884,36 +5918,80 @@ function resolveTheme() {
       fades.forEach(function (a) { a.pause(); a.currentTime = 1; });
       var go = function () {
         clearTimeout(cap);
+        tell();
         fades.forEach(function (a) { if (a.playState === 'paused') a.play(); });
       };
       var cap = setTimeout(go, 1200);
       afterDrawn(go);
     }, uncut);
-    // A throw asked for meanwhile still waits for the fade to finish
+    // A throw asked for meanwhile still waits for the iris to finish
     // (setWing): its arches would change places inside the picture.
-    vt.finished.then(done, done);
-    // A second change after the flip, before the fade has begun, skips this
+    var over = function () {
+      if (themeFade === vt) { themeFade = null; root.classList.remove('iris'); }
+      tell();
+      done();
+    };
+    vt.finished.then(over, over);
+    // A second change after the flip, before the iris has opened, skips this
     // transition, and its other promises reject. That is ordinary use of the
     // Appearance control, not an error.
     vt.updateCallbackDone.catch(function () {});
-  } else {
-    flip();
-    void root.offsetWidth;   // the flip's style change happens under the cut
-    done();
-  }
+  };
+  // The control is seen to turn before the hall behind it changes. The old
+  // hall is captured with the knob part way round, and the live one under
+  // the iris carries the turn on (.p-knob is let off the cut).
+  if (from && root.dataset.motion !== 'reduced') setTimeout(start, KNOB_LEAD); else start();
 }
-function setThemePref(pref) {
+/* The iris: the new hall under a circular clip that opens from `at` to the
+   farthest corner. Its first instant is the whole new hall at an opacity
+   nobody can see, which is what the hold in resolveTheme rests on: a shut
+   circle would leave the browser nothing to raster, and the wait would move
+   to the opening. The rim rides the clip's edge on the same curve; it is a
+   picture of its own above both halls, and it thins out as it widens. */
+function openIris(at) {
+  var far = Math.ceil(Math.hypot(Math.max(at.x, window.innerWidth - at.x),
+    Math.max(at.y, window.innerHeight - at.y)));
+  var where = 'px at ' + at.x + 'px ' + at.y + 'px)';
+  var full = 'circle(' + far + where, shut = 'circle(0' + where;
+  var ease = 'cubic-bezier(.35, 0, .25, 1)', T = 0.004;
+  root.animate([
+    { offset: 0, clipPath: full, opacity: 0.004 },
+    { offset: T, clipPath: full, opacity: 0.004 },
+    { offset: T, clipPath: shut, opacity: 1, easing: ease },
+    { offset: 1, clipPath: full, opacity: 1 }
+  ], { duration: IRIS_MS, fill: 'both', pseudoElement: '::view-transition-new(root)' });
+  // The ring is drawn at four fifths of a 400px box (.iris-rim).
+  var put = 'translate(' + (at.x - 200) + 'px, ' + (at.y - 200) + 'px) scale(';
+  var rim = { duration: IRIS_MS, fill: 'both', pseudoElement: '::view-transition-group(iris-rim)' };
+  root.animate([
+    { offset: 0, transform: put + '0)' },
+    { offset: T, transform: put + '0)', easing: ease },
+    { offset: 1, transform: put + far / 160 + ')' }
+  ], rim);
+  root.animate([
+    { offset: 0, opacity: 0 }, { offset: 0.03, opacity: 1 },
+    { offset: 0.4, opacity: 0.85 }, { offset: 0.86, opacity: 0 }, { offset: 1, opacity: 0 }
+  ], rim);
+}
+/* `from`: the point on the screen the change was made at, {x, y}. */
+function setThemePref(pref, from) {
   root.dataset.themePref = pref;
   store('atrium.theme', pref);
-  resolveTheme();
+  resolveTheme(from);
 }
-// Follow-system reacts live with the same crossfade.
-if (mq.addEventListener) mq.addEventListener('change', resolveTheme);
+/* The pilot jewel of the legend chosen, whichever part of the control was
+   pressed: that is the light the new hall opens from. */
+function jewelAt(radio) {
+  var r = ($('.p-jewel', radio) || radio).getBoundingClientRect();
+  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+}
+// Follow-system reacts live, and its iris opens from the crown.
+if (mq.addEventListener) mq.addEventListener('change', function () { resolveTheme(); });
 
-/* The crossfade is a picture laid over a live hall, but Chrome hit-tests
-   the picture: for as long as it ran, every press landed on <html>, so
-   CLOSE, a language or a second theme ignored the click. A press now cuts
-   the fade short, and its click is handed to the control under it, with
+/* The iris is a picture laid over a live hall, but Chrome hit-tests the
+   picture: for as long as it ran, every press landed on <html>, so CLOSE,
+   a language or a second theme ignored the click. A press now cuts the
+   iris short, and its click is handed to the control under it, with
    its position and count, so the switchgear still reads where it landed. */
 var pressThrough = false;
 window.addEventListener('pointerdown', function (e) {
