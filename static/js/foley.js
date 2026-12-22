@@ -79,10 +79,14 @@ function put(st, x, at, pan, a) {
 }
 
 /* ---- touches --------------------------------------------------------------- */
+/* How hard the hand was this time, about 1. A harder blow is a shorter one, so
+   it is brighter as well as louder; make() draws it and finish() heeds it. */
+var hand = 1;
 /* One contact: a push that rises and falls over `ms`. Its area is what it
    gives to the body, so a short one and a long one of the same weight move
    the low modes alike and only the short one reaches the high ones. */
 function touch(F, at, ms, a, grit) {
+  ms /= Math.sqrt(hand);
   var o = at * SR, n = Math.max(1.6, ms * SR / 1000), i0 = Math.max(0, Math.ceil(o)), i1 = Math.min(F.length - 1, Math.floor(o + n));
   var sum = 0, i, w, k;
   if (i1 < i0) { if (i0 < F.length) F[i0] += a; return; }
@@ -127,7 +131,7 @@ function creak(F, at, secs, o) {
     var u = (t - at) / secs, hz = mix(o.from, o.to, u) * Math.exp(0.35 * w(t - at));
     var a = o.size(u) * clamp(0.75 + 0.7 * hold(t - at), 0, 2);
     if (a > 0.02) bounce(F, t, o.ms, a, { n: 2, gap: 0.0011, loss: 0.5, grit: 0.8 });
-    t += from(0.72, 1.28) / hz;
+    t += clamp(heavy(0.55), 0.35, 3) / hz;
   }
 }
 
@@ -173,7 +177,7 @@ function ringing(name, f, table, o) {
   table.forEach(function (p) {
     var at = f * p[0] * near(1, o.out || 0.004), g = Math.pow(10, p[1] / 20), split = from(0.0012, 0.006) * (o.split || 1);
     m.push({ f: at, g: g * from(0.6, 0.8), t: p[2] * from(0.85, 1.15) });
-    m.push({ f: at * (1 + split), g: -g * from(0.35, 0.65), t: p[2] * from(0.75, 1.1) });
+    m.push({ f: at * (1 + split), g: -g * from(o.beat || 0.15, o.beat ? 0.8 : 0.45), t: p[2] * from(0.75, 1.1) });
   });
   var e = 0;
   m.forEach(function (x) { e += x.g * x.g; });
@@ -271,7 +275,7 @@ var STUFF = {
   panel:    { lo: 90, hi: 9000, n: 120, t: 0.12, s: 0.3, tone: [-14, -7, -4, -5, -8, -12, -18, -25, -34] },
   carcase:  { lo: 58, hi: 6500, n: 120, t: 0.14, s: 0.25, tone: [-6, -3, -5, -10, -14, -20, -26, -34, -44] },
   door:     { lo: 38, hi: 5500, n: 120, t: 0.17, s: 0.25, tone: [-2, -4, -8, -12, -17, -22, -28, -36, -46] },
-  flat:     { lo: 48, hi: 5000, n: 100, t: 0.13, s: 0.3, tone: [-4, -3, -6, -10, -15, -20, -26, -36, -46] },
+  flat:     { lo: 60, hi: 6000, n: 110, t: 0.16, s: 0.3, tone: [-9, -5, -5, -8, -13, -18, -24, -32, -42] },
   // stone
   slate:    { lo: 170, hi: 12000, n: 130, t: 0.14, s: 0.4, tone: [-30, -16, -8, -6, -6, -8, -10, -14, -24] },
   // soft things
@@ -281,15 +285,15 @@ var STUFF = {
   rubber:   { lo: 60, hi: 3000, n: 50, t: 0.03, s: 0.5, tone: [-6, -3, -5, -10, -18, -28, -40, -50, -60] },
   // brass
   rail:     { lo: 500, hi: 17000, n: 130, even: true, t: 0.3, s: 0.5, tone: [-60, -60, -40, -28, -18, -13, -5, -4, -9] },
-  tube:     { lo: 300, hi: 15000, n: 130, even: true, t: 0.2, s: 0.55, tone: [-60, -40, -22, -12, -8, -7, -7, -11, -20] },
+  tube:     { lo: 300, hi: 15000, n: 170, even: true, t: 0.12, s: 0.5, tone: [-60, -40, -22, -12, -8, -7, -7, -11, -20] },
   hook:     { lo: 600, hi: 16000, n: 90, even: true, t: 0.17, s: 0.5, tone: [-60, -60, -40, -22, -14, -9, -4, -5, -12] },
-  leaf:     { lo: 420, hi: 17000, n: 150, even: true, t: 0.42, s: 0.45, tone: [-60, -50, -36, -24, -16, -12, -4, -4, -9] },
+  leaf:     { lo: 420, hi: 17000, n: 230, even: true, t: 0.17, s: 0.3, tone: [-60, -50, -36, -24, -18, -13, -5, -4, -8] },
   copper:   { lo: 380, hi: 16000, n: 130, even: true, t: 0.15, s: 0.5, tone: [-60, -40, -28, -16, -11, -9, -6, -6, -13] },
-  iron:     { lo: 200, hi: 13000, n: 120, even: true, t: 0.1, s: 0.45, tone: [-50, -26, -14, -9, -7, -7, -8, -12, -22] },
+  iron:     { lo: 260, hi: 13000, n: 160, even: true, t: 0.075, s: 0.4, tone: [-50, -36, -24, -14, -8, -6, -7, -11, -20] },
   // a lamp's shade and its wire, too light to hold a note
-  shade:    { lo: 110, hi: 5200, n: 60, t: 0.016, s: 0.3, tone: [-20, -8, -5, -6, -8, -12, -18, -28, -40] }
+  shade:    { lo: 500, hi: 13000, n: 80, t: 0.007, s: 0.3, tone: [-60, -40, -28, -16, -9, -5, -5, -9, -18] }
 };
-function ringBody(i) { return body('ring' + i, { lo: 1500 + 170 * i, hi: 17000, n: 60, even: true, t: 0.3, s: 0.35, tone: [-60, -60, -60, -40, -22, -14, -5, -4, -8] }); }
+function ringBody(i) { return body('ring' + i, { lo: 1500 + 170 * i, hi: 17000, n: 60, even: true, t: 0.13, s: 0.35, tone: [-60, -60, -60, -44, -28, -18, -7, -3, -6] }); }
 
 /* One small mechanical event: a row of touches through a few bodies. */
 function clack(out, at, a, o) {
@@ -301,9 +305,32 @@ function clack(out, at, a, o) {
 /* Weight arriving: long soft contact, into something big. */
 function thump(out, at, a, ms, name, grit) {
   var F = tape(ms / 1000 + 0.03);
+  ms *= from(0.78, 1.28);
+  a *= from(0.75, 1.25);
   touch(F, 0.0004, ms, 1, grit === undefined ? 0.25 : grit);
   touch(F, 0.0004 + ms / 1000 * from(0.5, 0.9), ms * from(0.5, 0.8), from(0.15, 0.4), 0.4);
-  ring(out, at, F, B(name), a);
+  ring(out, at, F, B(name), a, 0.8);
+}
+/* A blow is never the last of it: a moment later something small and loose
+   answers, a part settles, the hand comes away. Quiet, and never on time. */
+function after(out, at, a, from_, to, things) {
+  for (var k = 0, n = 2 + Math.floor(rnd() * 3), t; k < n; k++) {
+    t = at + from_ + (to - from_) * Math.pow(rnd(), 1.4);
+    clack(out, t, a * Math.pow(10, from(-34, -23) / 20) * 1.6, { ms: from(0.1, 0.5), n: 1 + Math.floor(rnd() * 4), gap: from(0.004, 0.016), loss: 0.6, grit: 0.8, in: [[things[Math.floor(rnd() * things.length)], 1]], edge: 0.15 });
+  }
+}
+/* Heavy cloth does not hiss, it folds: each fold goes over at once, drags, and
+   there is nothing until the next. [when, how long, how hard] */
+function folds(out, list, a, bright) {
+  list.forEach(function (f) {
+    var secs = f[1], F = tape(secs + 0.02), i;
+    rub(F, 0, secs, { folds: 55, depth: 1, tail: 1.05, ms: function (u) { return 0.12 + 0.5 * u; },
+      rate: function (u) { return 250 + 3600 * Math.pow(1 - u, 2); }, size: function (u) { return Math.min(1, u * 14) * Math.pow(1 - u, 1.8); } });
+    low(F, function (t) { return (700 + 5200 * Math.pow(1 - clamp(t / secs, 0, 1), 1.5)) * (bright || 1) * Math.sqrt(f[2]); });
+    high(F, 200);
+    lay(out, F, f[0], a * f[2] * 2.2);
+    thump(out, f[0] + 0.004, a * f[2] * 0.5, from(9, 15), 'flat', 0.6);
+  });
 }
 /* Cloth: dry fibre over fibre, and the weight of air it carries. speed(u) runs
    0 to 1; weight is how much of it is air. */
@@ -317,26 +344,15 @@ function cloth(out, at, secs, speed, a, weight, bright) {
   if (weight) blow(out, at, secs, { gust: 7, depth: 0.55, bottom: 45, amp: function (u) { return a * weight * Math.pow(speed(u), 1.2); },
     top: function (u) { return 130 + 420 * speed(u); } });
 }
-/* Lamps on the mains: twice the line's frequency and its multiples, none of
-   them quite steady. */
-var MAINS = [[120, 1], [240, 0.42], [360, 0.3], [180, 0.07], [480, 0.13], [600, 0.12], [720, 0.05], [840, 0.045], [1080, 0.025], [1320, 0.012]];
-/* What is heard is not the current but what it shakes: wire on its hooks, a
-   shade in its ring. Those rattle once a half cycle, never twice the same, so
-   most of it is a soft buzz with the line's rate in it, and little is a note. */
-function hum(out, at, secs, amp, a) {
-  var n = Math.min(Math.floor(secs * SR), out.length - Math.round(at * SR)), x = new Float32Array(Math.max(0, n)), F = new Float32Array(x.length);
-  MAINS.slice(0, 4).forEach(function (h) {
-    var ph = rnd() * TAU, w = TAU * h[0] / SR, lev = 0.5 * h[1] * near(1, 0.25), s = stroll(secs, 7), d = stroll(secs, 5), g = 0;
-    for (var i = 0; i < n; i++) {
-      if (!(i & 63)) { g = lev * amp(i / n) * (1 + 0.45 * s(i / SR)); ph += 0.12 * d(i / SR); }
-      x[i] += g * Math.sin(ph + w * i);
-    }
-  });
-  for (var k = 0, t = rnd() / 120, loose = stroll(secs, 9); t < secs; k++, t += (k % 2 ? 0.9 : 1.1) * near(1 / 120, 0.03)) {
-    touch(F, t, near(0.5, 0.4), amp(t / secs) * heavy(0.7) * (k % 2 ? 1 : -0.7) * Math.exp(0.5 * loose(t)), 0.9);
+/* A lamp taking current: the contact spits for a moment, each time by another
+   amount, and that is all. A held hum is a chord, however it is dressed. */
+function fizz(out, at, secs, a) {
+  var F = tape(secs + 0.01);
+  for (var t = 0.0005; t < secs; t += -Math.log(1 - rnd()) * mix(0.0011, 0.016, Math.pow(t / secs, 0.7))) {
+    touch(F, t, from(0.03, 0.09), heavy(1) * Math.pow(1 - t / secs, 1.6) * (rnd() < 0.5 ? -1 : 1), 0.9);
   }
-  ring(x, 0, F, B('shade'), 5);
-  lay(out, x, at, a);
+  ring(out, at, F, B('shade'), a);
+  edge(out, at, F, a * 0.5);
 }
 /* An arc: air torn open twice a cycle, each time by a different amount, and
    splutter on top. */
@@ -358,15 +374,25 @@ function arc(out, at, secs, a) {
 }
 
 /* ---- the ringing things ---------------------------------------------------- */
-/* Six call bells. Turned brass and nickel silver, each its own size and cast.
-   [ratio, dB, seconds], after small bells that were measured. */
-var BELLS = [
-  [[1, -11, 2.6], [2.67, 0, 1.9], [3.85, -5, 0.85], [4.05, -7, 0.5], [4.89, 1, 0.55], [5.85, -3, 0.42], [6.7, -3, 0.4], [7.5, -4, 0.36], [8.7, -5, 0.3], [10.2, -7, 0.24], [11.1, -9, 0.2], [12.4, -9, 0.17], [14.1, -11, 0.13]],
-  [[1, -9, 1.6], [2.78, 0, 1.2], [4.1, -4, 0.4], [4.33, -6, 0.34], [5.25, 0, 0.62], [6.2, -4, 0.36], [7.4, -4, 0.32], [8.4, -5, 0.28], [9.4, -6, 0.24], [10.9, -8, 0.2], [12.1, -8, 0.19], [13.8, -11, 0.14]],
-  [[1, -10, 3], [2.5, 0, 2.3], [3.3, -12, 0.5], [4.75, -1, 0.65], [4.9, -4, 0.45], [6.1, -7, 0.3], [7.25, -4, 0.22], [8.2, -7, 0.18], [9.6, -9, 0.14]]
-];
-var BELL_HZ = [980, 1130, 1290, 1480, 1690, 1930];
-function bellOf(i) { return ringing('bell' + i, BELL_HZ[i % 6], BELLS[i % 3], { split: 1.1, out: 0.012 }); }
+/* Six call bells, turned one by one, so no two are the same cup. A cup rings
+   in fours, sixes, eights round its lip, and each of those again with a still
+   line below the lip; how fast the notes climb is the flare of its wall, and
+   how far apart the two families sit is its depth. */
+function cup(i) {
+  var keep = seed, t = [], m;
+  sow(4093 * (i + 3));
+  var flare = from(2.28, 2.56), depth = from(1.42, 1.78), life = from(1.7, 2.6), dry = from(0.75, 1.0);
+  function add(f, db, more) { t.push([f * near(1, 0.012), db + 2 * gauss(), life * Math.pow(f, -dry) * (more || 1) * near(1, 0.2)]); }
+  for (m = 2; m < 7; m++) add(Math.pow(m / 2, flare), [-12, 0, -6, -11, -16][m - 2], m === 3 ? 1.6 : 1);
+  for (m = 2; m < 7; m++) add(Math.pow((m + depth) / 2, flare), [-12, -10, -12, -14, -18][m - 2]);
+  // The crown and the loop it hangs by.
+  add(from(3.1, 4.6), -15);
+  add(from(5.6, 8.2), -14);
+  seed = keep;
+  return t;
+}
+var BELL_HZ = [1130, 1300, 1480, 1690, 1930, 2210];
+function bellOf(i) { i = (i || 0) % 6; return ringing('bell' + i, BELL_HZ[i], cup(i), { split: 1.3, beat: 0.4 }); }
 var GONG = (function () {
   // A wire coil is a long bar: its partials go as the odd numbers squared.
   var t = [];
@@ -379,8 +405,8 @@ var GONG = (function () {
 var GLASS = [[1, -4, 0.45], [1.31, -9, 0.4], [1.73, -14, 0.3], [2.71, 0, 0.36], [2.88, -3, 0.33], [3.1, -2, 0.28], [3.72, -4, 0.26], [4.03, -3, 0.24], [4.5, -8, 0.2], [5.1, -6, 0.18], [6.3, -8, 0.14]];
 /* The clapper on the lip. slow is a graze. */
 function peal(out, at, i, a, ms, tick) {
-  var F = tape(0.02);
-  bounce(F, 0.0005, ms, 1, { n: 2, gap: 0.0016, loss: 0.25, grit: 0.4 });
+  var F = tape(0.03);
+  bounce(F, 0.0005, ms, 1, { n: 2 + Math.floor(rnd() * 2), gap: from(0.0016, 0.0055), loss: 0.42, grit: 0.4 });
   ring(out, at, F, bellOf(i), a, 0.5);
   ring(out, at, F, B('click'), a * tick, 0.5);
   edge(out, at, F, a * tick * 0.5);
@@ -393,47 +419,46 @@ function peal(out, at, i, a, ms, tick) {
 var ACT = -26, SMALL = -33, HAND = -30, PASS = -41;
 var TAKES = {
   /* the arches */
-  'gate.enter': { lufs: PASS, make: function () {
-    var x = tape(0.55), top = from(0.28, 0.42);
-    cloth(x, 0, 0.5, function (u) { return 0.5 * hill(u, top); }, 1, 0.5, 0.7);
+  'gate.enter': { lufs: PASS + 1, make: function () {
+    var x = tape(0.6), list = [], t = 0.004, n = 2 + Math.floor(rnd() * 3), k;
+    for (k = 0; k < n && t < 0.44; k++) { var d = from(0.045, 0.12); list.push([t, d, clamp(heavy(0.6), 0.3, 1.8)]); t += d + from(0.02, 0.13); }
+    folds(x, list, 1, 0.75);
     return [x];
   } },
   'gate.press': { lufs: SMALL, make: function () {
-    var x = tape(0.36), F = tape(0.3);
-    thump(x, 0.001, 1, from(5, 8), 'palm');
-    thump(x, from(0.012, 0.02), 0.45, from(4, 6), 'palm');
-    // The fibres take the strain: a few sharp give-ways inside a dry rustle.
-    rub(F, 0.012, 0.13, { folds: 34, depth: 1.1, tail: 1.3, ms: 0.35, rate: function (u) { return 2600 * (1 - u) + 200; }, size: function (u) { return 0.05 * hill(u, 0.3); } });
-    creak(F, 0.03, 0.1, { from: 95, to: 48, ms: 0.3, size: function (u) { return 0.05 * hill(u, 0.4); } });
+    var x = tape(0.36), F = tape(0.3), t = from(0.02, 0.03), k, n = 3 + Math.floor(rnd() * 3);
+    // A hand closes on it: skin on cord, once.
+    thump(x, 0.001, 0.55, from(2.2, 3.4), 'rope');
+    thump(x, 0.0015, 0.5, from(3, 4.5), 'palm');
+    // Then the fibres take the strain, a few of them, one at a time.
+    for (k = 0; k < n; k++) { bounce(F, t, from(0.12, 0.3), from(0.25, 0.6) * Math.pow(0.82, k), { n: 2 + Math.floor(rnd() * 3), gap: from(0.002, 0.006), loss: 0.65, grit: 0.9 }); t += from(0.012, 0.05); }
+    rub(F, 0.004, 0.12, { folds: 60, depth: 1.3, tail: 1.5, ms: 0.2, rate: function () { return 700; }, size: function (u) { return 0.05 * Math.pow(1 - u, 1.4); } });
     ring(x, 0, F, B('rope'), 1.5);
-    edge(x, 0, F, 0.25);
+    edge(x, 0, F, 0.3);
     nearby(x, 0.2);
     return [x];
   } },
   'gate.open': { lufs: ACT, make: function () {
-    var st = stage(0.95), rings = 7;
-    function pace(t) { return t < 0.42 ? hill(t / 0.42, 0.36) : 0; }
+    // Rings do not hiss along a rod. They hang, the cord jerks the cloth, and a few
+    // knock each other bright and hard; then nothing, till it jerks again. One cord
+    // draws both halves, so both are jerked at once.
+    var st = stage(0.95), rings = 7, fast = near(1, 0.06), jerks = [], t = from(0.004, 0.02);
+    while (t < 0.37) { jerks.push([t, clamp(heavy(0.7), 0.25, 2) * (0.35 + 0.65 * hill(t / 0.42, 0.4))]); t += clamp(0.075 * heavy(0.45), 0.04, 0.15); }
+    jerks.push([0.4 * fast, 0.85]);       // the last of them pile up against the bracket
     [-1, 1].forEach(function (side) {
-      var fast = near(1, 0.06), k;
-      for (k = 0; k < rings; k++) {
-        // A ring slides until the one ahead of it stops it. The outer ones stop first.
-        var x = tape(0.8), stop = (0.1 + 0.31 * Math.pow((k + 1) / rings, 0.8)) * fast * near(1, 0.04), F = tape(0.5);
-        rub(F, 0.004 + 0.01 * k * rnd(), stop, { folds: 40, depth: 1, tail: 1.2, ms: 0.07,
-          rate: function (u) { return 150 + 1500 * pace(u * stop); }, size: function (u) { return 0.013 * Math.pow(pace(u * stop), 1.3); } });
-        // Two or three hard skips on the way, where the rail has a joint or a dent.
-        for (var j = 0; j < 3; j++) { var s = from(0.25, 0.95) * stop; bounce(F, s, 0.07, 0.16 * pace(s) * heavy(0.7), { n: 3, gap: 0.006 }); }
-        bounce(F, stop, 0.07, from(0.15, 0.4) * (0.5 + pace(stop * 0.9)), { n: 4, gap: 0.011, loss: 0.5 });
-        ring(x, 0, F, ringBody(k), 1);
-        ring(x, 0, F, B('rail'), 0.4);
-        edge(x, 0, F, 0.25);
-        put(st, x, 0, (function (home, far) { return function (t) { return side * mix(home, far, ease(t / stop)); }; })(0.05 + 0.02 * k, 0.5 - 0.045 * (rings - k)), 1);
-      }
-      var c = tape(0.8);
-      cloth(c, 0, 0.62, function (u) { var t = u * 0.62; return t < 0.42 ? pace(t) : 0.42 * hill((t - 0.4) / 0.22, 0.45); }, 0.03, 1.5, 0.8);
-      // It arrives, and folds up on itself.
-      thump(c, 0.452 * fast, 0.07, 18, 'flat', 0.5);
-      thump(c, 0.5 * fast, 0.04, 22, 'flat', 0.5);
-      put(st, c, 0, function (t) { return side * mix(0.08, 0.5, ease(t / 0.45)); }, 1);
+      var x, k, far = [];
+      for (k = 0; k < rings; k++) far.push(tape(0.8));
+      jerks.forEach(function (jerk, n) {
+        var at = jerk[0] + from(0, 0.009), w = Math.floor(rnd() * rings), hits = n === jerks.length - 1 ? 4 : Math.floor(rnd() * 4), hard = jerk[1];
+        for (k = 0; k < hits; k++, w = (w + 1) % rings, hard *= from(0.45, 0.95)) {
+          clack(far[w], at, hard, { ms: from(0.04, 0.08), n: 1 + Math.floor(rnd() * 3), gap: from(0.0025, 0.006), loss: 0.35, in: [[ringBody(w), 1], ['rail', 0.12]], edge: 0.4 });
+          at += from(0.003, 0.012);
+        }
+      });
+      for (k = 0; k < rings; k++) put(st, far[k], 0, (function (home, end) { return function (u) { return side * mix(home, end, ease(u / 0.42)); }; })(0.05 + 0.02 * k, 0.5 - 0.045 * (rings - k)), 1);
+      x = tape(0.95);
+      folds(x, [[from(0.01, 0.03), 0.15, 0.7], [from(0.19, 0.25), 0.13, 0.55], [0.452 * fast, 0.19, 0.8]], 0.1, 0.6);
+      put(st, x, 0, function (u) { return side * mix(0.08, 0.5, ease(u / 0.45)); }, 1);
     });
     return st;
   } },
@@ -456,11 +481,11 @@ var TAKES = {
     return [x];
   } },
   'gate.up': { lufs: SMALL + 1, make: function () {
-    var x = tape(0.95);
+    var x = tape(0.5);
     snap(x, 0.002, 1);
     // Tungsten stretches as it warms; the glass and its wires say so.
-    pings(x, [0.05, 0.12, 0.23], 0.05);
-    hum(x, 0.01, 0.9, function (u) { return Math.min(1, u * 14) * (0.35 + 0.65 * Math.exp(-u * 5)) * Math.pow(1 - u, 1.6); }, 0.02);
+    fizz(x, 0.006, from(0.03, 0.07), 0.12);
+    pings(x, [0.06, 0.14, 0.26], 0.04);
     nearby(x, 0.2);
     return [x];
   } },
@@ -474,11 +499,14 @@ var TAKES = {
 
   /* the lever */
   'throw.pull': { lufs: HAND - 1, make: function () {
-    var x = tape(0.5), F = tape(0.4);
+    var x = tape(0.6), F = tape(0.45);
     thump(x, 0.001, 1, 6, 'palm');
     clack(x, 0.006, 0.4, { ms: 0.4, n: 4, gap: 0.006, in: [['iron', 1], ['slate', 0.4]], edge: 0.2 });
-    creak(F, 0.05, near(0.2, 0.15), { from: 62, to: 118, ms: 0.16, size: function (u) { return 0.09 * hill(u, 0.6); } });
-    rub(F, 0.04, 0.23, { folds: 30, ms: 0.15, rate: function (u) { return 900 + 1500 * hill(u, 0.5); }, size: function (u) { return 0.008 * hill(u, 0.5); } });
+    // The hinge is dry. It starts, it runs out of breath, and then it gives.
+    var end = from(0.24, 0.32);
+    creak(F, 0.05, end, { from: 105, to: 20, ms: 0.16, size: function (u) { return 0.1 * Math.min(1, u * 9) * Math.pow(1 - u, 1.1); } });
+    rub(F, 0.04, end, { folds: 30, depth: 1.2, tail: 1.4, ms: 0.15, rate: function (u) { return 1600 * (1 - u) + 60; }, size: function (u) { return 0.008 * Math.min(1, u * 8) * Math.pow(1 - u, 1.2); } });
+    clack(x, 0.05 + end + from(0.005, 0.03), 0.16, { ms: 0.3, n: 3, gap: 0.007, in: [['iron', 1], ['carcase', 0.5]], edge: 0.15 });
     ring(x, 0, F, B('iron'), 1);
     ring(x, 0, F, B('slate'), 0.6);
     edge(x, 0, F, 0.15);
@@ -495,11 +523,12 @@ var TAKES = {
     edge(x, 0, F, 0.6);
     arc(x, 0.034, from(0.14, 0.24), 0.16);
     thump(x, 0.036, 0.5, 2.5, 'carcase');
+    after(x, 0.036, 1, 0.09, 0.4, ['iron', 'latch', 'slate']);
     nearby(x, 0.2);
     return [x];
   } },
   'throw.make': { lufs: ACT + 1, make: function (bureau) {
-    var st = stage(1.9), x = tape(1.2), F = tape(0.1), n = 6 + Math.floor(rnd() * 4), at = 0.07, i;
+    var st = stage(1.2), x = tape(1.1), F = tape(0.1), n = 6 + Math.floor(rnd() * 4), at = 0.07, i;
     // Two blades, a hair apart, wiping into the jaws before they seat.
     rub(F, 0, 0.012, { folds: 90, ms: 0.05, rate: function () { return 12000; }, size: function () { return 0.03; } });
     bounce(F, 0.011, 0.14, 1, { n: 4, gap: 0.006, loss: 0.42 });
@@ -516,12 +545,13 @@ var TAKES = {
       relay(c, 0.001, 'relay' + (i % 5), 1);
       low(c, mix(11000, 4200, far));
       put(st, c, at, side * mix(0.12, 0.85, far), near(0.42, 0.3) * mix(1, 0.4, far));
-      at += near(0.056, 0.5);
+      at += clamp(0.05 * heavy(0.6), 0.018, 0.13);
     }
-    var h = tape(1.8);
-    hum(h, 0, 1.8, function (u) { return ease(u * 9) * (0.4 + 0.6 * Math.exp(-Math.pow((u - 0.16) * 6, 2))) * Math.pow(1 - u, 1.3); }, bureau ? 0.09 : 0.11);
-    pings(h, [0.16, 0.24, 0.37, 0.52, 0.8], 0.05);
-    put(st, h, 0.08, -0.05, 1);
+    // The gate's lamps take current; the last of them tick as they warm.
+    var h = tape(0.9);
+    fizz(h, 0, from(0.12, 0.22), bureau ? 0.14 : 0.18);
+    pings(h, [0.12, 0.2, 0.33, 0.52, 0.76], 0.05);
+    put(st, h, 0.03, -0.05, 1);
     return st;
   } },
   'throw.seat': { lufs: HAND + 1, make: function () {
@@ -531,26 +561,28 @@ var TAKES = {
     ring(x, 0, F, B('slate'), 1.2);
     edge(x, 0, F, 0.4);
     thump(x, 0.002, 1.4, 3, 'carcase');
+    after(x, 0.002, 1.6, 0.06, 0.4, ['iron', 'latch', 'copper', 'panel']);
     nearby(x, 0.2);
     return [x];
   } },
-  'throw.releaf': { lufs: ACT - 7, make: function () {
+  'throw.releaf': { sure: true, lufs: ACT - 7, make: function () {
     var st = stage(1.7);
     [-0.5, 0.45, 0.02].forEach(function (pan, k) {
       // Flats on castors over boards: wheels, planks, and the cloth on them.
       var lurch = stroll(1.5, 3.2), x = tape(1.65), F = tape(1.6), pace = function (u) { return clamp(hill(u, 0.3) * (1 + 0.55 * lurch(u * 1.5)), 0, 1.4); }, t = 0.02 + 0.03 * k;
-      rub(F, t, 1.45, { folds: 9, depth: 0.7, tail: 1.2, ms: 1.6, rate: function (u) { return 120 + 700 * pace(u); }, size: function (u) { return 0.05 * pace(u); } });
-      for (t = 0.08; t < 1.4; t += from(0.05, 0.17)) bounce(F, t, 1.4, 0.35 * pace(t / 1.5) * heavy(0.7), { n: 2, gap: 0.014 });
+      rub(F, t, 1.45, { folds: 9, depth: 0.9, tail: 1.5, ms: 1.1, rate: function (u) { return 50 + 260 * pace(u); }, size: function (u) { return 0.07 * pace(u); } });
+      // The boards are not one floor: a wheel drops at every joint, and the next wheel after it.
+      for (t = 0.08; t < 1.4; t += from(0.06, 0.2)) { bounce(F, t, 1.2, 0.55 * pace(t / 1.5) * heavy(0.8), { n: 3, gap: 0.014 }); bounce(F, t + near(0.045, 0.2), 1.2, 0.3 * pace(t / 1.5) * heavy(0.8), { n: 2, gap: 0.012 }); }
       ring(x, 0, F, B(k === 1 ? 'door' : 'flat'), 1);
       ring(x, 0, F, B('panel'), 0.3);
-      cloth(x, 0, 1.5, pace, 0.006, 3, 0.35);
+      cloth(x, 0, 1.5, pace, 0.0012, 5, 0.2);
       creak(F = tape(0.7), 0, 0.45, { from: 30, to: 55, ms: 0.7, size: function (u) { return 0.06 * hill(u, 0.5); } });
       ring(x, from(0.25, 0.7), F, B('panel'), 0.9);
       put(st, x, 0, pan, 1);
     });
     return st;
   } },
-  'throw.landed': { lufs: ACT - 2, make: function () {
+  'throw.landed': { sure: true, lufs: ACT - 2, make: function () {
     var st = stage(0.85);
     [[0, 0, 1], [near(0.052, 0.3), -0.55, 0.45], [near(0.105, 0.25), 0.55, 0.38]].forEach(function (p, k) {
       var x = tape(0.7);
@@ -558,6 +590,7 @@ var TAKES = {
       thump(x, 0.003, 1.6, 3, k ? 'flat' : 'carcase');
       clack(x, 0.001, 0.8, { ms: 1.1, n: 4, gap: 0.016, loss: 0.5, in: [['panel', 1], ['carcase', 0.8]], edge: 0.6 });
       clack(x, from(0.02, 0.05), 0.12, { ms: 0.2, n: 5, gap: 0.014, loss: 0.7, in: [['iron', 1]] });
+      after(x, 0.02, 2.2, 0.1, 0.5, ['iron', 'panel', 'latch', 'carcase']);
       put(st, x, p[0], p[1], p[2]);
     });
     return st;
@@ -565,32 +598,24 @@ var TAKES = {
 
   /* the Ledger */
   'ledger.open': { lufs: ACT - 4, make: function () {
-    var st = stage(1.5), x = tape(0.75), F = tape(0.4), pace = function (u) { return hill(u, 0.42); }, t;
+    var st = stage(1.5), x = tape(0.75), F = tape(0.4);
     clack(x, 0.001, 0.3, { ms: 0.12, n: 3, gap: 0.004, in: [['latch', 0.8], ['carcase', 0.6]], edge: 0.3 });
-    // Full of cards, on worn runners.
-    rub(F, 0.006, 0.255, { folds: 26, depth: 0.7, tail: 1.2, ms: 0.5, rate: function (u) { return 500 + 3000 * pace(u); }, size: function (u) { return 0.028 * Math.pow(pace(u), 1.2); } });
-    for (t = 0.03; t < 0.25; t += from(0.018, 0.045)) bounce(F, t, 0.5, 0.12 * pace(t / 0.26) * heavy(0.6), { n: 2, gap: 0.004 });
-    ring(x, 0, F, B('carcase'), 1.1);
-    ring(x, 0, F, B('panel'), 0.8);
-    edge(x, 0, F, 0.35);
-    thump(x, 0.26, 1.5, 3.4, 'carcase');
-    clack(x, 0.26, 1, { ms: 0.7, n: 4, gap: 0.012, loss: 0.45, in: [['panel', 1], ['carcase', 0.7]], edge: 0.7 });
-    clack(x, 0.264, 0.12, { ms: 0.4, n: 6, gap: 0.013, loss: 0.75, in: [['card', 1], ['latch', 0.3]], edge: 0.5 });
+    runners(x, F, 0.012, 0.248);
+    thump(x, 0.26, 1.7, 3.4, 'carcase');
+    clack(x, 0.26, 1, { ms: 0.8, n: 4, gap: 0.012, loss: 0.45, in: [['panel', 1], ['carcase', 0.7]], edge: 0.4 });
+    clack(x, 0.264, 0.12, { ms: 0.4, n: 6, gap: 0.013, loss: 0.75, in: [['card', 1], ['latch', 0.2]], edge: 0.4 });
     nearby(x, 0.2);
     put(st, x, 0, 0.12, 1);
-    capsule(st, 0.4, 0.62, [0.3, 0.52, 0.71, 0.87], 0.62);
+    capsule(st, 0.4, 0.62, [0.22, 0.47, 0.7, 0.9], 0.62);
     return st;
   } },
   'ledger.close': { lufs: ACT - 5, make: function () {
-    var x = tape(0.85), F = tape(0.4), pace = function (u) { return hill(u, 0.55); }, t;
-    rub(F, 0.002, 0.29, { folds: 26, depth: 0.7, tail: 1.2, ms: 0.5, rate: function (u) { return 500 + 3000 * pace(u); }, size: function (u) { return 0.026 * Math.pow(pace(u), 1.2); } });
-    for (t = 0.03; t < 0.28; t += from(0.02, 0.05)) bounce(F, t, 0.5, 0.1 * pace(t / 0.29) * heavy(0.6), { n: 2, gap: 0.004 });
-    ring(x, 0, F, B('carcase'), 1.1);
-    ring(x, 0, F, B('panel'), 0.8);
-    edge(x, 0, F, 0.35);
-    thump(x, 0.3, 2.6, 4.2, 'carcase');
-    clack(x, 0.3, 0.9, { ms: 0.9, n: 3, gap: 0.011, loss: 0.35, in: [['panel', 1], ['carcase', 0.8]], edge: 0.6 });
-    clack(x, near(0.322, 0.02), 0.34, { ms: 0.1, n: 4, gap: 0.004, loss: 0.55, in: [['latch', 1], ['bezel', 0.5]], edge: 0.4 });
+    var x = tape(0.95), F = tape(0.4);
+    runners(x, F, 0.002, 0.292);
+    thump(x, 0.3, 2.4, 4.2, 'carcase');
+    clack(x, 0.3, 0.9, { ms: 1, n: 3, gap: 0.011, loss: 0.35, in: [['panel', 1], ['carcase', 0.8]], edge: 0.35 });
+    clack(x, near(0.322, 0.02), 0.26, { ms: 0.16, n: 4, gap: 0.004, loss: 0.55, in: [['latch', 0.8], ['bezel', 0.7]], edge: 0.3 });
+    after(x, 0.32, 2, 0.06, 0.45, ['card', 'latch', 'panel']);
     nearby(x, 0.2);
     return [x];
   } },
@@ -610,6 +635,8 @@ var TAKES = {
       lay(x, far, 0.088 + 0.045 * i * near(1, 0.05), a);
     }
     high(x, 90);
+    low(x, 8500);
+    after(x, 0.09, 0.9, 0.12, 0.5, ['card', 'tube', 'panel']);
     nearby(x, 0.15);
     return [x];
   } },
@@ -641,20 +668,25 @@ var TAKES = {
     clack(x, 0.004, 0.14, { ms: 0.2, n: 2, gap: 0.004, in: [['latch', 1]], edge: 0.2 });
     thump(x, 0.058, 3.4, 4.5, 'carcase');
     thump(x, 0.058, 2, 5.5, 'rubber');
-    clack(x, 0.0585, 1, { ms: 1.2, n: 3, gap: 0.009, loss: 0.35, in: [['panel', 1], ['bezel', 0.3]], edge: 0.7 });
+    clack(x, 0.0585, 1, { ms: 1.5, n: 3, gap: 0.009, loss: 0.35, in: [['panel', 1], ['bezel', 0.3]], edge: 0.3 });
     clack(x, 0.063, 0.3, { ms: 0.12, n: 4, gap: 0.005, loss: 0.6, in: [['latch', 1], ['hook', 0.4]], edge: 0.3 });
     S = body('spring', { lo: 640, hi: 14000, n: 70, even: true, t: 0.24, s: 0.4, tone: [-60, -60, -40, -20, -9, -7, -7, -10, -20] });
     rub(F, 0, 0.04, { folds: 50, ms: 0.12, rate: function () { return 2500; }, size: function (u) { return 0.012 * (1 - u); } });
     ring(x, 0.075, F, S, 0.6);
     clack(x, 0.41, 0.42, { ms: 0.9, n: 3, gap: 0.013, loss: 0.45, in: [['panel', 1], ['carcase', 1]], edge: 0.5 });
     clack(x, 0.414, 0.1, { ms: 0.12, n: 4, gap: 0.006, loss: 0.6, in: [['latch', 1]], edge: 0.3 });
+    after(x, 0.07, 2, 0.08, 0.3, ['latch', 'panel', 'card']);
+    after(x, 0.42, 0.7, 0.05, 0.3, ['panel', 'rubber']);
     nearby(x, 0.2);
     return [x];
   } },
   // One card answering the stamp. sound.js lays as many as the column has.
-  'card.tick': { lufs: SMALL - 6, make: function () {
-    var x = tape(0.09);
-    clack(x, 0.001, 1, { ms: from(0.12, 0.3), n: 2 + Math.floor(rnd() * 2), gap: from(0.002, 0.005), loss: 0.6, grit: 0.9, in: [['card', 0.7], ['click', 0.9]], edge: 0.2 });
+  'card.tick': { lufs: SMALL - 6, make: function (far) {
+    var x = tape(0.11);
+    // Near ones flick; further down the column it is only card on card.
+    clack(x, 0.001, 1, { ms: far ? from(0.2, 0.55) : from(0.06, 0.16), n: 3 + Math.floor(rnd() * 3), gap: from(0.0015, 0.0045), loss: from(0.45, 0.75), grit: 0.9,
+      in: far ? [['card', 1], ['panel', 0.25]] : [['card', 0.6], ['latch', 0.2], ['click', 0.8]], edge: 0.15 });
+    if (far) low(x, 3800);
     return [x];
   } },
   'ledger.chip': { lufs: SMALL, make: function () {
@@ -692,8 +724,11 @@ var TAKES = {
     thump(x, 0.11, 2.2, 3.8, 'panel');
     thump(x, 0.111, 1.4, 6, 'carcase');
     clack(x, 0.111, 0.7, { ms: 0.8, n: 3, gap: 0.01, loss: 0.35, in: [['panel', 1], ['bezel', 0.3]], edge: 0.6 });
-    clack(x, near(0.131, 0.02), 0.5, { ms: 0.1, n: 4, gap: 0.0035, loss: 0.5, in: [['latch', 1], ['panel', 0.4]], edge: 0.4 });
-    clack(x, near(0.166, 0.03), 0.13, { ms: 0.12, n: 4, gap: 0.008, loss: 0.65, in: [['contact', 1], ['panel', 0.5]], edge: 0.3 });
+    var c = tape(0.12);
+    clack(c, 0.001, 0.42, { ms: 0.2, n: 4, gap: 0.0035, loss: 0.5, in: [['latch', 0.8], ['bezel', 0.7], ['panel', 0.4]], edge: 0.2 });
+    low(c, 6000);
+    lay(x, c, near(0.131, 0.02), 1);
+    after(x, 0.12, 1.8, 0.05, 0.4, ['bezel', 'panel', 'case', 'contact']);
     nearby(x, 0.25);
     return [x];
   } },
@@ -722,7 +757,7 @@ var TAKES = {
     var x = tape(0.42), F = tape(0.12), i, t = 0.004;
     rub(F, 0, 0.1, { folds: 40, ms: 0.13, rate: function (u) { return 600 + 2600 * hill(u, 0.4); }, size: function (u) { return 0.02 * hill(u, 0.4); } });
     ring(x, 0, F, B('bezel'), 1);
-    for (i = 0; i < 4; i++, t += near(0.022, 0.2)) clack(x, t, 0.45, { ms: 0.12, n: 2, gap: 0.002, in: [['contact', 0.6], ['bezel', 1.1], ['case', 0.3]], edge: 0.25 });
+    for (i = 0; i < 4; i++, t += near(0.022, 0.2)) clack(x, t, near(0.3, 0.4), { ms: 0.1, n: 2, gap: 0.002, in: [['contact', 0.7], ['bezel', 1.1], ['case', 0.2]], edge: 0.25 });
     clack(x, t, 0.9, { ms: 0.14, n: 3, gap: 0.0025, in: [['bezel', 1.2], ['case', 0.45]], edge: 0.3 });
     nearby(x, 0.25);
     return [x];
@@ -761,47 +796,47 @@ var TAKES = {
     return [x];
   } },
   'theme.onyx': { lufs: ACT - 2, make: function () {
-    // A bank of tumblers down a board, and the lamps that go with them.
-    var st = stage(1.8), n = 6, i, t = 0.004;
+    // A hand goes down a board of tumblers: two together, a pause, one it nearly missed.
+    var st = stage(1.3), n = 5 + Math.floor(rnd() * 3), i, t = 0.004;
     for (i = 0; i < n; i++) {
-      var x = tape(0.4), pan = (i % 2 ? 1 : -1) * (0.62 - i * 0.1);
-      snap(x, 0.001, near(1, 0.25), i);
+      var x = tape(0.4), pan = (i % 2 ? 1 : -1) * (0.62 - i * 0.09);
+      snap(x, 0.007, clamp(heavy(0.45), 0.35, 1.8), i);
+      if (rnd() < 0.5) clack(x, from(0.02, 0.04), 0.09, { ms: 0.2, n: 2, gap: 0.006, in: [['case', 1], ['bezel', 0.6]], edge: 0.1 });
       nearby(x, 0.2);
       put(st, x, t, pan, 1);
-      t += near(0.085, 0.25);
+      t += clamp(0.082 * heavy(0.75), 0.026, 0.21);
     }
-    var h = tape(1.7);
-    hum(h, 0, 1.7, function (u) { return ease(u * 3) * Math.pow(1 - u, 1.3); }, 0.02);
-    pings(h, [0.12, 0.2, 0.31, 0.44, 0.6, 0.85, 1.1], 0.045);
+    var h = tape(1.2);
+    fizz(h, 0.05, from(0.1, 0.18), 0.08);
+    pings(h, [0.16, 0.25, 0.41, 0.6, 0.9], 0.045);
     put(st, h, 0.04, 0, 1);
     return st;
   } },
-  'theme.ivory': { lufs: ACT - 2, make: function () {
-    // Roller blinds: the catch lets go, the spring winds, the slat knocks home.
+  'theme.ivory': { lufs: ACT - 3, make: function () {
+    // Roller blinds: the catch lets go, the spring winds, the slat comes to rest.
     var st = stage(1.6);
     [-0.6, 0.55, -0.15].forEach(function (pan, k) {
-      var x = tape(1.3), F = tape(0.8), secs = near(0.62, 0.12), t, pace = function (u) { return Math.min(1, u * 7) * (0.35 + 0.65 * u); };
-      clack(x, 0.001, 0.4, { ms: 0.12, n: 3, gap: 0.004, in: [['latch', 1], ['panel', 0.5]], edge: 0.3 });
-      for (t = 0.02; t < secs; t += from(0.7, 1.3) * mix(0.026, 0.011, t / secs)) bounce(F, t, 0.12, near(0.06, 0.5), { n: 2, gap: 0.0016 });
-      ring(x, 0, F, B('latch'), 0.6);
+      var x = tape(1.3), F = tape(0.9), secs = near(0.62, 0.14), t, u, list = [], turns = near(4.5, 0.15), n;
+      clack(x, 0.001, 0.26, { ms: 0.25, n: 3, gap: 0.005, in: [['latch', 0.5], ['panel', 1]], edge: 0.15 });
+      for (t = 0.02; t < secs; t += clamp(mix(0.05, 0.022, t / secs) * heavy(0.7), 0.006, 0.14)) bounce(F, t, 0.25, 0.05 * heavy(0.8), { n: 1 + Math.floor(rnd() * 2), gap: 0.003 });
+      ring(x, 0, F, B('bezel'), 0.8);
       ring(x, 0, F, B('panel'), 0.7);
-      // The cloth slaps the roller once a turn, and the turns get shorter.
-      var turns = near(4, 0.1);
-      cloth(x, 0.01, secs, function (u) { var c = Math.cos(TAU * turns * Math.pow(u, 1.5)); return pace(u) * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * c, 2)); }, 0.028, 1.6, 0.7);
-      clack(x, 0.01 + secs, 0.75, { ms: 0.6, n: 5, gap: 0.03, loss: 0.55, close: 0.72, in: [['panel', 1], ['carcase', 0.5]], edge: 0.5 });
-      put(st, x, 0.1 * k * near(1, 0.3), pan, [1, 0.8, 0.6][k]);
+      // The cloth goes over the roller once a turn, and the turns get shorter.
+      for (n = 0; n < turns; n++) { u = Math.pow(n / turns, 0.72); list.push([0.012 + u * secs * near(1, 0.05), from(0.07, 0.13) * (1.25 - 0.5 * u), clamp(heavy(0.4), 0.4, 1.7) * (0.45 + 0.55 * u)]); }
+      folds(x, list, 0.13, 0.6);
+      // Its slat meets the box softly, twice or three times.
+      clack(x, 0.01 + secs, 0.42, { ms: 2.2, n: 4, gap: 0.034, loss: 0.5, close: 0.75, in: [['panel', 1], ['carcase', 0.7]], edge: 0.1 });
+      after(x, secs, 0.7, 0.1, 0.5, ['panel', 'bezel', 'case']);
+      put(st, x, 0.13 * k * near(1, 0.35), pan, [1, 0.75, 0.55][k]);
     });
-    var a = tape(1.5);
-    blow(a, 0.1, 1.4, { gust: 3, bottom: 120, depth: 0.5, amp: function (u) { return 0.028 * hill(u, 0.45); }, top: function (u) { return 700 + 1800 * hill(u, 0.4); } });
-    put(st, a, 0, 0.1, 1);
     return st;
   } },
   'plate.open': { lufs: SMALL + 3, make: function () {
-    var x = tape(0.9), F = tape(0.7), t, a = 0.3;
+    var x = tape(0.9), F = tape(0.7), t, a = 0.3, gap = near(0.115, 0.15);
     clack(x, 0.001, 0.6, { ms: 0.12, n: 3, gap: 0.004, in: [['latch', 1]], edge: 0.4 });
     bounce(F, 0.008, 0.09, 1, { n: 4, gap: 0.009, loss: 0.5 });
     // It swings on its hooks and touches the wall, less each time.
-    for (t = 0.13; t < 0.6; t += near(0.1, 0.15), a *= 0.55) bounce(F, t, 0.13, a, { n: 3, gap: 0.006 });
+    for (t = near(0.125, 0.12); t < 0.6 && a > 0.012; t += gap * from(0.75, 1.2), gap *= 0.84, a *= from(0.35, 0.8)) bounce(F, t, from(0.1, 0.25), a, { n: 1 + Math.floor(rnd() * 3), gap: from(0.004, 0.009) });
     ring(x, 0, F, B('leaf'), 0.9);
     ring(x, 0, F, B('panel'), 0.16);
     edge(x, 0, F, 0.25);
@@ -841,7 +876,7 @@ var TAKES = {
   } },
 
   /* the clock, the door, the finger */
-  'hour': { lufs: ACT - 2, make: function () {
+  'hour': { sure: true, lufs: ACT - 2, make: function () {
     var x = tape(5.2), F = tape(0.03), g = ringing('gong', 58, GONG, { split: 0.8, out: 0.02 });
     clack(x, 0.001, 1.6, { ms: 0.4, n: 2, gap: 0.005, in: [['carcase', 1], ['latch', 0.3]] });
     // Leather on the hammer: it stays a moment, and takes the edge off.
@@ -865,7 +900,7 @@ var TAKES = {
     put(st, x, 0, 0, 1);
     return st;
   } },
-  'hover': { lufs: PASS, make: function () {
+  'hover': { lufs: PASS - 5, make: function () {
     var x = tape(0.09), F = tape(0.04);
     touch(F, 0.0005, from(2, 3.5), 1, 0.9);
     rub(F, 0.002, 0.022, { folds: 90, ms: 0.2, rate: function () { return 3200; }, size: function (u) { return 0.05 * (1 - u); } });
@@ -877,11 +912,11 @@ var TAKES = {
   } },
 
   /* FULL HOUSE */
-  'room.tick': { lufs: -59, make: function (tock) {
+  'room.tick': { sure: true, lufs: -59, make: function (tock) {
     var x = tape(0.16), t = 0.002, k, n = 3 + Math.floor(rnd() * 3), hits = tock ? [0.5, 1, 0.35, 0.2, 0.1] : [1, 0.55, 0.4, 0.15, 0.1];
     // The pallet drops, the wheel is caught, the crutch follows, the case hears it all.
     for (k = 0; k < n; k++) {
-      clack(x, t, hits[k] * near(1, 0.3), { ms: tock ? 0.09 : 0.06, n: 3, gap: 0.0016, loss: 0.5, in: [[body(tock ? 'tock' : 'tick', { lo: 600, hi: 16000, n: 44, even: true, t: tock ? 0.12 : 0.1, s: 0.2, tone: [-60, -50, -34, -22, -8, -6, -6, -6, -14] }), 1], ['bezel', 0.5], ['carcase', tock ? 0.3 : 0.2]], edge: 0.2 });
+      clack(x, t, hits[k] * near(1, 0.3), { ms: tock ? 0.09 : 0.06, n: 3, gap: 0.0016, loss: 0.5, in: [[body(tock ? 'tock' : 'tick', { lo: 600, hi: 16000, n: 60, even: true, t: tock ? 0.1 : 0.088, s: 0.35, tone: [-60, -50, -34, -22, -8, -6, -5, -4, -10] }), 1], ['bezel', 0.4], ['carcase', tock ? 0.18 : 0.12]], edge: 0.2 });
       t += from(0.003, 0.0085);
     }
     return [x];
@@ -901,14 +936,20 @@ var TAKES = {
     return [x];
   } },
   // Air that does not come round: two lengths of it, laid over one another.
-  'room.air': { lufs: -50, loop: true, thin: 4, make: function (day) {
+  'room.air': { sure: true, lufs: -50, loop: true, thin: 4, make: function (day) {
     var secs = day ? 12.5 : 10.9, x = tape(secs);
     blow(x, 0, secs, { gust: 0.45, depth: 0.35, bottom: 70, amp: function () { return 1; }, top: function () { return day ? 760 : 330; } });
     return [round(x, 1.2)];
   } },
-  'room.hum': { lufs: -55, loop: true, make: function () {
-    var x = tape(9);
-    hum(x, 0, 9, function () { return 1; }, 1);
+  // The night circuit: a transformer behind a wall. Breath with the line's rate
+  // just in it, wandering in and out of hearing; no note to hold on to.
+  'room.hum': { sure: true, lufs: -64, loop: true, thin: 4, make: function () {
+    var x = tape(9), g = stroll(9, 0.7), d = stroll(9, 2.3), ph = 0, i;
+    blow(x, 0, 9, { gust: 0.8, depth: 0.5, bottom: 95, amp: function () { return 1; }, top: function () { return 420; } });
+    for (i = 0; i < x.length; i++) {
+      if (!(i & 63)) ph += 0.05 * d(i / SR);
+      x[i] *= Math.exp(0.6 * g(i / SR)) * (1 + 0.3 * Math.sin(TAU * 120 * i / SR + ph));
+    }
     return [round(x, 1)];
   } },
   echo: { make: hall }
@@ -949,13 +990,13 @@ function wire(i) {
   if (cast['wire' + i]) return cast['wire' + i];
   var keep = seed, t = [], k;
   sow(977 * (i + 1));
-  for (k = 0; k < 9; k++) t.push([Math.pow(from(1, 2.1), 1.7), from(-16, 0), from(0.02, 0.09)]);
+  for (k = 0; k < 9; k++) t.push([Math.pow(from(1, 2.1), 1.7), from(-16, 0), from(0.008, 0.032)]);
   seed = keep;
   return ringing('wire' + i, 3100 + 420 * i, t, { split: 2 });
 }
 /* Air in a brass pipe: turbulence, coloured by the pipe's own lengths. */
 function tubeAir(out, at, secs, a, amp) {
-  blow(out, at, secs, { gust: 11, depth: 0.4, bottom: 420, amp: function (u) { return a * amp(u); }, top: function (u) { return 1500 + 5200 * amp(u); },
+  blow(out, at, secs, { gust: 11, depth: 0.55, bottom: 300, amp: function (u) { return a * amp(u); }, top: function (u) { return 900 + 4200 * amp(u); },
     through: function (x) {
       var y = new Float32Array(x.length);
       [310, 640, 985, 1500, 2230, 3100].forEach(function (f, i) {
@@ -965,14 +1006,27 @@ function tubeAir(out, at, secs, a, amp) {
       for (var k = 0; k < x.length; k++) x[k] = 0.8 * x[k] + 1.7 * y[k];
     } });
 }
+/* A drawer on wooden runners: it sticks, starts with a jerk, runs in lurches and
+   slows. Most of what is heard is the box, below a kilohertz. */
+function runners(out, F, at, secs) {
+  var pace = function (u) { return u < 0 || u > 1 ? 0 : Math.min(1, u * 8) * Math.pow(1 - u, 0.6); }, lurch = stroll(secs, 13), t;
+  function go(u) { return pace(u) * clamp(0.75 + 0.75 * lurch(u * secs), 0.06, 2); }
+  bounce(F, at, 0.9, 0.55, { n: 3, gap: 0.009, loss: 0.5, grit: 0.7 });
+  for (t = at + from(0.014, 0.03); t < at + secs; t += clamp(0.019 * heavy(0.7), 0.006, 0.07)) bounce(F, t, from(0.4, 1.1), 0.34 * go((t - at) / secs) * heavy(0.7), { n: 1 + Math.floor(rnd() * 3), gap: from(0.003, 0.007), grit: 0.8 });
+  rub(F, at, secs, { folds: 30, depth: 1.1, tail: 1.6, ms: 0.6, rate: function (u) { return 150 + 1100 * go(u); }, size: function (u) { return 0.03 * go(u); } });
+  ring(out, 0, F, B('carcase'), 0.9);
+  ring(out, 0, F, B('panel'), 1);
+  edge(out, 0, F, 0.5);
+}
 /* The carrier comes down the main and knocks on every hook it passes. */
 function capsule(st, at, secs, hooks, a) {
-  var x = tape(secs + 0.5), F = tape(secs), pace = function (u) { return ease(u * 5) * (1 - Math.pow(u, 5)); };
-  tubeAir(x, 0, secs, 0.09, pace);
-  rub(F, 0, secs, { folds: 22, depth: 0.9, tail: 1.3, ms: 0.25, rate: function (u) { return 100 + 1100 * pace(u); }, size: function (u) { return 0.02 * pace(u); } });
+  // It is pushed off, coasts, and drags wherever the pipe bends.
+  var x = tape(secs + 0.5), F = tape(secs), bend = stroll(secs, 6), pace = function (u) { return Math.min(1, u * 11) * Math.pow(1 - u, 0.8) * clamp(0.6 + 0.8 * bend(u * secs), 0.05, 1.7); };
+  tubeAir(x, 0, secs, 0.008, pace);
+  rub(F, 0, secs, { folds: 16, depth: 1.4, tail: 1.6, ms: 0.3, rate: function (u) { return 40 + 420 * pace(u); }, size: function (u) { return 0.03 * pace(u); } });
   ring(x, 0, F, B('tube'), 0.7);
   hooks.forEach(function (u, k) {
-    clack(x, u * secs, near(0.42, 0.3), { ms: 0.2, n: 3, gap: 0.004, in: [['tube', 1], ['hook', 0.5]], edge: 0.2, point: 0.7 });
+    clack(x, u * secs * near(1, 0.03), near(0.62, 0.45), { ms: 0.25, n: 2 + Math.floor(rnd() * 3), gap: from(0.004, 0.01), in: [['tube', 1], ['hook', 0.3], ['panel', 0.3]], edge: 0.2, point: 0.7 });
     if (k === hooks.length - 1) thump(x, u * secs + 0.05, 0.6, 5, 'rubber');
   });
   put(st, x, at, function (t) { return mix(-0.62, 0.2, clamp(t / secs, 0, 1)); }, a);
@@ -989,11 +1043,12 @@ function fade(x, secs) {
   return x;
 }
 
-/* The echo of a small marble hall with velvet in it: a dozen early returns,
-   each off a wall that is not a mirror, then a tail that thickens and whose
-   top dies first. */
+/* The echo of a small marble hall hung with velvet: a dozen early returns, each
+   off a wall that is not a mirror, which say how far the walls are; then a tail
+   that thickens, whose top dies first and which is gone within the second. More
+   than that and every click in the house sits in a haze. */
 function hall() {
-  var len = Math.round(1.9 * SR), bands = [[0, 180, 1.75], [180, 700, 1.6], [700, 2500, 1.4], [2500, 6000, 0.95], [6000, 16000, 0.5]];
+  var len = Math.round(1.2 * SR), bands = [[0, 180, 1.1], [180, 700, 1.0], [700, 2500, 0.9], [2500, 6000, 0.6], [6000, 16000, 0.34]];
   return [0, 1].map(function (ch) {
     var out = new Float32Array(len), i, k, late = new Float32Array(len);
     bands.forEach(function (b, n) {
@@ -1022,8 +1077,8 @@ function hall() {
       ee += early[i] * early[i];
       el += late[i] * late[i];
     }
-    ee = Math.sqrt(0.3 / ee);
-    el = Math.sqrt(0.7 / el);
+    ee = Math.sqrt(0.5 / ee);
+    el = Math.sqrt(0.5 / el);
     for (i = 0; i < len; i++) out[i] = early[i] * ee + late[i] * el;
     return out;
   });
@@ -1060,10 +1115,13 @@ function finish(chs, lufs, loop) {
   if (!loop) chs.forEach(function (x) { high(x, 24); });
   var g = Math.pow(10, (lufs - loudness(chs)) / 20), most = 0, i;
   chs.forEach(function (x) { for (i = 0; i < x.length; i++) most = Math.max(most, Math.abs(x[i])); });
-  g = Math.min(g, CEILING / (most || 1));
+  // One stray grain does not turn the whole thing down: the ear, like tape, leans
+  // over a moment that is too much for it. Twice over is as far as that goes.
+  var over = g * most > CEILING;
+  g = Math.min(g, 2 * CEILING / (most || 1));
   chs.forEach(function (x) {
     var n = x.length, tail = loop ? 0 : Math.min(n, 480);
-    for (i = 0; i < n; i++) x[i] *= g;
+    for (i = 0; i < n; i++) x[i] = over ? CEILING * Math.tanh(x[i] * g / CEILING) : x[i] * g;
     for (i = 0; i < tail; i++) x[n - 1 - i] *= i / tail;
   });
   return chs;
@@ -1073,8 +1131,10 @@ function finish(chs, lufs, loop) {
 function make(id) {
   var p = id.split('@'), t = TAKES[p[0]];
   if (!t) return null;
+  // What a hand or a loose thing does varies; what is wound or falls by its own weight hardly does.
+  hand = Math.exp(clamp(gauss(), -2, 2) * (t.sure ? 0.06 : 0.28));
   var chs = t.make(p[1] === undefined ? undefined : +p[1]);
-  return id === 'echo' ? chs : finish(chs, t.lufs, t.loop);
+  return id === 'echo' ? chs : finish(chs, t.lufs + 14 * Math.log(hand) / Math.LN10, t.loop);
 }
 /* Air has nothing above a few kilohertz, so it need not be kept as if it had. */
 function thinned(id, chs) {

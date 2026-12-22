@@ -5,7 +5,7 @@ const F = require(path.join(__dirname, '..', '..', 'static', 'js', 'foley.js'));
 const [out, takes = '3', filter] = process.argv.slice(2);
 if (!out) { console.log('node scripts/sound/render.js OUT [TAKES] [filter]'); process.exit(1); }
 fs.mkdirSync(out, { recursive: true });
-const ARGS = { 'bell.enter': [0, 5], 'bell.ring': [0, 3, 5], 'bell.answer': [0, 3, 5], 'room.tick': [0, 1], 'room.far': [0, 1], 'room.air': [0, 1] };
+const ARGS = { 'card.tick': [0, 1], 'bell.enter': [0, 5], 'bell.ring': [0, 3, 5], 'bell.answer': [0, 3, 5], 'room.tick': [0, 1], 'room.far': [0, 1], 'room.air': [0, 1] };
 function wav(chs, rate) {
   const n = chs[0].length, c = chs.length, b = Buffer.alloc(44 + n * c * 4);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n * c * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
