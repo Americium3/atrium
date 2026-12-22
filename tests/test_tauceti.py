@@ -494,6 +494,47 @@ console.log(JSON.stringify({bad,seen}))
     assert len(got["seen"]) >= 56 and not got["bad"], got["bad"]
 
 
+def test_every_joint_stays_within_a_persons_range():
+    """The owner's second look: "Double check every single movement and see if
+    there's anything impossible". Every joint of every movement against the range
+    of an ordinary man, a few degrees over the textbook's. Two may go further
+    and are named below: hands behind the head turn the arm out further than the
+    formula for it can tell, and the pigeon stretch is there to turn the hip."""
+    got = _figure("""
+const D=180/Math.PI,{qv,qm,qc,qfu,R0}=FIG,X=[1,0,0],Y=[0,1,0],Z=[0,0,1],DN=[0,-1,0],bad=[],seen=[],as=x=>Math.asin(Math.max(-1,Math.min(1,x)))*D,mir=q=>[-q[0],-q[1],q[2],q[3]],turn=(q,a)=>{const v=2*Math.atan2(q[0]*a[0]+q[1]*a[1]+q[2]*a[2],q[3])*D;return v>180?v-360:v<-180?v+360:v};
+const LIM={'back bends':[-34,62],'back tips':[-32,32],'back turns':[-46,46],'neck bends':[-50,46],'neck turns':[-60,60],'neck tips':[-35,35],'thigh behind':[0,28],'thigh aside':[-32,58],'thigh turns':[-52,55],knee:[-1,148],'foot bends':[-74,41],'foot turns':[-28,32],'foot rolls':[-35,30],'arm behind':[0,66],'arm turns':[-95,95],elbow:[-1,148],'wrist bends':[-95,85],'wrist tips':[-28,38]};
+const LET={scrunch:{'arm turns':[-125,95]},pigeon:{'thigh turns':[-52,64]}};
+for(const id of Object.keys(MOVE))for(const hard of MOVE[id].hk?[false,true]:[false]){
+ const pr=FIG.prepM({...EX[id],...MOVE[id]},hard),w={},rec=(k,v)=>{const e=w[k]||(w[k]=[v,v]);e[0]=Math.min(e[0],v);e[1]=Math.max(e[1],v)},N=Math.max(48,Math.round(pr.per*20));
+ for(let i=0;i<N;i++){const m=FIG.between(pr,pr.per*i/N),B=FIG.body(m.S,m.pins);['back bends','back tips','back turns','neck bends','neck turns','neck tips'].forEach((k,n)=>rec(k,m.S[7+n]));
+  for(const s of[0,1]){const l=B.L[s],a=B.A[s],p=s?mir(B.T.p.q):B.T.p.q,c=s?mir(B.T.c.q):B.T.c.q;
+   const th=qm(qm(qc(p),l.q),qc(R0.th)),d=qv(th,DN);if(d[0]<0&&Math.abs(d[2])<.6)rec('thigh behind',as(Math.hypot(d[0],d[2])));rec('thigh aside',as(d[2]));if(d[1]<.95)rec('thigh turns',turn(qm(qc(qfu(DN,d)),th),DN));rec('knee',l.b);
+   const f=qm(qc(l.s),l.f),fx=qv(f,X);rec('foot bends',as(fx[1]));if(Math.abs(fx[1])<.94)rec('foot turns',Math.atan2(-fx[2],fx[0])*D);rec('foot rolls',as(-qv(f,Z)[1]));
+   const u=qv(qc(c),qv(a.q,DN)),up=Math.acos(Math.max(-1,Math.min(1,-u[1])))*D,h=qv(qc(qfu(DN,u)),qv(qc(c),qv(a.q,Z)));if(u[0]<0&&up<125&&up>8)rec('arm behind',as(-u[0]));
+   if(a.b>20&&up<125){const r=Math.atan2(h[0],h[2])*D;rec('arm turns',r<0&&up>50?r+as(Math.max(0,-u[0])):r)}
+   rec('elbow',a.b);const g=qv(qc(qm(qc(a.f),a.h)),DN);rec('wrist bends',Math.atan2(g[2],-g[1])*D);rec('wrist tips',as(g[0]))}}
+ const n=id+(hard?' (hard)':'');seen.push(n);for(const k in w){const[a,b]=LET[id]?.[k]||LIM[k];if(w[k][0]<a||w[k][1]>b)bad.push(n+': '+k+' '+w[k].map(Math.round).join(' to '))}}
+console.log(JSON.stringify({bad,seen}))
+""")
+    assert len(got["seen"]) >= 56 and not got["bad"], got["bad"]
+
+
+def test_what_sits_or_kneels_is_on_the_floor():
+    """The seat in the Russian twist once hung seven centimetres in the air, and
+    the knee in the kneeling pose four. A unit is two centimetres; the skin under
+    the seat or the knee has to come within one and a half."""
+    got = _figure("""
+const {BODY,RJ,qv}=FIG,raw=Uint8Array.from(atob(BODY.b),c=>c.charCodeAt(0)),n=BODY.n,dv=new DataView(raw.buffer),V=[...Array(n)].map((_,i)=>[0,2,4].map(k=>dv.getInt16(i*6+k,true)/BODY.q)),o=n*10,mir=v=>[v[0],v[1],-v[2]];
+const skin=(D,i,s)=>{const r=[0,0,0,0,0,0,0,0];let f=null;for(let k=0;k<4;k++){const w=raw[o+n*4+i*4+k];if(!w)continue;let b=raw[o+i*4+k];if(s&&b>=FIG.NM)b+=FIG.NS;const d=D.subarray(b*8,b*8+8);f=f||d;const g=d[0]*f[0]+d[1]*f[1]+d[2]*f[2]+d[3]*f[3]<0?-w:w;for(let j=0;j<8;j++)r[j]+=g*d[j]}
+ const l=Math.hypot(r[0],r[1],r[2],r[3]),[a,b,c,d,e,f1,g,h]=r.map(x=>x/l),p=qv([a,b,c,d],s?mir(V[i]):V[i]);return[p[0]+2*(-h*a+e*d-f1*c+g*b),p[1]+2*(-h*b+e*c+f1*d-g*a),p[2]+2*(-h*c-e*b+f1*a+g*d)]};
+const near=(j,r)=>V.map((v,i)=>i).filter(i=>Math.hypot(...V[i].map((x,k)=>x-RJ[j][k]))<r),knee=near('kn',7),seat=V.map((v,i)=>i).filter(i=>V[i][1]>30&&V[i][1]<56&&Math.abs(V[i][2])<12),out={};
+for(const [id,what,s] of [['twist',seat,0],['tucks',seat,0],['ninety',seat,0],['catcow',knee,0],['child',knee,0],['couch',knee,1],['v_kneel',knee,1]])for(const hard of MOVE[id].hk?[false,true]:[false]){const pr=FIG.prepM({...EX[id],...MOVE[id]},hard);let hi=-99,lo=99;for(let i=0;i<8;i++){const m=FIG.between(pr,pr.per*i/8),D=FIG.bonesOf(FIG.body(m.S,m.pins));let y=99;for(const k of what)for(const q of what===seat?[0,1]:[s])y=Math.min(y,skin(D,k,q)[1]);hi=Math.max(hi,y);lo=Math.min(lo,y)}out[id+(hard?' (hard)':'')]=[lo,hi].map(x=>+x.toFixed(2))}
+console.log(JSON.stringify(out))
+""")
+    off = {k: v for k, v in got.items() if v[0] < -1 or v[1] > 1.5}
+    assert len(got) >= 8 and not off, off
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):
