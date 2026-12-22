@@ -394,19 +394,20 @@ A scheduled Claude task did this job for one evening. It opened a session
 every hour, and the owner had it removed: do not bring it back.
 
 Its sounds are made in the page, and there is no recording among them. The
-block between `foley:begin` and `foley:end` in the page's script describes
-some fifty things (a hardwood block, a ring bell, a rail, a gong) by the
-frequencies they really ring at and how long each one lasts, and how each is
-struck, rubbed or blown. A worker started from that same text strikes a few
-takes of each ahead of time, so the same key pressed twice is two presses.
-Where a page may not start a worker, it does the work itself in its idle
-moments. `SND`, just below, says which things answer which moment and how loud.
+block between `foley:begin` and `foley:end` in the page's script holds the
+materials (sung vowels, choked piano strings, saws, wing beats, data chatter,
+and the ways they wear out) and, in `THINGS`, some fifty sounds built from
+them. What they should sound like, and why, is in DESIGN.md. A worker started
+from that same text makes a few takes of each ahead of time, so the same key
+pressed twice is two presses. Where a page may not start a worker, it does the
+work itself in its idle moments. `SND`, just below, says which sound marks
+which moment and how loud.
 
 That block touches no DOM and no WebAudio, so it can be run and measured
 without a browser:
 
 ```
-FOLEY.make('block', 0, '', 1)   // thing, variant, sound pack, take
+FOLEY.make('go', 0, '', 1)      // sound, variant, sound pack, take
                                 // {sr, c: [Float32Array, ...]}
 ```
 
@@ -419,6 +420,11 @@ the frame the phone version runs in. Media stops music from other apps, so
 Settings has a switch for it, on iPhones only. A cue asked for while the sound
 is still starting waits up to a second, and when sound does not start at all
 the page says so, with a button to try again.
+
+The film at the start is drawn live. `shell:begin` to `shell:end` holds the
+shaders, `inkDraw` the printed marks, and `SHOW` its three shots and their
+timing, which `intro` in `THINGS` is cut to: change one and change the other
+(a test checks the cuts). Without WebGL2 the older still opening plays.
 
 ### Surviving a restart
 
