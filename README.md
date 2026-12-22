@@ -217,8 +217,8 @@ Nothing is exposed in the main chrome:
 - Motion: Full / Reduced / Follow system (the default, and it reacts
   live when the OS setting changes)
 - Sound: Off / Effects (the default) / Full house, which adds the quiet of a
-  large room. Every sound is made in the page as it is needed, and nothing
-  sounds before your first press.
+  large room. Every sound is worked out in the page, a fresh take each time,
+  and there are no recordings. Nothing sounds before your first press.
 - Replay entrance: plays the entrance once on the next load (the quiet
   fade if motion is reduced)
 
@@ -273,7 +273,8 @@ static/              vanilla HTML/CSS/JS frontend, no build step
   js/motion.js       the one frame loop, the springs, the hall's events
   js/living-*.js     what moves on each surface, one file to a surface
   js/light.js        the WebGL layer: lamplight, dust, ripples in the wax
-  js/sound.js        every sound, synthesised; no audio files
+  js/foley.js        makes every sound, in a worker; no audio files
+  js/sound.js        which sound is heard, when, and from where
   assets/tex/        baked textures (see below)
 state/               runtime state (seq cursors, almanac override), gitignored
 ```
@@ -417,12 +418,17 @@ scripts/crop.py        # crop a region out of a shot for close reading
 scripts/contrast.py    # relative-luminance ratio between two tokens
 scripts/dial.py        # measures the almanac's dial against the sun it draws
 scripts/dumpdom.py     # dump the live DOM; summarises the desk's node counts
+scripts/sound/         # renders the hall's sounds in node and measures them beside real ones
 ```
 
 `shot.py` and `probe.py` are the visual-check pair: a screenshot shows where a
 box ended up, and the probe shows how wide it was *allowed* to be, which is
 the number a `clamp()` never reports. Both drive headless Chrome and neither
 needs the hub restarted.
+
+A Claude session never runs these on the owner's PC, nor starts any browser
+there from a command line (the owner, 2026-12-22). It looks at the hall in the
+Claude app's own browser pane, or on another machine.
 
 For anything anchored to the bottom of the screen, meaning the whole signal desk,
 use `look.py` instead of pairing the two. Headless Chrome reports
@@ -548,12 +554,13 @@ characters of every line (`setlocal` runs as `ocal`, `python server.py` as
 `server.py`), and the hall then fails to start with an empty log, because the
 redirect that was supposed to capture the error never parsed either.
 
-Tests, all three of which must stay green:
+Tests, all of which must stay green:
 
 ```
 python tests/test_feed.py         # adapters, dispatch ids, the Outreach privacy rule
 python tests/test_almanac.py      # the forecast, its cache and the place override
 python tests/test_web_assets.py   # scripts parse; every id, file and texture exists
+python tests/test_sound.py        # every sound, made in node and played to a stand-in page
 python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the Sync button
 ```
 

@@ -16,7 +16,6 @@
    fifth as wide and takes a larger share of it. */
 @keyframes gl-breath { from { scale: 1 1; } to { scale: var(--gl-give, 1.018) 1; } }
 @keyframes gl-hem { from { scale: 1 1; } to { scale: 1 1.03; } }
-@keyframes gl-card { from { rotate: -0.16deg; } to { rotate: 0.16deg; } }
 :root[data-theme="ivory"] .gate[data-state="open"] { --gl-give: 1.07; }
 :root.is-live:not([data-motion="reduced"]) .gate.active:not(.vacant) .g-tab {
   animation: gl-breath 8s ease-in-out var(--gl-phase, 0s) infinite alternate;
@@ -25,13 +24,7 @@
 :root.is-live:not([data-motion="reduced"]) .gate.active:not(.vacant) .g-valance {
   animation: gl-hem 7s ease-in-out var(--gl-phase, 0s) infinite alternate;
 }
-/* By day the description is a card hung in the house, and it hangs. By
-   night it is light on the cloth and stays where the projector points. */
-:root.is-live[data-theme="ivory"]:not([data-motion="reduced"]) .gate.active[data-state="open"] .g-desc {
-  transform-origin: 50% 0;
-  animation: gl-card 8.5s ease-in-out var(--gl-phase, 0s) infinite alternate;
-}
-#gates.gl-hush :is(.g-tab, .g-valance, .g-desc) { animation-play-state: paused !important; }
+#gates.gl-hush :is(.g-tab, .g-valance) { animation-play-state: paused !important; }
 
 /* Opening: the rail whips the tabs apart, past their place and back, and
    when the reader returns they fall shut again at their own weight. */

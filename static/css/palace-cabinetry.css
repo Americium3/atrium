@@ -275,7 +275,10 @@
 .board .cs-door {
   position: relative;
   z-index: 1;
-  flex: 1 1 auto;
+  /* From nothing, here and in the panes inside it: grown from their content,
+     they were measured by it first and the engraved instruments laid at two
+     sizes for every figure that changed. */
+  flex: 1 1 0;
   min-height: 0;
   display: flex; flex-direction: column;
   margin: var(--top) var(--st) 0;
@@ -405,6 +408,7 @@
    taking the height out of its own dial and lifting its caption out of line
    with its neighbour's; the two dial tracks are equal fractions, so the four
    dials always match. */
+.board .wk-dials, .board .al-sky { flex-basis: 0; }
 .board .wk-dials {
   grid-template-rows: minmax(0, 1fr) auto auto 0.8cqw minmax(0, 1fr) auto auto;
   gap: 0 2.6cqw; padding: 0.8cqw 0 0.4cqw;

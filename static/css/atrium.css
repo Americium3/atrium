@@ -476,6 +476,13 @@ html[lang="zh"] .display { letter-spacing: 0.26em; }
     "bells"
     "concourse";
 }
+/* The same height, said outright, whenever the room fits the screen
+   (budgetHall, app.js). A height that is only a least one is solved twice,
+   first by what is in it and then by the screen, and the floor's drawing is
+   laid at both sizes: one new digit on the wall case threw away and drew
+   again ten million pixels of terrazzo, every four seconds, and a
+   hand on the mouse felt it. */
+#hall.fits { height: 100vh; }
 /* Suppressed loads only — a played entrance flipping data-entered later
    must not re-run this fade (the hall is already fully visible). */
 html[data-boot="suppressed"] #hall { animation: hall-fade 0.3s var(--ease-out) backwards; }
