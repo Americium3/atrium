@@ -53,18 +53,41 @@ function hear(name, fn) {
 /* ---- a throw ------------------------------------------------------------
    What a throw of the lever fades or re-leafs is lifted on to surfaces of
    its own as a hand comes to the switch, or with the key, and laid down
-   again when all is still (.astir, atrium.css). */
-var astirT = 0;
-function stir(ms) {
+   again when all is still (.astir, atrium.css). Both draw the whole floor
+   again, and the switch stands in the middle of the way from arch to arch:
+   a pointer that only crosses it lifts nothing. It has to come to rest there
+   (REST_MS) or to press. */
+var REST_MS = 90, LAY_MS = 2600, QUIET_MS = 350;
+var astirT = 0, handT = 0, atHand = false, lastMove = 0;
+function layDown() {
+  // Not under a moving pointer: that is the one moment a held frame shows.
+  if (performance.now() - lastMove < QUIET_MS) { astirT = setTimeout(layDown, QUIET_MS); return; }
+  root.classList.remove('astir');
+}
+function stir() {
   root.classList.add('astir');
   clearTimeout(astirT);
-  if (ms) astirT = setTimeout(function () { root.classList.remove('astir'); }, ms);
+  if (!atHand) astirT = setTimeout(layDown, LAY_MS);
 }
-hear('throw', function () { stir(2600); });
+function settle() {
+  if (performance.now() - lastMove < REST_MS) { handT = setTimeout(settle, REST_MS); return; }
+  atHand = true;
+  stir();
+}
+hear('throw', stir);
 var desk = document.getElementById('signal-desk');
 if (desk) {
-  desk.addEventListener('pointerenter', function () { stir(0); });
-  desk.addEventListener('pointerleave', function () { stir(2600); });
+  desk.addEventListener('pointerenter', function () {
+    clearTimeout(handT);
+    handT = setTimeout(settle, REST_MS);
+  });
+  desk.addEventListener('pointerdown', function () { clearTimeout(handT); atHand = true; stir(); });
+  desk.addEventListener('pointerleave', function () {
+    clearTimeout(handT);
+    atHand = false;
+    if (root.classList.contains('astir')) stir();
+  });
+  window.addEventListener('pointermove', function () { lastMove = performance.now(); }, { passive: true });
 }
 
 /* ---- the loop -----------------------------------------------------------

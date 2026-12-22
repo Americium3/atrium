@@ -274,13 +274,14 @@ band of running news is gone, with call bells where it was.
    Preferences, and is absent under reduced motion. A machine that cannot
    hold the frame loses the dust, then the canvas's resolution, then the
    canvas (`Motion.tier`); it never loses a function.
-7. Sound is struck, not played back. `sound.js` synthesises every sound from
-   the material that makes it (brass, velvet, marble, glass, a relay, a bell)
-   through one small hall. There are no sound files. A browser opens audio
-   only on the reader's own press, and the house never makes a noise before
-   one. SOUND in Preferences is OFF, EFFECTS (the default) or FULL HOUSE,
-   which adds a quiet room tone; M mutes and restores from anywhere,
-   Preferences included.
+7. Sound is made on the spot, by things that touch. There are no sound files.
+   `foley.js` works out each one from what happens in the drawing: how long a
+   contact lasts, what it strikes and in how many ways that rings, how cloth
+   and wood rub. It runs in a worker, so the page's own thread never waits for
+   a sound. A browser opens audio only on the reader's own press, and the
+   house never makes a noise before one. SOUND in Preferences is OFF, EFFECTS
+   (the default) or FULL HOUSE, which adds a quiet room tone; M mutes and
+   restores from anywhere, Preferences included. See "The foley room".
 8. Modules talk by events and never reach into each other. `app.js` announces
    what happened (`atrium:throw`, `atrium:gate`, `atrium:ledger`,
    `atrium:dispatch` and the rest, listed in `motion.js`), and light, motion
@@ -307,15 +308,72 @@ band of running news is gone, with call bells where it was.
       round the drawing and turn that) and when its element is not displayed
       (a lamp's loop stands by day).
     - No standing `will-change` on what is drawn and still. What only a
-      throw moves is lifted on to its own surfaces while a throw is on (`.astir`, `motion.js`) and laid down
-      after: kept up, they more than doubled what the graphics card put
-      together in every frame.
+      throw moves is lifted on to its own surfaces while a throw is on
+      (`.astir`, `motion.js`) and laid down after: kept up, they more than
+      doubled what the graphics card put together in every frame. Lifting and
+      laying down each draw the whole floor again, so the hand has to rest on
+      the switch or press it: the switch stands in the middle of the way from
+      arch to arch, and a pointer crossing it lifts nothing.
+    - What loops never takes a second animation of the same property. One
+      flash on a looping light put that loop on the page's own thread for
+      good, so a flash has a part of its own (`blaze` and `glint` beside the
+      halo and the shine, `living-masthead.js`).
+    - What is redrawn has a size of its own. The hall is exactly one screen
+      high when it fits (`#hall.fits`), and a pane in a case grows from
+      nothing: measured by their contents, both were laid out twice at two
+      sizes for every new reading, and the marble was drawn again each time.
     - A `mix-blend-mode`, `filter` or `backdrop-filter` on or over anything
       that moves at rest is a surface of its own in every frame, so light laid
       on what moves is a low alpha and not a blend. A scrim that is not up is
       `visibility: hidden`: a clear one still blurred the hall behind it.
     - A job in `Motion.job` that can wait returns the ms it can wait, and the
       loop sleeps.
+
+### The foley room
+
+The first sounds of v8 were oscillators and filtered noise, and the owner
+heard it at once: "synthesized and mechanically synthesized" (2026-12-22).
+They were made again, one at a time, and measured beside real curtain rings,
+switches, drawers and bells. No recording ships with the hall, and none was
+copied into a table. What the measuring taught is written here.
+
+- A contact has a length. Steel meets steel for a tenth of a millisecond and
+  a palm for five, and the shorter it is the brighter it rings what it hits.
+  Hardly anything touches only once, and the second touch is never on time.
+- A body rings in dozens of ways that have nothing to do with one another,
+  and the high ones die first. It keeps its own set for good; a take changes
+  only where it was struck, and how hard.
+- Nothing holds a note but a bell, the clock's gong and a glass. A line that
+  stands still over a click is what gives a machine away. A bell is told from
+  a glass by its low notes, which ring on when the top has already gone.
+- Rings, cloth and drawers move in fits. A ring on a rod knocks in clusters
+  with gaps between, cloth goes over fold by fold, and a drawer sticks before
+  it lurches.
+- A blow has an afterwards. Something loose answers it within half a second,
+  25 to 35 dB down.
+- Weight belongs to what is heavy. Cloth and light rings carry almost nothing
+  under 500 Hz and take 10 ms or more to rise. With a hard front and a low
+  end a curtain sounds like a shot.
+- The walls are near. What stands in the room hears early returns and a tail
+  that is gone in under half a second. A longer tail puts a haze on every
+  click however faint it is, so only the call bells, the hour, the front
+  doors and what is heard from two rooms off have the whole hall behind them.
+- A take is heard once. The worker makes the next while the page is busy with
+  something else, and the page keeps a shelf of them. Hover sounds are the
+  quietest in the house, since a hand passes over things all day.
+- A sound falls when the thing lands. The curtain's rings reach the bracket
+  at 200 ms, the drawer its stop at 260, the notice its tacks at 127 and the
+  dater its pad at 58. Change a movement and its take in `foley.js` changes
+  with it; `tests/test_sound.py` holds the blows to these times.
+
+The bench is `scripts/sound/`. `render.js` writes every take as a file and
+`house.py` puts the room round it. `report.py` sets each take beside the
+range measured on real things of its kind; those ranges are plain figures in
+`real.json`. `lines.py` finds notes that are held too long, `vary.py` takes
+that are too alike, and `ear.py` asks a sound classifier what it hears.
+
+`sound.js` is the rest: which event is heard, from where, and what gives way
+when more than 24 things sound at once.
 
 ## Geometry system
 

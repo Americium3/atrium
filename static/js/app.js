@@ -2576,6 +2576,8 @@ function budgetHall() {
   var room = Math.floor(H - top - (stage.offsetHeight - hrWas + headroom) - foot);
   var fit = Math.max(need, room) + 'px';
   if (con.style.getPropertyValue('--floor-fit') !== fit) con.style.setProperty('--floor-fit', fit);
+  // The floor has its need inside the screen, so the hall is the screen.
+  hall.classList.toggle('fits', room >= need);
 }
 if (window.ResizeObserver) {
   // The masthead wraps in Chinese and when its fonts land, and it and the
