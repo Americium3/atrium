@@ -1265,9 +1265,7 @@ async def tick_tauceti() -> None:
         t0 = time.perf_counter()
         page = await asyncio.to_thread(_tauceti_page_state)
         src.stat = tauceti.reading(page["state"])
-        met = page["phone"]["at"]
-        late = met is not None and now_ms() - met > tauceti.PHONE_LATE_MS
-        src.state, src.note = "open", "phone_late" if late else None
+        src.state, src.note = "open", None
         src.latency_ms = round((time.perf_counter() - t0) * 1000)
     except OSError as exc:
         _poll_failed(src, exc)
@@ -1705,15 +1703,18 @@ async def api_tauceti_merge(request: Request):
 
 @app.post("/api/tauceti/phone")
 async def api_tauceti_phone(request: Request):
-    """The carrier's report: the phone's copy holds this log as of now. The
-    log is merged first, so a report can never claim a session the book
-    has not got."""
+    """What a Sync brought back from the phone: `log`, merged like any other
+    copy, and `seal`, the mark of everything the phone holds. The two copies
+    are called the same only if the merged book has that very mark."""
     body = await _tauceti_body(request)
     if isinstance(body, JSONResponse):
         return body
+    sent, mark = body.get("log"), body.get("seal")
+    if not (isinstance(sent, dict) and isinstance(mark, str) and tauceti.SEAL.fullmatch(mark)):
+        return JSONResponse({"error": "not a sync"}, status_code=400)
     try:
-        await asyncio.to_thread(TAUCETI_BOOK.merge_in, body)
-        await asyncio.to_thread(TAUCETI_PHONE.met, tauceti.clean(body), now_ms())
+        await asyncio.to_thread(TAUCETI_BOOK.merge_in, sent)
+        await asyncio.to_thread(TAUCETI_PHONE.met, mark, now_ms())
         answer = await asyncio.to_thread(_tauceti_page_state)
     except OSError as exc:
         log.warning("tauceti: the phone's report could not be kept: %s", exc)

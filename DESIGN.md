@@ -1796,7 +1796,7 @@ Endpoints:
 - `GET /api/status`: served **from adapter caches** (no on-demand probing):
   `{services: {id: {state: 'checking'|'open'|'dark', latency_ms, note}},
   generated, warm}`. `note` is a key the page letters (`qb_down`,
-  `daemon_stale`, `digest_stale`, `fallback`, `slow`, `phone_late`); `slow` comes with
+  `daemon_stale`, `digest_stale`, `fallback`, `slow`); `slow` comes with
   `latency_ms: null` on a gate that stays OPEN (see Robustness).
 - `GET /api/feed`: `{dispatches: [{id, origin, wing, kind, params, ts,
   url}], generated, warm}`
@@ -1826,13 +1826,13 @@ Endpoints:
   dated for another local day; serialized on a lock.
 
 - `GET /tauceti/`: Tau Ceti HIIT's page, and its log: `GET
-  /api/tauceti/state` answers `{state, phone:{at, pending}}`; `POST` to the
+  /api/tauceti/state` answers `{state, phone:{at, pending, link}}`; `POST` to the
   same merges a copy of the log into it and answers with the whole; `POST
-  /api/tauceti/phone` does so and records that the phone's copy holds the
-  same. These two are the hub's only write routes. They take
+  /api/tauceti/phone` takes `{log, seal}` from a Sync: it merges the log and
+  keeps the seal, the hash of all the phone holds. `pending` is whether the
+  hub's log has that same hash. These two are the hub's only write routes. They take
   `application/json` alone and refuse any `Origin` but the hub's own, so no
   page on another site can reach them, and neither can take a session out.
-  `phone.at` over 12 hours old puts the note `phone_late` on the arch.
 
 Time contract: feed `ts` is **epoch milliseconds**. Normalization:
 Ground Station `ts*1000`; Autopilot ledger `ts*1000` (epoch seconds on the

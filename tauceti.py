@@ -40,9 +40,6 @@ log = logging.getLogger("atrium")
 PLAN = ("tabata", "arms", "lower", "chest", "metcon", "back", "core")
 
 BACKUPS_KEPT = 60
-# The carrier reports every run, hourly while the PC is on, so a report this
-# old means it has stopped (the page says the same after the same 12 hours).
-PHONE_LATE_MS = 12 * 3600 * 1000
 MAX_BODY = 4 * 1024 * 1024      # years of sessions; a session is about 200 bytes
 
 _RUN_ID = re.compile(r"[a-z0-9]{4,24}")
@@ -220,31 +217,46 @@ class Phone:
     """When the phone's copy was last met, and what it was left holding.
 
     The hub cannot reach the artifact itself: it is private to the owner's
-    Claude account, and no key to that account belongs in here. A scheduled
-    task in the owner's Claude app carries the copies across
-    (scripts/tauceti_sync.py says how) and reports here when it has."""
+    Claude account, and no key to that account belongs in here. The owner
+    carries the log across with the app's Sync button (the page says how),
+    and the page reports here once both copies have been merged."""
 
     def __init__(self, folder: Path):
         self.path = folder / "phone.json"
+        # One line, the artifact's address. It is the owner's own, so it is
+        # kept with the log and not in the repository; without it, no button.
+        self.address = folder / "phone-link.txt"
 
-    def met(self, state: dict, at: int) -> None:
-        """Both copies hold `state` as of `at` (epoch milliseconds)."""
+    def met(self, mark: str, at: int) -> None:
+        """The phone held the log with this seal as of `at` (epoch ms)."""
         tmp = self.path.with_suffix(".tmp")
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp.write_text(json.dumps({"at": at, "seal": seal(state)}), encoding="utf-8")
+        tmp.write_text(json.dumps({"at": at, "seal": mark}), encoding="utf-8")
         os.replace(tmp, self.path)
 
+    def link(self) -> str | None:
+        try:
+            url = self.address.read_text(encoding="utf-8").strip()
+        except (OSError, ValueError):
+            return None
+        return url if re.fullmatch(r"https://claude\.ai/[\w/-]+", url) else None
+
     def status(self, state: dict) -> dict:
+        """`pending`: this PC holds something the phone was not left with."""
         try:
             d = json.loads(self.path.read_text(encoding="utf-8"))
             at, last = int(d["at"]), d["seal"]
         except (OSError, ValueError, KeyError, TypeError):
-            return {"at": None, "pending": True}
-        return {"at": at, "pending": last != seal(state)}
+            at, last = None, None
+        return {"at": at, "pending": last != seal(state), "link": self.link()}
+
+
+SEAL = re.compile(r"[0-9a-f]{64}")
 
 
 def seal(state: dict) -> str:
-    return hashlib.blake2b(canon(state).encode("utf-8"), digest_size=16).hexdigest()
+    """The page's `seal`: one mark for one log, whoever works it out."""
+    return hashlib.sha256(canon(state).encode("utf-8")).hexdigest()
 
 
 # --------------------------------------------------------------------------

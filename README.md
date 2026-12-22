@@ -370,16 +370,27 @@ log or takes anything out of it.
   without it.
 
 The hub cannot reach the artifact: it is private to the owner's Claude
-account, and no key to that account is kept in Atrium. A scheduled task in
-the Claude desktop app on this PC, already signed in, carries the copies
-across every hour. It reads the artifact's document into a file, runs
-`scripts/tauceti_sync.py` on it (which merges it into the hub's log), writes
-the union back only if the phone's copy lacked something, and tells the hub
-when the copies last met. The script's docstring has the steps, and why the
-task's folder is `state/tauceti` and its commands never change. The task runs
-only while that app is open and the PC awake. When it is not, each home goes
-on recording and the next run brings both together. If no run has reported
-for 12 hours, the arch and the app's Settings say so.
+account, and no key to that account is kept in Atrium. The artifact's frame
+cannot reach this PC either. So the owner carries the log across with the
+app's Sync button, and nothing runs in between:
+
+1. Sync, in the app on the PC, opens the artifact in a new tab. When this PC
+   has something the phone lacks, its log is also put on the clipboard and
+   the artifact asks for one Ctrl+V.
+2. The artifact merges, saves, and shows one link, "Send to Atrium". It
+   opens the app here again with the phone's log in the address, and the hub
+   merges that.
+
+The link carries a code made for that one Sync, so no other page can bring
+sessions in, and a hash of everything the phone holds, so "in step" is
+checked and never assumed. Until the owner syncs, the bell knows only about
+the sessions done or brought in here.
+
+The button needs the artifact's address, one line in
+`state/tauceti/phone-link.txt` (`https://claude.ai/artifact/...`). It is the
+owner's own, so it is not in the repository; without it there is no button.
+A scheduled Claude task did this job for one evening. It opened a session
+every hour, and the owner had it removed: do not bring it back.
 
 ### Surviving a restart
 
@@ -543,7 +554,7 @@ Tests, all three of which must stay green:
 python tests/test_feed.py         # adapters, dispatch ids, the Outreach privacy rule
 python tests/test_almanac.py      # the forecast, its cache and the place override
 python tests/test_web_assets.py   # scripts parse; every id, file and texture exists
-python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the phone sync
+python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the Sync button
 ```
 
 ## Adding a future web UI
