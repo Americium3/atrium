@@ -162,6 +162,12 @@ ROOT = STATIC.parent
 GEN = ROOT / "icons" / "gen.py"
 
 
+def _run_node(node: str, script: str) -> str:
+    """The script goes in through stdin: Windows refuses a command line past
+    32,767 characters, and a whole sheet of the page is longer than that."""
+    return subprocess.run([node, "-"], input=script, capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+
 def _literal(name: str):
     import ast
     tree = ast.parse(GEN.read_text(encoding="utf-8"))
@@ -822,7 +828,7 @@ def test_a_gate_hangs_its_own_marks_cloth():
     fn = re.findall(r"function velvetFor\(svc\) \{.*?\n\}", app, flags=re.S)[-1]
     cases = [{"sigil": a} for a in hue] + [{"sigil": "somethingnew"}, {"sigil": "autopilot", "vacant": True}]
     script = known + "\n" + fn + "\nconsole.log(JSON.stringify(%s.map(velvetFor)));" % json.dumps(cases)
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
+    out = _run_node(node, script)
     assert json.loads(out) == list(hue) + ["house", "iron"], out
 
 
@@ -841,13 +847,13 @@ def test_the_salons_arches_stand_in_the_owners_order():
         print("  (node is not on the PATH; identities not run)")
         return
     js = (STATIC / "js" / "palace.js").read_text(encoding="utf-8")
-    out = subprocess.run([node, "-e", """
+    out = _run_node(node, """
         const window = globalThis; const document = {};
         %s
         const list = %s, back = list.slice().reverse();
         const a = Palace.identities(list), b = Palace.identities(back);
         console.log(JSON.stringify(list.map(s => JSON.stringify(a[s.id]) === JSON.stringify(b[s.id]))));
-        """ % (js, json.dumps(served))], capture_output=True, text=True, check=True).stdout
+        """ % (js, json.dumps(served)))
     assert json.loads(out) == [True] * len(served), out
 
 
@@ -923,7 +929,7 @@ var out = %s.map(function (c) {
   return use.h;
 });
 console.log(JSON.stringify(out));""" % json.dumps([[w, d] for w, d, _ in cases])
-    out = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+    out = json.loads(_run_node(node, script))
     want = ["#mark-x" + c for _, _, c in cases]
     assert out == want, [f"{w}px at {d}x shows {o}" for (w, d, _), o, x in zip(cases, out, want) if o != x]
 
