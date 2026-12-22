@@ -54,7 +54,9 @@
 /* ----- The carrier -------------------------------------------------------- */
 /* A brass capsule with a lit window, and the light it drags behind it. By
    day the lamp in it is out: it is brass with the sun on it, and what trails
-   it is the shade it throws. */
+   it is the shade it throws. The bore cuts what is drawn above the main's
+   mouth and lets the glow out at its sides. */
+.lv-bore { position: absolute; inset: 0; overflow-x: visible; overflow-y: clip; }
 .lv-car, .lv-puff { position: absolute; top: 0; left: 0; right: 0; opacity: 0; pointer-events: none; }
 .lv-car {
   height: calc(30px * var(--ui)); margin: calc(-15px * var(--ui)) calc(-1px * var(--ui)) 0;
@@ -100,29 +102,29 @@
   opacity: 0;
 }
 .lv-spark {
-  --lit: #fff4d2;
-  width: calc(34px * var(--ui)); height: calc(34px * var(--ui));
-  margin: calc(-17px * var(--ui)) 0 0 calc(-17px * var(--ui));
+  --lit: #ff9d1e;
+  width: calc(42px * var(--ui)); height: calc(42px * var(--ui));
+  margin: calc(-21px * var(--ui)) 0 0 calc(-21px * var(--ui));
   background:
-    linear-gradient(90deg, transparent, var(--lit) 50%, transparent) 50% 50% / 100% 1.5px no-repeat,
-    linear-gradient(180deg, transparent, var(--lit) 50%, transparent) 50% 50% / 1.5px 100% no-repeat,
-    radial-gradient(closest-side, rgba(255, 236, 180, 0.95) 12%, rgba(255, 190, 90, 0.4) 34%, transparent 66%);
+    linear-gradient(90deg, transparent, var(--lit) 50%, transparent) 50% 50% / 100% 2px no-repeat,
+    linear-gradient(180deg, transparent, var(--lit) 50%, transparent) 50% 50% / 2px 100% no-repeat,
+    radial-gradient(closest-side, #fffbe8 14%, rgba(255, 186, 72, 0.85) 30%, rgba(255, 160, 40, 0.3) 52%, transparent 74%);
   opacity: 0;
 }
 .lv-ember {
-  width: calc(3px * var(--ui)); height: calc(3px * var(--ui));
-  margin: calc(-1.5px * var(--ui)) 0 0 calc(-1.5px * var(--ui));
+  width: calc(3.4px * var(--ui)); height: calc(3.4px * var(--ui));
+  margin: calc(-1.7px * var(--ui)) 0 0 calc(-1.7px * var(--ui));
   border-radius: 50%;
-  background: #ffc868;
+  background: #e8850f;
   opacity: 0;
 }
 :root[data-theme="ivory"] .lv-flash { background: radial-gradient(closest-side, #ffffff, rgba(255, 255, 255, 0.55) 40%, transparent); }
 :root[data-theme="ivory"] .lv-spark {
-  --lit: #ffffff;
+  --lit: #a8761c;
   background:
     linear-gradient(90deg, transparent, var(--lit) 50%, transparent) 50% 50% / 100% 1.5px no-repeat,
     linear-gradient(180deg, transparent, var(--lit) 50%, transparent) 50% 50% / 1.5px 100% no-repeat,
-    radial-gradient(closest-side, #ffffff 14%, transparent 40%);
+    radial-gradient(closest-side, #ffffff 18%, transparent 44%);
 }
 :root[data-theme="ivory"] .lv-ember { background: #8a6320; }
 

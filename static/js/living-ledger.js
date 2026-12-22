@@ -129,8 +129,9 @@ drift.className = 'lv-drift';
 hold.appendChild(glass).appendChild(sheen).appendChild(drift);
 ledger.classList.add('lv-glazed');
 
-var puff = fx(spine, 'lv-puff');
-var car = fx(spine, 'lv-car');
+var bore = fx(spine, 'lv-bore', 'div');
+var puff = fx(bore, 'lv-puff');
+var car = fx(bore, 'lv-car');
 var over = fx(col, 'lv-over', 'div');
 var arm = fx(over, 'lv-arm', 'div');
 var ring = document.createElement('div');
@@ -157,7 +158,10 @@ if (closeBtn) {
 function mark(cls, parent, x, y, frames, ms, delay) {
   if (!M.awake('ledger')) return;
   var n = fx(parent, cls);
-  n.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+  // Placed by left and top: a transform is applied inside scale and rotate,
+  // which would carry the mark off from where it belongs.
+  n.style.left = x.toFixed(1) + 'px';
+  n.style.top = y.toFixed(1) + 'px';
   var a = M.play(n, frames, { duration: ms, delay: delay || 0, easing: 'cubic-bezier(.2,.7,.3,1)' });
   if (!a) { n.remove(); return; }
   a.onfinish = a.oncancel = function () { n.remove(); };
@@ -499,7 +503,7 @@ function chipAfter() {
     if (a) p.n._glide = { a: a, dy: dy };
     if (c) swing(c, 0, clamp(dy / H * 40, -14, 14), 170, 1000);
   });
-  gone.forEach(function (p, i) { if (M.awake('ledger')) leave(p, Math.min(i * 22, 100)); });
+  gone.forEach(function (p, i) { if (M.awake('ledger')) leave(p, Math.min(i * 16, 60)); });
   if (gone.length || came) breath(gone.length > 0, 380);
   was = [];
 }
@@ -529,9 +533,9 @@ function leave(p, delay) {
   over.appendChild(n);
   var a = M.play(n, [
     { opacity: 1, scale: '1 1', rotate: '0deg', translate: '0px 0px' },
-    { opacity: 1, scale: '0.62 0.5', rotate: '-5deg', offset: 0.55 },
+    { opacity: 1, scale: '0.6 0.5', rotate: '-6deg', offset: 0.5 },
     { opacity: 0, scale: '0.05 0.12', rotate: '-14deg', translate: '0px ' + (-26 * ui) + 'px' }
-  ], { duration: 260, delay: delay, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'both' });
+  ], { duration: 230, delay: delay, easing: 'cubic-bezier(.4,.1,.8,.7)', fill: 'both' });
   if (!a) { n.remove(); return; }
   a.onfinish = a.oncancel = function () { n.remove(); };
 }
