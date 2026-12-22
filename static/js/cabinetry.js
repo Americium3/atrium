@@ -648,8 +648,8 @@ function card(li, id, host) {
    The panel is a starter's panel in Dunand lacquer, and every preference
    is a piece of switchgear: appearance a three-way rotary with a pilot
    jewel over each legend, language a double-throw knife switch on slate,
-   engraving size an interlocked push-button bank, motion a bat toggle and
-   the replay a spring-return key. The radios and buttons themselves stay
+   engraving size an interlocked push-button bank, motion a bat toggle,
+   sound a dimmer lever and the replay a spring-return key. The radios and buttons themselves stay
    exactly what they were; what is added here is aria-hidden hardware laid
    under and beside them, turned by CSS from the checked radio. */
 function rotaryArt() {
@@ -773,6 +773,68 @@ function batArt() {
   wrap.appendChild(lever);
   return wrap;
 }
+/* Sound: a stage electrician's dimmer. A handle travels over a brass
+   quadrant, and the wedge engraved along its slot swells from nothing at
+   OFF to its full width at FULL HOUSE, so the lever reads as louder without
+   a word. Hub, box and throw are the bat's, so app.js aims at both by the
+   same maths. */
+function faderArt() {
+  var wrap = hx('div', 'p-fader');
+  wrap.setAttribute('aria-hidden', 'true');
+  var plate = sv('svg', { viewBox: '0 0 100 40' }, 'p-fader-plate');
+  var defs = sv('defs');
+  defs.appendChild(grad('linearGradient', 'ps-plate', { x1: 0.2, y1: 0, x2: 0.45, y2: 1 },
+    [[0, 'cs-b5'], [0.32, 'cs-b3'], [0.68, 'cs-b2'], [1, 'cs-b1']]));
+  defs.appendChild(grad('radialGradient', 'ps-bush', { cx: 0.38, cy: 0.32, r: 0.75 },
+    [[0, 'cs-b5'], [0.5, 'cs-b2'], [1, 'cs-b0']]));
+  plate.appendChild(defs);
+  var body = 'M12 30.5 A2.5 2.5 0 0 1 14.5 28 H27.2 A23 23 0 0 1 72.8 28 H85.5 A2.5 2.5 0 0 1 88 30.5 ' +
+    'V35.5 A2.5 2.5 0 0 1 85.5 38 H14.5 A2.5 2.5 0 0 1 12 35.5 Z';
+  plate.appendChild(sv('path', { d: body, transform: 'translate(1.5 1.6)' }, 'ps-sh'));
+  plate.appendChild(sv('path', { d: body, fill: 'url(#ps-plate)' }, 'ps-body'));
+  plate.appendChild(sv('path', { d: 'M28.4 28.6 A21.7 21.7 0 0 1 71.6 28.6' }, 'ps-lip'));
+  [18, 82].forEach(function (x, i) {
+    var a = i ? 22 : 108;
+    plate.appendChild(sv('circle', { cx: x, cy: 33, r: 2 }, 'ps-screw'));
+    plate.appendChild(sv('path', { d: 'M' + (x - 1.5) + ' 33 H' + (x + 1.5),
+      transform: 'rotate(' + a + ' ' + x + ' 33)' }, 'ps-slot'));
+  });
+  // the slot the arm rides in, and the engraved wedge under it
+  plate.appendChild(sv('path', { d: 'M' + P(polar(50, 30, 16.6, -46)) + ' A16.6 16.6 0 0 1 ' +
+    P(polar(50, 30, 16.6, 46)) }, 'ps-track'));
+  var top = [], low = [];
+  for (var w = -40; w <= 40; w += 8) {
+    top.push(polar(50, 30, 13.6, w));
+    low.push(polar(50, 30, 13.6 - 0.2 - 3.6 * (w + 40) / 80, w));
+  }
+  plate.appendChild(sv('path', { d: 'M' + top.concat(low.reverse()).map(P).join(' L') + ' Z' }, 'ps-wedge'));
+  [-38, 0, 38].forEach(function (a) {
+    var p0 = polar(50, 30, 19, a), p1 = polar(50, 30, 21.6, a);
+    plate.appendChild(sv('path', { d: 'M' + P(p0) + ' L' + P(p1) }, 'ps-index'));
+  });
+  plate.appendChild(sv('circle', { cx: 50, cy: 30, r: 5.4, fill: 'url(#ps-bush)' }, 'ps-bush'));
+  plate.appendChild(sv('circle', { cx: 50, cy: 30, r: 3.4 }, 'ps-nut'));
+  wrap.appendChild(plate);
+  var arm = hx('div', 'p-fader-arm');
+  var l = sv('svg', { viewBox: '0 0 20 60' });
+  var ld = sv('defs');
+  ld.appendChild(grad('linearGradient', 'ps-shaft', { x1: 0, y1: 0, x2: 1, y2: 0 },
+    [[0, 'bat-0'], [0.35, 'bat-2'], [0.55, 'bat-1'], [1, 'bat-0']]));
+  ld.appendChild(grad('linearGradient', 'ps-grip', { x1: 0, y1: 0, x2: 1, y2: 0 },
+    [[0, 'pk-2'], [0.34, 'pk-0'], [0.6, 'pk-1'], [1, 'pk-2']]));
+  l.appendChild(ld);
+  // a flat nickel arm, a brass ferrule and a turned bakelite grip
+  var grip = 'M5.6 5 C5.6 2.4 7.6 1 10 1 C12.4 1 14.4 2.4 14.4 5 L13.4 21 H6.6 Z';
+  l.appendChild(sv('path', { d: 'M8.4 58 V22 H11.6 V58 Z', transform: 'translate(1.4 1.6)' }, 'pv-sh'));
+  l.appendChild(sv('path', { d: grip, transform: 'translate(1.4 1.6)' }, 'pv-sh'));
+  l.appendChild(sv('path', { d: 'M8.4 58 V22 H11.6 V58 Z', fill: 'url(#ps-shaft)' }, 'pv-body'));
+  l.appendChild(sv('path', { d: grip, fill: 'url(#ps-grip)' }, 'pv-body'));
+  l.appendChild(sv('rect', { x: 6.4, y: 20, width: 7.2, height: 3.4, rx: 0.8 }, 'ps-ferrule'));
+  l.appendChild(sv('path', { d: 'M10 4 V11' }, 'ps-mark'));
+  arm.appendChild(l);
+  wrap.appendChild(arm);
+  return wrap;
+}
 function keyArt() {
   var s = sv('svg', { viewBox: '0 0 44 44', 'aria-hidden': 'true' }, 'p-key');
   var defs = sv('defs');
@@ -815,6 +877,9 @@ function dressPrefs(prefs) {
       radios.forEach(function (r) { r.insertBefore(jewel('p-jewel-sm'), r.firstChild); });
     } else if (pref === 'motion') {
       group.insertBefore(batArt(), group.firstChild);
+      radios.forEach(function (r) { r.insertBefore(jewel('p-jewel-sm'), r.firstChild); });
+    } else if (pref === 'sound') {
+      group.insertBefore(faderArt(), group.firstChild);
       radios.forEach(function (r) { r.insertBefore(jewel('p-jewel-sm'), r.firstChild); });
     }
   });

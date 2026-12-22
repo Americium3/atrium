@@ -802,7 +802,7 @@ else.
   other wing's arch rises into it. Two faces never
   share a bay, and an incoming arch takes no pointer until its fade is under
   way. Where both wings end in a RESERVED arch, that bay stays put. Lever
-  re-light queues until any in-flight theme crossfade finishes.
+  re-light queues until any theme change in flight finishes.
 - Slots never animate. A re-solve (first layout, a resize, the engraving
   size) writes every slot with the gates' transitions cut, so the row lands
   in the frame it is solved and no arch ever passes over another or over the
@@ -1606,27 +1606,47 @@ of the frame, and at night by the lit pilot above them.
 
 ## Settings: PREFERENCES (R4/R5)
 
-Full-screen overlay, deco clip-path sweep reveal, focus-trapped, Esc closes,
-close button top-right. The panel (v6) is Dunand black lacquer with a leaf
+Full-screen overlay, focus-trapped, Esc closes, close button top-right. It
+opens in half a second: the backdrop fades up, the sheet opens by its deco
+clip-path sweep, the wells land on it one after another (40 ms apart, in
+reading order), each one's live pilot blooms as it touches down, and one band
+of light crosses the lacquer under the wells, never over a word. Everything
+works from the first frame. Shutting it is immediate for the act (hidden,
+inert, focus back in the hall) and 220 ms for the eye: the panel's picture
+fades and sinks, held on the screen by the animation's own `display`, and
+takes no press. The panel (v6) is Dunand black lacquer with a leaf
 fillet and stepped gilt corner brackets, each preference in a shagreen well
 (by day pale shagreen with ebonised fillets). The controls are switchgear
 laid under the unchanged radios: appearance a three-way rotary with a pilot
 jewel over each legend, language a double-throw knife switch on slate,
 engraving size an interlocked push-button bank, motion a three-position bat
-toggle, REPLAY ENTRANCE a spring-return key. Roles, roving tabindex, the
-focus trap and Esc are unchanged; focus is a champagne collar round the
-legend's jewel plus a rule under its name (by day both in the rope's
-oxblood over a cream bed; the push keys, which have no jewel, take a gold
-ring laid in ink). The hardware answers the pointer: a press on the rotary
-or the bat toggle turns it to the detent nearest the press, a press on its
-boss (the knob's round cap, which it turns on) steps it one detent, and
-either half of the knife switch throws it to that side. The legend a mouse
-lights over them is the one a press there picks, and a double-click is one
-press. A press made during the theme crossfade cuts it short and lands on
-its control. The radios:
+toggle, sound a stage dimmer whose handle rides a quadrant over an engraved
+wedge that swells from nothing to full, REPLAY ENTRANCE a spring-return key.
+On a screen of 960px or less in height the six stand in three columns
+(theme, lang, motion / theme, ui / theme, sound, replay), so the sheet never
+scrolls; the order read is the order seen in both layouts. Roles, roving
+tabindex, the focus trap and Esc are unchanged; focus is a champagne collar
+round the legend's jewel plus a rule under its name (by day both in the rope's
+oxblood over a cream bed; the push keys, which have no jewel, take a gold ring
+laid in ink). The hardware answers the pointer: a press on the rotary, the bat
+toggle or the dimmer turns it to the detent nearest the press, a press on its
+boss (the knob's round cap, which it turns on) steps it one detent, and either
+half of the knife switch throws it to that side. The legend a mouse lights
+over them is the one a press there picks, and a double-click is one press. A
+press made during the theme's iris cuts it short and lands on its control.
+
+Every part settles as what it is made of (`living-prefs.css`): the knob, the
+bat, the dimmer, the push keys and the pilots on one spring at five
+stiffnesses, written as CSS `linear()` curves, so the compositor runs them.
+The knife blade falls over its hinge, the jaws throw it back once, and an arc
+jumps where it leaves and where it lands. Under a mouse the knob, bat and
+dimmer lean 6 degrees toward the detent a press there would pick. A new
+engraving size grows or shrinks the panel from the size it had. The radios:
 
 - Appearance: Onyx / Ivory / Follow system (follow-system attaches a
-  `matchMedia` change listener and applies the 400 ms crossfade live)
+  `matchMedia` change listener and applies the change live). The new hall
+  opens as an iris, 620 ms, from the jewel of the legend chosen; a change
+  that comes from the OS or another tab opens from the crown.
 - Language: English / 中文
 - Engraving size: Fine / Standard / Signboard, the reader's `--ui-user`
   correction on top of the viewport's own step. Resolved pre-paint from
@@ -1638,6 +1658,11 @@ its control. The radios:
   when the OS setting changes, and it is the only thing the stylesheet and
   the scripts read. There are no raw `prefers-reduced-motion` queries: they
   used to override a reader who chose Full.
+- Sound: Off / Effects (the default) / Full house. `data-sound` on the root
+  is the one switch (off, fx, full), resolved pre-paint from `atrium.sound`;
+  every change dispatches `atrium:soundchange`. M mutes from the hall or the
+  open Ledger and restores the setting last heard, a reload later as well
+  (`atrium.sound.heard`), and says which in the live region in reach.
 - Replay entrance (a one-shot flag, see "Entrance animation")
 
 All persisted in localStorage, and carried to other open hall tabs by a
@@ -1877,28 +1902,32 @@ the clock's date aperture.
 
 Stage gates live in fixed slots placed by `transform`, which never
 animates a slot; a throw moves them only by `translate` and opacity. The
-theme changes as one 400 ms view transition: the old hall, captured as a
-picture, fades out over the new one, and the flip underneath lands with
-every transition cut (`.theme-cut`). Per-element transitions could not do
+theme changes as one 620 ms view transition: the old hall stands as a
+picture, and the new one opens over it through a circle from the control
+pressed, with a rim of light on the circle's edge (`openIris`; gold round the
+night, sun-white round the day). The flip underneath lands with every
+transition cut (`.theme-cut`), all but the rotary's, which starts 160 ms
+ahead and is seen to finish its turn. Per-element transitions could not do
 it: the wall, floor and dado are gradients, which do not interpolate, and
 the ~1,100 colour transitions a flip started restyled the page every frame.
-The fade waits on its first millisecond until the new hall has been drawn,
-then plays in full; the cut is lifted in that wait, where its restyle of
-every element is not seen. Lifted at `ready` it stalled the fade, and lifted
-after `finished` it froze the hall again once the fade was over.
-The lever's re-leaf lands in one frame. The fixtures it changes (the clock's
-gilt, the pilasters and the aisle walls, the marquee's channel, the frieze
-panels and the cornice, the stage rule, the console's leaf) carry no colour
-or filter transition: a fill fading on them re-rastered them on every frame
-of the throw, 70 ms a frame at 3440, and a room that eased half its gilt
-changed metal in two halves. The wing's metal is set on the fixtures that
-carry it, never on `:root`, and they, the arches and the lamps are layers of
-their own. The lever moves from the key, a frame ahead of the re-leaf, and
-its drive advances by drawn frames, never by the clock. The arches start
-once the re-leaf is on screen (`afterDrawn()` waits out its heavy frame), so
-the sink is seen.
-Only the crossfade layers (the wordmark's nickel face, the crown) fade, by
-opacity. No universal `* { transition }`.
+The iris waits on its first millisecond until the new hall has been drawn,
+then opens in full. That first millisecond shows the whole new hall at an
+opacity nobody can see, because a shut circle would leave nothing to draw
+and move the wait to the opening. `atrium:theme` is said as it opens; the cut
+is lifted in that wait, where its restyle of every element is not seen. Lifted
+at `ready` it stalled the change, and lifted after `finished` it froze the
+hall again once the change was over. The lever's re-leaf lands in one frame.
+The fixtures it changes (the clock's gilt, the pilasters and the aisle walls,
+the marquee's channel, the frieze panels and the cornice, the stage rule, the
+console's leaf) carry no colour or filter transition: a fill fading on them
+re-rastered them on every frame of the throw, 70 ms a frame at 3440, and a
+room that eased half its gilt changed metal in two halves. The wing's metal is
+set on the fixtures that carry it, never on `:root`, and they, the arches and
+the lamps are layers of their own. The lever moves from the key, a frame ahead
+of the re-leaf, and its drive advances by drawn frames, never by the clock.
+The arches start once the re-leaf is on screen (`afterDrawn()` waits out its
+heavy frame), so the sink is seen. Only the crossfade layers (the wordmark's
+nickel face, the crown) fade, by opacity. No universal `* { transition }`.
 Custom properties don't interpolate; the consuming elements transition.
 Wordmark letters are spans with transforms. `prefers-reduced-motion` and the
 Motion setting collapse all of the above to fades/instant.
@@ -1919,12 +1948,15 @@ Motion setting collapse all of the above to fades/instant.
 - Keys: arrows walk the lit gates, digits jump to one, Enter opens it, W
   throws the lever (focus lands on the gate in the same bay of the other
   wing), L opens and closes the Ledger (arrows then walk its dispatches), P
-  opens Preferences, ? shows the key plate, Esc closes the top layer. With
-  the drawer open W and P still work, and a digit shuts it on the way to its
-  gate. A key held down that opens or shuts a layer acts once. Nothing
-  fires with a modifier held, over Preferences or during the entrance.
-  On the key plate every key, Enter and Tab included, acts from where the
-  plate was called up, and putting it away hands focus back there.
+  opens Preferences, M mutes and restores the sound, ? shows the key plate,
+  Esc closes the top layer. With the drawer open W, P and M still work, and a
+  digit shuts it on the way to its gate. A key held down that opens or shuts a
+  layer acts once. Nothing fires with a modifier held, over Preferences or
+  during the entrance. On the key plate every key, Enter and Tab included,
+  acts from where the plate was called up, and putting it away hands focus
+  back there. The plate drops onto the marquee and swings on the line between
+  its two clips until it is still, and an engraved key goes down with the
+  reader's own.
 - The Ledger drawer lives at body level beside its scrim (inside `#hall`
   it painted under the scrim on every quiet boot). Opening it moves focus to
   its heading; while open, Tab cycles the drawer's own controls (the hatch

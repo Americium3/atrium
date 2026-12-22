@@ -1256,7 +1256,7 @@ html[lang="zh"] #ledger :is(.pl-head, .pl-detail, .pl-time, .chip, .l-close-cap,
   padding: calc(24px * var(--ui)) calc(30px * var(--ui)) calc(26px * var(--ui));
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "head head" "theme lang" "theme motion" "ui ui" "replay replay";
+  grid-template-areas: "head head" "theme lang" "theme motion" "ui ui" "sound replay";
   column-gap: calc(16px * var(--ui));
   row-gap: calc(12px * var(--ui));
   color: var(--pn-ink);
@@ -1264,6 +1264,16 @@ html[lang="zh"] #ledger :is(.pl-head, .pl-detail, .pl-time, .chip, .l-close-cap,
     linear-gradient(112deg, transparent 18%, var(--pn-refl) 30%, transparent 44%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 30%, rgba(0, 0, 0, 0.14)),
     var(--pn);
+}
+/* A short screen has the width to spare: three columns, so the six controls
+   still stand on one sheet with nothing to scroll. The areas keep the order
+   the panel is read and tabbed in. */
+@media (max-height: 960px) and (min-width: 960px) {
+  .p-sheet {
+    width: min(calc(980px * var(--ui)), 94vw);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "head head head" "theme lang motion" "theme ui ui" "theme sound replay";
+  }
 }
 :root[data-theme="ivory"] .p-sheet {
   background:
@@ -1419,7 +1429,8 @@ html[lang="zh"] #ledger :is(.pl-head, .pl-detail, .pl-time, .chip, .l-close-cap,
 .p-group[data-control="lang"] { grid-area: lang; }
 .p-group[data-control="ui"] { grid-area: ui; }
 .p-group[data-control="motion"] { grid-area: motion; }
-.p-group[data-control="replay"] { grid-area: replay; background: none; box-shadow: none; padding: 0; }
+.p-group[data-control="sound"] { grid-area: sound; }
+.p-group[data-control="replay"] { grid-area: replay; align-self: center; background: none; box-shadow: none; padding: 0; }
 /* Engraving size FINE sets the whole hall at 0.9: the panel that undoes it
    keeps the hall's 10px floor. */
 .p-label {
@@ -1439,11 +1450,11 @@ html[lang="zh"] #ledger :is(.pl-head, .pl-detail, .pl-time, .chip, .l-close-cap,
   transition: color 0.25s;
 }
 /* The hover ink is a mouse's alone: a tap left the legend it fell on lit
-   beside the one it chose. Over the rotary and the bat the columns stand
-   over the hardware, so there the ink goes to the radio a press would pick
+   beside the one it chose. Over the rotary, the bat and the dimmer the columns
+   stand over the hardware, so there the ink goes to the radio a press would pick
    (data-aim, app.js), not to the column under the pointer. */
 @media (hover: hover) {
-  .p-group .p-plaque:hover:where(:not([data-pref="theme"] > *, [data-pref="motion"] > *)) { color: var(--pn-ink); }
+  .p-group .p-plaque:hover:where(:not([data-pref="theme"] > *, [data-pref="motion"] > *, [data-pref="sound"] > *)) { color: var(--pn-ink); }
 }
 .p-group .p-plaque[data-aim] { color: var(--pn-ink); }
 .p-group .p-plaque[aria-checked="true"] { color: var(--pn-ink); border: 0; }
@@ -1544,6 +1555,8 @@ html[lang="zh"] [data-pref="theme"] .p-desc { font-size: max(10px, calc(10.5px *
   pointer-events: none;
   forced-color-adjust: none;
 }
+/* The tall well of the three-column sheet: the dial stands nearer its legends. */
+@media (max-height: 960px) and (min-width: 960px) { .p-rotary { bottom: calc(44px * var(--ui)); } }
 .p-rotary-plate { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .p-rotary .pr-sh { fill: rgba(0, 0, 0, 0.5); }
 .p-rotary .pr-plate { stroke: var(--br-0); stroke-width: 0.8; }
@@ -1724,6 +1737,53 @@ html[lang="zh"] [data-pref="theme"] .p-desc { font-size: max(10px, calc(10.5px *
 [data-pref="motion"]:has([data-value="full"][aria-checked="true"]) .p-lever { transform: rotate(-38deg); }
 [data-pref="motion"]:has([data-value="system"][aria-checked="true"]) .p-lever { transform: rotate(38deg); }
 
+/* ----- Sound: the dimmer --------------------------------------------------
+   The bat's box, hub and columns, with the quadrant and its arm in place of
+   the plate and the bat. */
+[data-pref="sound"].p-options {
+  position: relative;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(2px * var(--ui));
+  height: calc(100px * var(--ui));
+}
+[data-pref="sound"] .p-plaque { justify-content: flex-start; height: 100%; }
+[data-pref="sound"] .p-name { white-space: normal; text-align: center; line-height: 1.2; }
+.p-fader {
+  position: absolute; z-index: 1;
+  left: 50%; bottom: 0;
+  width: calc(130px * var(--ui)); height: calc(52px * var(--ui));
+  margin-left: calc(-65px * var(--ui));
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+.p-fader-plate { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.p-fader .ps-sh { fill: rgba(0, 0, 0, 0.5); }
+.p-fader .ps-body { stroke: var(--br-0); stroke-width: 0.6; }
+.p-fader .ps-lip { fill: none; stroke: rgba(255, 246, 220, 0.45); stroke-width: 0.5; }
+.p-fader .ps-screw { fill: var(--br-3); stroke: var(--br-0); stroke-width: 0.4; }
+.p-fader .ps-slot { stroke: var(--br-0); stroke-width: 0.6; }
+.p-fader .ps-track { fill: none; stroke: #140d06; stroke-width: 2.6; stroke-linecap: round; }
+.p-fader .ps-wedge { fill: #1a1006; }
+.p-fader .ps-index { stroke: #1a1006; stroke-width: 1.3; stroke-linecap: round; }
+.p-fader .ps-bush { stroke: var(--br-0); stroke-width: 0.5; }
+.p-fader .ps-nut { fill: none; stroke: rgba(40, 24, 4, 0.7); stroke-width: 0.6; }
+.p-fader-arm {
+  position: absolute;
+  left: 50%; bottom: 22%;
+  width: calc(17px * var(--ui)); height: calc(46px * var(--ui));
+  margin-left: calc(-8.5px * var(--ui));
+  transform-origin: 50% 96%;
+  transform: rotate(0deg);
+  transition: transform 0.24s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.p-fader-arm svg { width: 100%; height: 100%; overflow: visible; }
+.p-fader-arm .pv-sh { fill: rgba(0, 0, 0, 0.45); }
+.p-fader-arm .pv-body { stroke: rgba(0, 0, 0, 0.6); stroke-width: 0.5; }
+.p-fader-arm .ps-ferrule { fill: var(--br-4); stroke: var(--br-0); stroke-width: 0.5; }
+.p-fader-arm .ps-mark { stroke: #efe6d0; stroke-width: 1.5; stroke-linecap: round; }
+[data-pref="sound"]:has([data-value="off"][aria-checked="true"]) .p-fader-arm { transform: rotate(-38deg); }
+[data-pref="sound"]:has([data-value="full"][aria-checked="true"]) .p-fader-arm { transform: rotate(38deg); }
+
 /* ----- Replay: the spring-return key ------------------------------------- */
 #replay.p-plaque {
   display: grid;
@@ -1762,7 +1822,7 @@ html[lang="zh"] [data-pref="theme"] .p-desc { font-size: max(10px, calc(10.5px *
   .p-sheet::before, .p-sheet::after { border-color: CanvasText; }
   #ledger .chip { border: 1px solid CanvasText; }
   #ledger .chip[aria-checked="true"] { border: 2px solid Highlight; color: Highlight; }
-  .pl-jewel, .p-knife, .p-rotary, .p-bat, .l-close-knob, .l-stamp-ico { forced-color-adjust: none; }
+  .pl-jewel, .p-knife, .p-rotary, .p-bat, .p-fader, .l-close-knob, .l-stamp-ico { forced-color-adjust: none; }
   #ledger .plaque .pl-frame, #ledger .plaque .pl-frame > a, #ledger .plaque .pl-frame > .pl-in { background-image: none !important; }
   #ledger .plaque .pl-frame { background-color: CanvasText !important; }
   #ledger .plaque .pl-frame > a { background-color: Canvas !important; }
@@ -1780,6 +1840,7 @@ html[lang="zh"] [data-pref="theme"] .p-desc { font-size: max(10px, calc(10.5px *
 :root[data-motion="reduced"] .p-knob,
 :root[data-motion="reduced"] .kn-blade,
 :root[data-motion="reduced"] .p-lever,
+:root[data-motion="reduced"] .p-fader-arm,
 :root[data-motion="reduced"] .p-key .pkey-arm { transition: none; }
 
 /* Outside the cabinetry, one line: the Ledger hatch's caption on the

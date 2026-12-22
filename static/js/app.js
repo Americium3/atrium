@@ -145,6 +145,8 @@ var STR = {
     onyxGloss: '', ivoryGloss: '', system: 'FOLLOW SYSTEM',
     onyxDesc: 'Black & gold', ivoryDesc: 'Platinum & gold', systemDesc: 'Match the OS',
     motionFull: 'FULL', motionReduced: 'REDUCED',
+    sound: 'SOUND', soundOff: 'OFF', soundFx: 'EFFECTS', soundFull: 'FULL HOUSE',
+    soundSaid: 'Sound: {to}',
     replay: 'REPLAY ENTRANCE',
     replayDesc: 'Reloads the hall to play it once more',
     ariaTicker: 'Status band',
@@ -179,7 +181,7 @@ var STR = {
     keysTitle: 'KEYS',
     keyGates: 'Walk the gates', keyJump: 'Go to a gate', keyOpen: 'Open it',
     keyLever: 'Throw the lever', keyLedger: 'Open or close the Ledger', keyPrefs: 'Open Preferences',
-    keyWalk: 'Walk the dispatches in the open Ledger', keyPlate: 'Show or hide this plate',
+    keyWalk: 'Walk the dispatches in the open Ledger', keySound: 'Sound on or off', keyPlate: 'Show or hide this plate',
     keyClose: 'Close', keyEsc: 'Close the top layer', keyEnter: 'ENTER', keyTo: 'to',
     unreadCount: '{n} new dispatches', unreadCountOne: '1 new dispatch'
   },
@@ -305,6 +307,8 @@ var STR = {
     onyxGloss: '黑金 · ', ivoryGloss: '白金 · ', system: '跟随系统',
     onyxDesc: '玄色与鎏金', ivoryDesc: '铂色与鎏金', systemDesc: '与操作系统一致',
     motionFull: '完整', motionReduced: '减弱',
+    sound: '声音', soundOff: '关闭', soundFx: '音效', soundFull: '满座',
+    soundSaid: '声音：{to}',
     replay: '重播入场动画',
     replayDesc: '重新载入大厅，再演一遍',
     ariaTicker: '状态带',
@@ -339,7 +343,7 @@ var STR = {
     keysTitle: '按键',
     keyGates: '在门廊间移动', keyJump: '直达某扇门', keyOpen: '打开',
     keyLever: '扳动拉杆', keyLedger: '开合消息总台', keyPrefs: '打开偏好设置',
-    keyWalk: '在打开的消息总台里逐条移动', keyPlate: '显示或收起这块铭牌',
+    keyWalk: '在打开的消息总台里逐条移动', keySound: '声音开关', keyPlate: '显示或收起这块铭牌',
     keyClose: '关闭', keyEsc: '关闭最上面一层', keyEnter: '回车', keyTo: '至',
     unreadCount: '{n} 条新消息', unreadCountOne: '1 条新消息'
   }
@@ -875,7 +879,7 @@ function armEntranceSkip() {
 var entranceSkip = null;
 /* The keys the hall acts on (see "Keys: the hall by keyboard"), and Tab,
    which walks it. */
-var HALL_KEYS = /^(Enter| |Spacebar|Tab|Escape|Home|End|PageUp|PageDown|Arrow(Up|Down|Left|Right)|[0-9]|[wWlLpP?])$/;
+var HALL_KEYS = /^(Enter| |Spacebar|Tab|Escape|Home|End|PageUp|PageDown|Arrow(Up|Down|Left|Right)|[0-9]|[wWlLpPmM?])$/;
 
 /* A gate drawn again, or come alight, while the walk runs joins the
    fanlights' cascade rather than lighting at once. Its floor streak follows
@@ -3885,7 +3889,7 @@ if (window.MutationObserver) {
    Mode lever — re-lights the hall; never touches the Ledger (R11)
    ======================================================================== */
 var lever = $('#lever');
-var themeBusy = false;   // a theme crossfade is running, under its cut
+var themeBusy = false;   // the theme is changing, under its cut
 var afterTheme = null;   // the lever re-light waiting for it
 
 var flipRaf = 0;
@@ -3914,7 +3918,7 @@ function setWing(w) {
     if (root.dataset.motion === 'reduced' || document.visibilityState === 'hidden') flip();
     else flipRaf = requestAnimationFrame(function () { flipRaf = requestAnimationFrame(flip); });
   };
-  // Serialize: the lever re-light queues until a theme crossfade finishes
+  // Serialize: the lever re-light queues until a theme change finishes
   // and its cut is lifted; under the cut the throw would land in one frame.
   // The latest throw asked for is the one that runs.
   if (themeBusy) afterTheme = apply; else apply();
@@ -5760,7 +5764,8 @@ function syncPrefRadios() {
     theme: root.dataset.themePref || 'system',
     lang: lang,
     motion: root.dataset.motionPref || 'system',
-    ui: root.dataset.ui || 'm'
+    ui: root.dataset.ui || 'm',
+    sound: root.dataset.sound || 'fx'
   };
   Array.prototype.forEach.call(prefs.querySelectorAll('[data-pref]'), function (group) {
     var pref = group.dataset.pref;
@@ -5782,9 +5787,9 @@ Array.prototype.forEach.call(prefs.querySelectorAll('[data-pref]'), function (gr
   });
 });
 
-/* The rotary and the bat toggle answer a press where it lands. Their radios
-   are full-height columns laid over the hardware, and the knob sits inside
-   the IVORY column and the lever inside REDUCED, so a press on either chose
+/* The rotary, the bat toggle and the dimmer answer a press where it lands.
+   Their radios are full-height columns laid over the hardware, and the knob
+   sits inside the IVORY column and the lever inside REDUCED, so a press on either chose
    the middle legend whatever it pointed at: clicking a knob set to ONYX
    repainted the hall in Ivory. A press on the plate now turns the pointer to
    the detent nearest the press, as a hand would, and a press on the boss,
@@ -5797,7 +5802,8 @@ Array.prototype.forEach.call(prefs.querySelectorAll('[data-pref]'), function (gr
    skipped a detent. The step zone (9 x --ui) is wider than the cap (6.9). */
 var DETENTS = {
   theme: { art: '.p-rotary', hub: '.pk-cap', angles: [-52, 0, 52], values: ['onyx', 'ivory', 'system'] },
-  motion: { art: '.p-bat', hub: '.pb-nut', angles: [-38, 0, 38], values: ['full', 'reduced', 'system'] }
+  motion: { art: '.p-bat', hub: '.pb-nut', angles: [-38, 0, 38], values: ['full', 'reduced', 'system'] },
+  sound: { art: '.p-fader', hub: '.ps-nut', angles: [-38, 0, 38], values: ['off', 'fx', 'full'] }
 };
 function detentUnder(group, e) {
   // A keyboard click carries no position.
@@ -5871,7 +5877,7 @@ prefs.addEventListener('click', function (e) {
   var val = btn.dataset.value;
   say('prefs', { beat: 'set', pref: pref, value: val, el: btn,
     same: btn.getAttribute('aria-checked') === 'true' });
-  if (pref === 'theme') setThemePref(val);
+  if (pref === 'theme') setThemePref(val, jewelAt(btn));
   else if (pref === 'lang') setLang(val);
   else if (pref === 'motion') {
     root.dataset.motionPref = val;
@@ -5884,6 +5890,8 @@ prefs.addEventListener('click', function (e) {
     // stage was solved against are stale the moment the property lands.
     // Re-solve after the style recalc, and re-hang the aisle boards with it.
     requestAnimationFrame(function () { layoutStage(true); });
+  } else if (pref === 'sound') {
+    chooseSound(val);
   }
   syncPrefRadios();
   // The boss now steps from the new detent, so the aim under a still
@@ -5900,60 +5908,94 @@ var mq = matchMedia('(prefers-color-scheme: dark)');
    while the arches, clock and masthead were still fading; and the ~1,100
    transitions it started (310 on the clock's chapter ring alone) restyled
    the whole tree every frame, at 6-25 fps, after a ~280ms stall.
-   Now the old hall is captured as an image and the new one fades in over it
-   (a view transition, 400ms, css ::view-transition-*). Beneath the image the
-   flip itself lands with every transition cut (.theme-cut), so the new hall
-   is drawn once, finished, and nothing restyles per frame. Where a view
-   transition is unavailable, or motion is reduced, the flip is simply
-   instant: still one picture, never half and half.
+   Now the old hall is captured as an image and the new one opens over it as
+   an iris (a view transition, 620ms, openIris): a circle of the new light
+   that grows from the control pressed, with a bright rim on its edge.
+   Beneath the image the flip itself lands with every transition cut
+   (.theme-cut), so the new hall is drawn once, finished, and nothing
+   restyles per frame. Where a view transition is unavailable, or motion is
+   reduced, the flip is simply instant: still one picture, never half and
+   half.
    The flip lands whatever was chosen last. A choice made while the old hall
    is still being captured only retargets the flip on its way: compared
    with data-theme, which that flip had not written yet, a second choice in
    the window was taken as no change, and the hall stayed on the first. */
 var themeNext = null;   // what the flip on its way will write, until it lands
-var themeFade = null;   // the crossfade while it is on screen
+var themeFrom = null;   // where the iris opens from, {x, y}; the crown when no control was pressed
+var themeFade = null;   // the iris while it is on screen
 var themeGen = 0;
-function resolveTheme() {
+var IRIS_MS = 620;
+var KNOB_LEAD = 160;    // ms the rotary turns before the hall behind it changes
+var irisRim = null;
+function resolveTheme(from) {
   var pref = root.dataset.themePref || 'system';
   var dark = pref === 'onyx' || (pref === 'system' && mq.matches);
   var next = dark ? 'onyx' : 'ivory';
   if ((themeNext || root.dataset.theme) === next) return;
   landEntrance();
+  themeFrom = from || null;
   var pending = themeNext !== null;
   themeNext = next;
   if (pending) return;
   themeBusy = true;
-  say('theme', { to: next });
   var gen = ++themeGen;
   var flip = function () {
     root.classList.add('theme-cut');
     root.dataset.theme = themeNext;
     themeNext = null;
   };
-  // A newer crossfade started over this one owns the cut now.
+  // A newer change started over this one owns the cut now.
   var uncut = function () {
     if (gen === themeGen) root.classList.remove('theme-cut');
   };
   var done = function () {
     if (gen !== themeGen) return;
-    themeFade = null;
     uncut();
     themeBusy = false;
     if (afterTheme) { var f = afterTheme; afterTheme = null; f(); }
   };
-  if (document.startViewTransition && root.dataset.motion !== 'reduced') {
-    var vt = themeFade = document.startViewTransition(flip);
-    // The fade is held on its first millisecond until the new hall has been
-    // rastered, and the cut is lifted meanwhile. The fade starts at `ready`,
-    // before the new hall is drawn, and at 3440 that raster took 300-700ms:
-    // the fade ran out on the clock behind it and landed in two or three
-    // frames. Held at 1ms the new hall is on screen, too faint to see, so it
-    // is rastered, and the 400ms fade then plays in full. Lifting the cut
-    // restyles every element in the hall (88ms at 3440, and a 240ms raster
-    // after it); lifted after `finished` it froze the hall again once the
-    // fade was over (MO-7), so it goes in the frame after `ready`, inside
-    // the hold, when the flip is styled and nothing new is seen yet.
+  var start = function () {
+    // Turned back before it began: the hall already stands in this light.
+    if (themeNext === root.dataset.theme) { themeNext = null; done(); return; }
+    var at = themeFrom || { x: window.innerWidth / 2, y: 0 };
+    // Said as the iris opens rather than at the press: the hall is held
+    // still for a while first, and a sound that ran ahead of it read as late.
+    var told = false;
+    var tell = function () {
+      if (told) return;
+      told = true;
+      say('theme', { to: root.dataset.theme, x: at.x, y: at.y });
+    };
+    if (!document.startViewTransition || root.dataset.motion === 'reduced') {
+      flip();
+      void root.offsetWidth;   // the flip's style change happens under the cut
+      tell();
+      done();
+      return;
+    }
+    if (!irisRim) {
+      irisRim = el('i', 'fx iris-rim');
+      irisRim.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(irisRim);
+    }
+    root.classList.remove('iris');   // the old hall is captured without the rim
+    var vt = themeFade = document.startViewTransition(function () {
+      flip();
+      root.classList.add('iris');
+    });
+    // The iris is held on its first millisecond until the new hall has been
+    // rastered, and the cut is lifted meanwhile. The animation starts at
+    // `ready`, before the new hall is drawn, and at 3440 that raster took
+    // 300-700ms: the change ran out on the clock behind it and landed in two
+    // or three frames. Held at 1ms the new hall is on screen whole, too
+    // faint to see, so it is rastered, and the iris then opens in full.
+    // Lifting the cut restyles every element in the hall (88ms at 3440, and
+    // a 240ms raster after it); lifted after `finished` it froze the hall
+    // again once the change was over (MO-7), so it goes in the frame after
+    // `ready`, inside the hold, when the flip is styled and nothing new is
+    // seen yet.
     vt.ready.then(function () {
+      openIris(at);
       requestAnimationFrame(uncut);
       var fades = document.getAnimations().filter(function (a) {
         return a.effect && a.effect.pseudoElement &&
@@ -5962,36 +6004,80 @@ function resolveTheme() {
       fades.forEach(function (a) { a.pause(); a.currentTime = 1; });
       var go = function () {
         clearTimeout(cap);
+        tell();
         fades.forEach(function (a) { if (a.playState === 'paused') a.play(); });
       };
       var cap = setTimeout(go, 1200);
       afterDrawn(go);
     }, uncut);
-    // A throw asked for meanwhile still waits for the fade to finish
+    // A throw asked for meanwhile still waits for the iris to finish
     // (setWing): its arches would change places inside the picture.
-    vt.finished.then(done, done);
-    // A second change after the flip, before the fade has begun, skips this
+    var over = function () {
+      if (themeFade === vt) { themeFade = null; root.classList.remove('iris'); }
+      tell();
+      done();
+    };
+    vt.finished.then(over, over);
+    // A second change after the flip, before the iris has opened, skips this
     // transition, and its other promises reject. That is ordinary use of the
     // Appearance control, not an error.
     vt.updateCallbackDone.catch(function () {});
-  } else {
-    flip();
-    void root.offsetWidth;   // the flip's style change happens under the cut
-    done();
-  }
+  };
+  // The control is seen to turn before the hall behind it changes. The old
+  // hall is captured with the knob part way round, and the live one under
+  // the iris carries the turn on (.p-knob is let off the cut).
+  if (from && root.dataset.motion !== 'reduced') setTimeout(start, KNOB_LEAD); else start();
 }
-function setThemePref(pref) {
+/* The iris: the new hall under a circular clip that opens from `at` to the
+   farthest corner. Its first instant is the whole new hall at an opacity
+   nobody can see, which is what the hold in resolveTheme rests on: a shut
+   circle would leave the browser nothing to raster, and the wait would move
+   to the opening. The rim rides the clip's edge on the same curve; it is a
+   picture of its own above both halls, and it thins out as it widens. */
+function openIris(at) {
+  var far = Math.ceil(Math.hypot(Math.max(at.x, window.innerWidth - at.x),
+    Math.max(at.y, window.innerHeight - at.y)));
+  var where = 'px at ' + at.x + 'px ' + at.y + 'px)';
+  var full = 'circle(' + far + where, shut = 'circle(0' + where;
+  var ease = 'cubic-bezier(.35, 0, .25, 1)', T = 0.004;
+  root.animate([
+    { offset: 0, clipPath: full, opacity: 0.004 },
+    { offset: T, clipPath: full, opacity: 0.004 },
+    { offset: T, clipPath: shut, opacity: 1, easing: ease },
+    { offset: 1, clipPath: full, opacity: 1 }
+  ], { duration: IRIS_MS, fill: 'both', pseudoElement: '::view-transition-new(root)' });
+  // The ring is drawn at four fifths of a 400px box (.iris-rim).
+  var put = 'translate(' + (at.x - 200) + 'px, ' + (at.y - 200) + 'px) scale(';
+  var rim = { duration: IRIS_MS, fill: 'both', pseudoElement: '::view-transition-group(iris-rim)' };
+  root.animate([
+    { offset: 0, transform: put + '0)' },
+    { offset: T, transform: put + '0)', easing: ease },
+    { offset: 1, transform: put + far / 160 + ')' }
+  ], rim);
+  root.animate([
+    { offset: 0, opacity: 0 }, { offset: 0.03, opacity: 1 },
+    { offset: 0.4, opacity: 0.85 }, { offset: 0.86, opacity: 0 }, { offset: 1, opacity: 0 }
+  ], rim);
+}
+/* `from`: the point on the screen the change was made at, {x, y}. */
+function setThemePref(pref, from) {
   root.dataset.themePref = pref;
   store('atrium.theme', pref);
-  resolveTheme();
+  resolveTheme(from);
 }
-// Follow-system reacts live with the same crossfade.
-if (mq.addEventListener) mq.addEventListener('change', resolveTheme);
+/* The pilot jewel of the legend chosen, whichever part of the control was
+   pressed: that is the light the new hall opens from. */
+function jewelAt(radio) {
+  var r = ($('.p-jewel', radio) || radio).getBoundingClientRect();
+  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+}
+// Follow-system reacts live, and its iris opens from the crown.
+if (mq.addEventListener) mq.addEventListener('change', function () { resolveTheme(); });
 
-/* The crossfade is a picture laid over a live hall, but Chrome hit-tests
-   the picture: for as long as it ran, every press landed on <html>, so
-   CLOSE, a language or a second theme ignored the click. A press now cuts
-   the fade short, and its click is handed to the control under it, with
+/* The iris is a picture laid over a live hall, but Chrome hit-tests the
+   picture: for as long as it ran, every press landed on <html>, so CLOSE,
+   a language or a second theme ignored the click. A press now cuts the
+   iris short, and its click is handed to the control under it, with
    its position and count, so the switchgear still reads where it landed. */
 var pressThrough = false;
 window.addEventListener('pointerdown', function (e) {
@@ -6113,6 +6199,33 @@ function resolveMotion() {
 }
 mqMotion.addEventListener('change', resolveMotion);
 
+/* Sound: off, fx or full. data-sound on the root is the one switch, resolved
+   before the first paint like the others; sound.js hears atrium:soundchange
+   and reads it. M mutes and restores, so the last setting that was heard is
+   kept: a reader on FULL HOUSE who mutes for a call comes back to FULL
+   HOUSE, after a reload as well. */
+var soundLast = root.dataset.sound === 'off' ? store('atrium.sound.heard') : root.dataset.sound;
+function setSound(val) {
+  if (val !== 'off') soundLast = val;
+  if (root.dataset.sound === val) return;
+  root.dataset.sound = val;
+  window.dispatchEvent(new Event('atrium:soundchange'));
+}
+function chooseSound(val) {
+  setSound(val);
+  store('atrium.sound', val);
+  if (val !== 'off') store('atrium.sound.heard', val);
+}
+/* Said through whichever live region is in reach: the hall's goes inert
+   behind the open Ledger, and the drawer has its own. */
+function toggleSound() {
+  var val = root.dataset.sound !== 'off' ? 'off' : soundLast === 'full' ? 'full' : 'fx';
+  chooseSound(val);
+  var said = t('soundSaid', { to: t(val === 'off' ? 'soundOff' : val === 'full' ? 'soundFull' : 'soundFx') });
+  var line = $('#ledger').classList.contains('open') && $('#mark-all-status');
+  if (line) line.textContent = said; else sayGate(said);
+}
+
 /* Another tab changed something this one shows. Apply it without writing
    it back, or two tabs would volley the same value forever. */
 window.addEventListener('storage', function (e) {
@@ -6136,6 +6249,8 @@ window.addEventListener('storage', function (e) {
   } else if (e.key === 'atrium.ui') {
     root.dataset.ui = (e.newValue === 's' || e.newValue === 'l') ? e.newValue : 'm';
     requestAnimationFrame(function () { layoutStage(true); });
+  } else if (e.key === 'atrium.sound') {
+    setSound((e.newValue === 'off' || e.newValue === 'full') ? e.newValue : 'fx');
   } else {
     return;
   }
@@ -6148,8 +6263,8 @@ window.addEventListener('storage', function (e) {
    Tab still walks everything. On top of it: arrows walk the gates of the
    lit wing left to right, digits jump to one, Enter opens it (it is a
    link), W throws the lever, L opens and closes the Ledger (arrows then
-   walk its dispatches), P opens Preferences, ? shows the key plate, Esc
-   closes the top layer. Nothing fires while a modifier is held, while
+   walk its dispatches), P opens Preferences, M mutes and restores the
+   sound, ? shows the key plate, Esc closes the top layer. Nothing fires while a modifier is held, while
    Preferences is open or while the entrance is still playing.
    ======================================================================== */
 var keyplate = $('#keyplate');
@@ -6182,6 +6297,7 @@ function renderKeyplate() {
     [['L'], 'keyLedger'],
     [['\u2191', '\u2193'], 'keyWalk'],
     [['P'], 'keyPrefs'],
+    [['M'], 'keySound'],
     [['?'], 'keyPlate'],
     [['+ESC'], 'keyEsc'],
   ];
@@ -6371,12 +6487,13 @@ document.addEventListener('keydown', function (e) {
       closeLedger();
       return;
     }
-    // The plate lists W, P and the digits with the drawer open, and they
-    // used to do nothing there. W throws the lever behind the drawer and P
-    // lays Preferences over it (one Esc then closes one layer). A digit is
+    // The plate lists W, P, M and the digits with the drawer open, and they
+    // used to do nothing there. W throws the lever behind the drawer, M
+    // works the sound and P lays Preferences over it (one Esc then closes
+    // one layer). A digit is
     // a walk to a gate, so the drawer shuts first.
     if (/^[1-9]$/.test(k) && +k <= litGates().length) closeLedger();
-    else if (!/^[wWpP]$/.test(k)) return;
+    else if (!/^[wWpPmM]$/.test(k)) return;
   }
 
   var gates = litGates();
@@ -6420,6 +6537,9 @@ document.addEventListener('keydown', function (e) {
   } else if (k === 'p' || k === 'P') {
     e.preventDefault();
     openPrefs();
+  } else if (k === 'm' || k === 'M') {
+    e.preventDefault();
+    if (!e.repeat) toggleSound();
   }
 });
 
