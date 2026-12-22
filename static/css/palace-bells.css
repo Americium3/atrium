@@ -140,7 +140,7 @@
   transform: translateX(-50%) perspective(calc(var(--bu) * 260)) rotateX(0deg); opacity: 1; visibility: visible;
   transition: transform 0.55s cubic-bezier(.3, 1.7, .45, 1), opacity 0.1s, visibility 0s;
 }
-.bell:has(.bl-hang:is(:hover, :focus-visible)) { z-index: 2; }
+.bell:is(:hover, :focus-within) { z-index: 2; }
 .bl-hang:is(:hover, :focus-visible) .bl-name { opacity: 1; }
 .bl-hang:focus-visible .bl-plate { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media (hover: none) { .bl-hang:hover:not(:focus-visible) .bl-leaf { visibility: hidden; } }
@@ -173,6 +173,8 @@
 /* ==========================================================================
    LIVING: what living-bells.js adds
    ========================================================================== */
+/* What swings stands as a layer, so a swing only turns it and paints nothing. */
+:root.is-live:not([data-motion="reduced"]) :is(.bl-swing, .bl-tag) { will-change: transform; }
 /* A calling bell is never quite still. */
 @keyframes bell-idle { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 .bell[data-state="calling"] .bl-idle { animation: bell-idle 2.9s cubic-bezier(.37, 0, .63, 1) infinite alternate; }

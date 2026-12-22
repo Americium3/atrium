@@ -143,9 +143,11 @@ function move(h, dt) {
 
 function draw(h, yaw, pitch) {
   var s = h.said, d = h.dolly.x, p = h.press.x, u = h.u, v;
+  // Everything is written in steps too small to see (a fiftieth of a degree,
+  // a tenth of a px), so an arch that is all but at rest writes nothing.
   // The shell turns about its middle; it comes nearer about its foot.
   v = (d ? 'translateY(' + (d * DOLLY * -50).toFixed(3) + '%) ' : '') +
-      'rotateY(' + yaw.toFixed(3) + 'deg) rotateX(' + pitch.toFixed(3) + 'deg)' +
+      'rotateY(' + fine(yaw) + 'deg) rotateX(' + fine(pitch) + 'deg)' +
       (d ? ' scale(' + (1 + d * DOLLY).toFixed(4) + ')' : '');
   if (v !== s.shell) h.shell.style.transform = s.shell = v;
   if (h.vacant) return;
@@ -159,7 +161,9 @@ function draw(h, yaw, pitch) {
   if (v !== s.sigil) h.sigil.style.translate = s.sigil = v;
   v = at(x * DEPTH.card, y * DEPTH.card);
   if (v !== s.card) h.card.style.translate = s.card = v;
-  v = at(-yaw * DEPTH.glint, pitch * DEPTH.glint);
+  // The glass's own light is drawn inside the engraving, where any move is a
+  // layout: it goes in half units, and only when it has gone one.
+  v = half(-yaw * DEPTH.glint) + 'px ' + half(pitch * DEPTH.glint) + 'px';
   if (v !== s.glint && h.glint) {
     s.glint = v;
     h.glint.style.translate = v;
@@ -168,12 +172,14 @@ function draw(h, yaw, pitch) {
   v = at(x * DEPTH.valance + h.drag.x * 1.3 * u, y * DEPTH.valance + h.drop.x * u);
   if (v !== s.valance) h.valance.style.translate = s.valance = v;
   var most = reach(h);
-  v = soft(h.tl.x, most).toFixed(3) + 'deg';
+  v = fine(soft(h.tl.x, most)) + 'deg';
   if (v !== s.left) h.left.style.rotate = s.left = v;
-  v = soft(h.tr.x, most).toFixed(3) + 'deg';
+  v = fine(soft(h.tr.x, most)) + 'deg';
   if (v !== s.right) h.right.style.rotate = s.right = v;
 }
-function at(x, y) { return x.toFixed(2) + 'px ' + y.toFixed(2) + 'px'; }
+function at(x, y) { return x.toFixed(1) + 'px ' + y.toFixed(1) + 'px'; }
+function fine(d) { return (Math.round(d * 50) / 50).toFixed(2); }
+function half(x) { return Math.round(x * 2) / 2; }
 
 /* A push on the cloth. sway carries both hems to the right, part spreads
    them, and fall drops the valance: degrees and px a second. */
