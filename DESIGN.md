@@ -1716,6 +1716,13 @@ keeps what is past; neither says it.
   orders to review), or with none, its unread dispatches. A count that asks
   nothing of anyone (shows airing) rings no bell. `callOf()` in `app.js` is
   the one place this is decided.
+- Syzygy's work is what it has ready and its owner has not been through: how
+  many of the things it follows have at least one part waiting, each counted
+  once (`waiting` in `/api/stats`, from the panel's `/api/progress`). The
+  owner, 2026-12-22, over a bell that counted unread notices and lost one at
+  every press: it only shows that number, "Only." So no notice of Syzygy's
+  rings or counts here (they are in the Ledger), a press takes nothing off,
+  and at nothing it is quiet. The plate says READY and not what is.
 - Tau Ceti's work is today's session. Its bell calls from midnight until one
   is in (finished, or at least half cleared: the app's own rule for a day),
   and at the hour the owner usually starts, the middle one of the last
@@ -1729,8 +1736,9 @@ keeps what is past; neither says it.
   the masthead reads NO WORD FROM THE HUB; with every service down it reads
   NO SERVICE IS LIT.
 - A hand or the focus on a bell drops a paper leaf from its plate: the newest
-  thing waiting, in one line. A press opens it in the service's own tab and
-  marks that dispatch read, as following its card in the Ledger does. A press
+  thing waiting, in one line. A press opens it in the service's own tab and,
+  where the bell counts dispatches, marks that one read, as following its card
+  in the Ledger does. A press
   on a dark bell throws the lever if it must, and goes to that arch and its
   launch card.
 - They hang in the room, not on the glass, evenly to both sides of the clock:
@@ -2000,6 +2008,9 @@ Syzygy (id `autopilot`, repo `anime-rss-auto`, called Autopilot below;
   (`promoted` flag); any other kind value is dropped and logged, never defaulted
   into the premiere branch. Window: `read == false` + `detected_at` within 7 d.
   `GET /api/unresolved` feeds warning dispatches.
+- 60 s: `GET /api/progress`, for the bell's number: the shows with `ready`
+  over 0. One the panel has not read yet (`cold`) keeps its last value, and
+  until every show has one no number is given.
 - 5 min: `GET /api/overview` feeds grace alerts (`status=='grace'`,
   `grace.expires` epoch s), daemon health (`last_sync` stale >15 min,
   `qb_ok`), and the stat: the watching count, and AIRING TODAY. `airing_at`

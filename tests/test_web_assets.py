@@ -857,15 +857,41 @@ def test_the_salons_arches_stand_in_the_owners_order():
     assert json.loads(out) == [True] * len(served), out
 
 
+def test_syzygys_bell_says_one_number_and_nothing_else():
+    """The owner, 2026-12-22: "it only shows how many" have something not yet
+    watched. Its notices do not ring it, a press takes nothing off it, and a
+    number that is not known yet is not a nought it could rise from."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not on PATH")
+    app = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    call = re.search(r"\nfunction callOf\(svc\) \{.*?\n\}\n", app, flags=re.S).group(0)
+    out = json.loads(_run_node(node, """
+        let stats, statuses = { autopilot: { state: 'open' }, pressroom: { state: 'open' } };
+        const feed = ['autopilot', 'autopilot', 'pressroom'].map((origin, id) => ({ id, origin, url: 'x' }));
+        const isNew = () => true, t = (k, p) => k + (p ? ' ' + p.n : ''), statText = () => '', headline = () => ({ head: 'h' });
+        %s
+        const say = (id, s) => { stats = { [id]: s }; return callOf({ id, url: 'home' }); };
+        console.log(JSON.stringify([say('autopilot', { waiting: 3 }), say('autopilot', { waiting: 0 }), say('autopilot', {}), say('pressroom', {})]));
+        """ % call))
+    some, none, unknown, press = out
+    assert (some["state"], some["n"], some["call"], some["url"]) == ("calling", 3, "bell.ready 3", "home")
+    assert none["state"] == unknown["state"] == "quiet" and not none["unsure"] and unknown["unsure"]
+    assert not any("id" in m or "news" in m for m in (some, none, unknown)), "a press would read a notice"
+    assert (press["state"], press["n"], press["id"]) == ("calling", 1, 2)
+    assert "var known = !m.unsure &&" in app
+
+
 def test_the_halls_words_do_not_give_autopilot_away():
     """Nobody who sees the hall, in English, Chinese or Japanese, may be able
     to tell what Autopilot looks after (the owner, 2026-12-22): not from its
     description, its figures, its notices, or the launcher on a dark gate."""
     import server
     app = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
-    keys = r"desc\.autopilot|stat\.airing|stat\.watching|note\.qb_down|note\.daemon_stale|k\.(?:anime|autopilot)\.[\w.]+"
+    keys = r"desc\.autopilot|bell\.ready(?:\.leaf)?|stat\.airing|stat\.watching|note\.qb_down|note\.daemon_stale|k\.(?:anime|autopilot)\.[\w.]+"
     said = re.findall(rf"'({keys})': '([^']*)'", app)
     kinds = {"anime." + k for k in ("premiere", "completed", "grace", "unresolved")} | set(server.AP_EVENT_KINDS.values())
+    assert sum(k.startswith("bell.ready") for k, _ in said) == 4
     for kind in kinds:
         assert sum(k == f"k.{kind}.head" for k, _ in said) == 2, f"{kind} is not worded in both languages"
     svc = next(s for s in server.SERVICES if s["id"] == "autopilot")

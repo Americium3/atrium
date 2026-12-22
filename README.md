@@ -149,8 +149,9 @@ the hatch all close it.
 
 Four brass bells hang from the canopy, whichever wing is lit: Syzygy,
 Tau Ceti HIIT, the Press Room and Bourse. A quiet bell is brass and a name. When
-something is waiting in its service (orders to review, or dispatches you
-haven't read) the bell lights, sways, and carries the count on its plate;
+something is waiting in its service (orders to review, dispatches you haven't
+read, or for Syzygy how many things have a part ready that you have not been
+through) the bell lights, sways, and carries the count on its plate;
 when something new arrives it rings once. Rest on a bell and a paper leaf
 drops with the newest thing waiting. Press it and that opens in the service's
 own tab. A service that is down has a dark bell, and pressing it takes you to
@@ -295,7 +296,7 @@ and a DARK lamp there used to send the reader off to launch a second copy.
 
 Adapter notes:
 
-- Syzygy (`autopilot`): polls `/api/notifications` (60 s) and `/api/overview` (5 min);
+- Syzygy (`autopilot`): polls `/api/notifications` and `/api/progress` (60 s) and `/api/overview` (5 min);
   episode headlines follow `/api/events` (Autopilot's append-only automation
   ledger) with an `ap_seq` cursor persisted in `state/cursors.json`. A ledger
   entry is written when the episode is hardlinked into the library, so a

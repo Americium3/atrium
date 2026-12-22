@@ -468,6 +468,24 @@ def anime_airing_today(shows: list, now: datetime) -> int:
     return n
 
 
+def anime_waiting(progress: dict, last: dict[str, bool]) -> dict[str, bool]:
+    """Per show, whether an episode is on disk that the owner has not watched.
+
+    The number on the bell is how many of these are true: shows, not episodes,
+    and nothing else (the owner, 2026-12-22). `ready` is Autopilot's own count
+    of finished downloads its viewer has not marked. A show Autopilot has not
+    read yet (`cold`, for the minute after it starts) says 0 without knowing,
+    so it keeps what was last known of it, or is left out.
+    """
+    out: dict[str, bool] = {}
+    for sid, p in (progress.get("shows") or {}).items():
+        if not p.get("cold"):
+            out[sid] = (p.get("ready") or 0) > 0
+        elif sid in last:
+            out[sid] = last[sid]
+    return out
+
+
 AP_EVENT_KINDS = {
     "episode.landed": "anime.landed",
     "show.subscribed": "anime.subscribed",
@@ -698,6 +716,10 @@ _cursors: dict = {}
 _gs_games: dict[str, str] = {}
 _ap_shows: list = []             # Autopilot's shows, as last read
 _ap_overview_error: str | None = None   # why the last read of them failed
+_ap_ready: dict[str, bool] = {}  # per show: something there to watch, as last known
+_ap_cold_reads = 0               # readings in a row with a show nothing is known of
+_ap_waiting: int | None = None   # the bell's number; None until it is known
+AP_COLD_READS = 5                # and then the shows that never answer are left out
 
 # Sources whose Ledger lines this process has already filled in.
 #
@@ -943,10 +965,39 @@ def _ap_count_today() -> None:
     night: Autopilot had answered every read with a 500 while qBittorrent
     was not running.
     """
+    src = SOURCES["autopilot"]
     if _ap_shows:
-        SOURCES["autopilot"].stat = {
+        src.stat = {
             "watching": len(_ap_shows),
             "airing": anime_airing_today(_ap_shows, datetime.now())}
+    if _ap_waiting is not None:
+        src.stat = {**src.stat, "waiting": _ap_waiting}
+
+
+async def tick_autopilot_waiting(client: httpx.AsyncClient) -> None:
+    """What the bell counts. Every figure it cannot vouch for leaves the last
+    one standing: a number that fell and rose again would ring the bell."""
+    global _ap_ready, _ap_cold_reads, _ap_waiting
+    try:
+        resp, _ = await _timed_get(client, f"{AUTOPILOT_URL}/api/progress",
+                                   timeout=8.0)   # it asks the downloader
+        progress = resp.json()
+        shows = progress.get("shows")
+    except Exception as exc:
+        log.debug("autopilot progress failed: %r", exc)
+        return
+    if not isinstance(shows, dict) or progress.get("code"):
+        return                      # no account to read what was watched from
+    if progress.get("qb_known") is False:
+        return                      # nothing is known of the disk
+    if not shows and _ap_shows:
+        return                      # its list did not load; nobody dropped all of it
+    _ap_ready = anime_waiting(progress, _ap_ready)
+    _ap_cold_reads = _ap_cold_reads + 1 if len(_ap_ready) < len(shows) else 0
+    if 0 < _ap_cold_reads < AP_COLD_READS:
+        return
+    _ap_waiting = sum(_ap_ready.values())
+    _ap_count_today()
 
 
 async def tick_autopilot_slow(client: httpx.AsyncClient) -> None:
@@ -1498,7 +1549,8 @@ async def refresher() -> None:
     async with httpx.AsyncClient(timeout=timeout) as client:
         tick_no = 0
         while True:
-            fast = [tick_autopilot(client), tick_groundstation(client),
+            fast = [tick_autopilot(client), tick_autopilot_waiting(client),
+                    tick_groundstation(client),
                     tick_outreach(client), tick_pressroom(client),
                     tick_arsenal(client), tick_bourse(client),
                     tick_tauceti(),
