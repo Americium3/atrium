@@ -417,10 +417,24 @@ Settings has a switch for it, on iPhones only. A cue asked for while the sound
 is still starting waits up to a second, and when sound does not start at all
 the page says so, with a button to try again.
 
-The film at the start is drawn live. `shell:begin` to `shell:end` holds the
-shaders, `inkDraw` the printed marks, and `SHOW` its three shots and their
-timing, which `intro` in `THINGS` is cut to: change one and change the other
-(a test checks the cuts). Without WebGL2 the older still opening plays.
+The figure is a human body, drawn live in WebGL2. Everything about it stands
+between `figure:begin` and `figure:end`: `BODY` is the mesh, its bones and how
+each point follows them; `MOVE` holds the key poses of every exercise and
+victory pose; `GLB` is the one drawing surface that all figures on the page
+share. A pose names places and angles. A foot or hand that is given a place
+stays there while the rest of the body moves, and the knee or elbow follows
+from that. The body is made from MakeHuman's base mesh, which is in the public
+domain (CC0); `scripts/tauceti_body.py` builds it and says where its files
+come from. Two tests watch over it: one compares its proportions with a man's,
+the other plays every movement and looks for slipping feet, joints past their
+limits, jumps, and knees that do not bend. Without WebGL2 the older flat
+drawing stands in, on the same bones.
+
+The film at the start uses that same body. `shell:begin` to `shell:end` holds
+the shaders, `inkDraw` the printed marks, `REEL` the film's own poses, and
+`SHOW` its three shots and their timing, which `intro` in `THINGS` is cut to:
+change one and change the other (a test checks the cuts). Without WebGL2 a
+still opening plays.
 
 ### Surviving a restart
 
@@ -448,6 +462,7 @@ scripts/contrast.py    # relative-luminance ratio between two tokens
 scripts/dial.py        # measures the almanac's dial against the sun it draws
 scripts/dumpdom.py     # dump the live DOM; summarises the desk's node counts
 scripts/sound/         # renders the hall's sounds in node and measures them beside real ones
+scripts/tauceti_body.py # builds the body of Tau Ceti HIIT's figure into its page
 ```
 
 `shot.py` and `probe.py` are the visual-check pair: a screenshot shows where a

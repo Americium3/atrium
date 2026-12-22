@@ -1,5 +1,6 @@
 """Tau Ceti HIIT: the hub's copy of the training log (tauceti.py), its routes,
-that the page and the hub merge two copies the same way, and the page's sounds.
+that the page and the hub merge two copies the same way, the page's sounds, and
+how its figure is built and moves.
 
     python tests/test_tauceti.py
 """
@@ -421,6 +422,56 @@ def test_the_page_says_when_sound_does_not_start():
 """, IPHONE)
     assert got == {"early": True, "shown": "Sound has not started. Tap here.", "silent": "",
                    "then": [2, "closed", "go", True]}
+
+
+def _figure(js: str):
+    """The page's figure (FIG: the body, its bones, every movement) and its list
+    of exercises under node, with `js` after them to print one JSON answer."""
+    page = PAGE.read_text(encoding="utf-8")
+    block = page[page.index("const D2R="):page.index("const PLAN=")]
+    out = subprocess.run(["node", "-"], input=block + js, capture_output=True, text=True, encoding="utf-8", timeout=180)
+    assert out.returncode == 0, out.stderr[-2000:]
+    return json.loads(out.stdout)
+
+
+def test_the_figure_is_built_like_a_person():
+    """The owner on the first runner: "not even a human form, its shoulders are
+    too narrow". Parts of the height, against the ranges measured on men."""
+    got = _figure("""
+const R=FIG.RJ,b=atob(FIG.BODY.b),d=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer),n=FIG.BODY.n,V=[...Array(n)].map((_,i)=>[0,2,4].map(k=>d.getInt16(i*6+k,true)/FIG.BODY.q));
+const top=Math.max(...V.map(v=>v[1])),len=(a,b)=>Math.hypot(...R[a].map((x,i)=>x-R[b][i]))/top;
+console.log(JSON.stringify({shoulders:2*R.sh[2]/top,hips:2*R.hip[2]/top,thigh:len('hip','kn'),shin:len('kn','an'),upper:len('sh','el'),fore:len('el','wr'),crotch:R.hip[1]/top,head:top/11.7}))
+""")
+    want = {"shoulders": (.21, .27), "hips": (.09, .14), "thigh": (.23, .26), "shin": (.23, .27), "upper": (.14, .19),
+            "fore": (.13, .17), "crotch": (.50, .57), "head": (6.8, 8)}
+    off = {k: round(got[k], 3) for k, (a, b) in want.items() if not a <= got[k] <= b}
+    assert not off, off
+
+
+def test_every_movement_can_be_done():
+    """Each exercise, in both versions, sixty times a second: a hand or a foot
+    that is set down stays there, no joint goes past what a joint can do, nothing
+    jumps, and where a knee has work to do it bends."""
+    got = _figure("""
+const bad=[],bend={},len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+for(const id of new Set([...Object.keys(EX),...Object.keys(MOVE)])){
+ if(!MOVE[id]){bad.push(id+' has no movement');continue}
+ for(const hard of MOVE[id].hk?[false,true]:[false]){
+  const pr=FIG.prepM({...EX[id],...MOVE[id]},hard),N=Math.round(pr.per*60),F=[];let slip=0,knee=[999,-999],elbow=[999,-999];
+  for(let i=0;i<N;i++){const m=FIG.between(pr,pr.per*i/N),B=FIG.body(m.S,m.pins);F.push(FIG.jointsOf(B));
+   for(const s of[0,1]){const f=m.pins[s],h=m.pins[s+2];if(f)slip=Math.max(slip,len(FIG.pinW(f,B.T,B.L,s).p,B.L[s].an));if(h)slip=Math.max(slip,len(FIG.pinW(h,B.T,B.L,s).p,B.A[s].wr));
+    knee=[Math.min(knee[0],B.L[s].b),Math.max(knee[1],B.L[s].b)];elbow=[Math.min(elbow[0],B.A[s].b),Math.max(elbow[1],B.A[s].b)]}}
+  let v=0,a=0;for(const k of['hd','P0','haR','haL','elR','elL','knR','knL','anR','anL'])for(let i=0;i<N;i++){const p=F[i][k],q=F[(i+1)%N][k],r=F[(i+2)%N][k];v=Math.max(v,len(p,q)*60);a=Math.max(a,Math.hypot(...p.map((x,j)=>x-2*q[j]+r[j]))*3600)}
+  const n=id+(hard?' (hard)':'');if(slip>1.5)bad.push(n+' slips '+slip.toFixed(1));if(knee[0]<-1||knee[1]>153)bad.push(n+' knee '+knee.map(Math.round));if(elbow[0]<-1||elbow[1]>151)bad.push(n+' elbow '+elbow.map(Math.round));
+  if(v>200)bad.push(n+' speed '+v.toFixed(0));if(a>2800)bad.push(n+' jerks '+a.toFixed(0));bend[n]=[knee[1]-knee[0],knee[1]].map(Math.round)}}
+console.log(JSON.stringify({bad,bend,n:Object.keys(EX).length}))
+""")
+    assert got["n"] >= 56 and not got["bad"], got["bad"]
+    works = ["bwsq", "gsq", "sqfast", "suitsq", "rlunge", "sqlunge", "bulgarian", "latlunge", "cossack", "kneedrive",
+             "scrunch", "climb", "xclimb", "burpee", "tucks"]
+    stiff = {k: got["bend"][k] for k in works if got["bend"][k][0] < 45}
+    stiff.update({k: got["bend"][k] for k in ("deepsq", "hlunge", "wallsit") if got["bend"][k][1] < 80})   # these are held
+    assert not stiff, stiff
 
 
 if __name__ == "__main__":

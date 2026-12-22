@@ -1778,16 +1778,42 @@ cannot tell which sound is which" (2026-12-22). Now there are ten.
   iPhone's Silent Mode as the voice does. If sound cannot start, one violet
   button above the controls says so, and a press on it tries again.
 
+## Tau Ceti HIIT: the figure
+
+The first figure was a set of capsules, and the owner saw a doll: "its knees
+cannot bend", "weird movements", and in the film "not even a human form, its
+shoulders are too narrow" (2026-12-22). Now it is a body.
+
+- Human measure. 84 units stand for 1.83 m. Shoulders, hips, limbs and head
+  keep the proportions of a man, and a test compares them.
+- It has to be readable from across the room. The suit is one pale colour with
+  seams where a body folds, the shoes are bright, and the part an instruction
+  speaks of lights up whole. A near-black suit is lifted until its limbs part
+  from each other.
+- What touches the floor stays put. Hands and feet are set down first and the
+  joints follow. A foot rolls over its ball or its heel; it does not slide.
+- One curve runs through all the poses of a movement. It stops where a person
+  would stop and passes through where they would not. Speed follows the
+  exercise: a jump snaps, a lowering takes its time.
+- The movement shows what the words say. If the hint is "back knee hovers", the
+  back knee hovers, at the moment that hint is lit.
+- The view belongs to the exercise. A side view is seen a little from the
+  front, so that both arms and both legs show.
+
 ## Tau Ceti HIIT: the opening film
 
-Opening the page plays 3.3 seconds of a runner's synthetic shell, drawn live:
-the visor close up while its lamps come on, the profile against one flat
-colour, then the face beside the name.
+Opening the page plays 3.3 seconds, drawn live: the visor close up while its
+lamps come on, the runner at full stride against one flat colour, then the
+runner from the hips up beside the name.
 
-- It is a render, not a clip. A fragment shader marches one head (skin like
-  moulded polymer, a visor of glass, seams, a stamped mark) under three
-  lights, and a second pass prints it: halftone, colours slightly out of
+- It is the figure that trains with you, on the same bones, in a better suit:
+  white shells over knit, lime trim, the star's data printed on the chest.
+- It is a render, not a clip. The helmet is worked out ray by ray, because it
+  is looked at from a hand's breadth. The body is the mesh, with the suit's
+  edges, folds and weave computed for every point. Both stand under the same
+  three softboxes. A last pass prints it: halftone, colours slightly out of
   register, a tear on each cut.
+- The stride runs at half speed. At full speed it is over before it is seen.
 - Three shots, two cuts, and the sound holds its breath before each. The
   sound is made for this film and is heard only where the browser lets a page
   speak before it is touched, which an iPhone never does.
