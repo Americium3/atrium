@@ -2251,16 +2251,20 @@ function buildStanchions() {
         f1(x0 + (x1 - x0) * 0.3) + ' ' + f1(ropeY + sag) + ' ' +
         f1(x0 + (x1 - x0) * 0.7) + ' ' + f1(ropeY + sag) + ' ' +
         f1(x1) + ' ' + f1(ropeY);
+      // One group to a rope, with the hooks it hangs from, so living-room.js
+      // can lift it out and swing it between them.
+      var rope = svgEl('g', { 'data-hang': [f1(x0), f1(x1), f1(ropeY), f1(sag)].join(' ') }, 'st-span');
+      ropes.appendChild(rope);
       // Velvet rope, a round plush section: its shadow on the stone, the
       // body, the crushed pile over it, the underside the light does not
       // reach, and one broad soft sheen above the centre. A row of dashes
       // stood for the nap, and the rope read as a belt with top-stitching
       // (AR-36).
-      ropes.appendChild(svgEl('path', { d: dRope, transform: 'translate(1.5 3)' }, 'st-rope-sh'));
-      ropes.appendChild(svgEl('path', { d: dRope }, 'st-rope'));
-      ropes.appendChild(svgEl('path', { d: dRope, stroke: 'url(#st-pile)' }, 'st-rope-pile'));
-      ropes.appendChild(svgEl('path', { d: dRope, transform: 'translate(0 ' + f1(1.3 * u) + ')', filter: 'url(#st-soft)' }, 'st-rope-dk'));
-      ropes.appendChild(svgEl('path', { d: dRope, transform: 'translate(0 ' + f1(-0.8 * u) + ')', filter: 'url(#st-soft)' }, 'st-rope-lt'));
+      rope.appendChild(svgEl('path', { d: dRope, transform: 'translate(1.5 3)' }, 'st-rope-sh'));
+      rope.appendChild(svgEl('path', { d: dRope }, 'st-rope'));
+      rope.appendChild(svgEl('path', { d: dRope, stroke: 'url(#st-pile)' }, 'st-rope-pile'));
+      rope.appendChild(svgEl('path', { d: dRope, transform: 'translate(0 ' + f1(1.3 * u) + ')', filter: 'url(#st-soft)' }, 'st-rope-dk'));
+      rope.appendChild(svgEl('path', { d: dRope, transform: 'translate(0 ' + f1(-0.8 * u) + ')', filter: 'url(#st-soft)' }, 'st-rope-lt'));
       // Brass snap ends: a ferrule crimped on each end of the rope, laid
       // along the rope's own line where it leaves the post, and its hook.
       var fl = 3.4 * u, ft = 6 * u, ang = Math.atan2(sag * 0.75, (x1 - x0) * 0.3) * 180 / Math.PI;
@@ -2268,7 +2272,7 @@ function buildStanchions() {
         var g = svgEl('g', { transform: 'translate(' + f1(e[0]) + ' ' + f1(ropeY) + ') rotate(' + e[1].toFixed(1) + ')' });
         g.appendChild(svgEl('rect', { x: '0', y: f1(-ft / 2), width: f1(fl), height: f1(ft), rx: f1(0.8 * u), fill: 'url(#st-ferrule)' }, 'st-ferrule'));
         g.appendChild(svgEl('rect', { x: f1(fl * 0.55), y: f1(-ft / 2), width: f1(0.7 * u), height: f1(ft) }, 'st-crimp'));
-        ropes.appendChild(g);
+        rope.appendChild(g);
         // the snap hook's ring, bridging the ferrule and the post's socket
         posts.appendChild(svgEl('circle', { cx: f1(e[0] + e[2] * 0.4 * pw), cy: f1(ropeY), r: f1(0.42 * pw) }, 'st-hook'));
       });

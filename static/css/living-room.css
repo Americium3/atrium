@@ -10,3 +10,70 @@
   pointer-events: none;
 }
 @media (forced-colors: active) { .fx-light { display: none; } }
+
+/* ----- Depth -----------------------------------------------------------------
+   The parts that slide with the pointer (living-room.js) are layers of their
+   own only where there is a pointer to slide them. */
+@media (hover: hover) and (pointer: fine) {
+  :root.is-live[data-motion="full"] :is(.pilaster, .sconce .sc-body, .pier, .fl-streaks, .fl-rail) { will-change: translate; }
+}
+
+/* ----- The rope ----------------------------------------------------------------
+   A box to each rope, hung behind the posts' drawing. */
+.rm-rope { position: absolute; inset: 0; pointer-events: none; }
+.fl-rail > svg { position: relative; }
+
+/* A lamp's image is drawn out from the skirting it hangs from. */
+.fl-streak { transform-origin: 50% 0; }
+
+/* ----- The lamps ----------------------------------------------------------------
+   Laid on the lamp and never blended: warm light at a low alpha over a dark
+   wall is what a screen came to anyway, and a blend would be worked out again
+   on every frame of the fade. Out by day, when no lamp is lit. */
+.rm-lamp { position: absolute; overflow: visible; pointer-events: none; opacity: 0; }
+:root[data-theme="ivory"] .rm-lamp { display: none; }
+.sconce .rm-lamp {
+  z-index: 3;
+  left: 50%; top: calc(-150px * var(--scu));
+  width: calc(220px * var(--scu)); height: calc(300px * var(--scu));
+  margin-left: calc(-110px * var(--scu));
+  background:
+    radial-gradient(calc(20px * var(--scu)) calc(10px * var(--scu)) at 50% calc(173px * var(--scu)), rgba(255, 246, 220, 0.85), rgba(255, 220, 160, 0.42) 60%, transparent),
+    radial-gradient(calc(64px * var(--scu)) calc(56px * var(--scu)) at 50% calc(170px * var(--scu)), rgba(255, 184, 104, 0.42), rgba(255, 160, 80, 0.13) 52%, transparent),
+    radial-gradient(calc(60px * var(--scu)) calc(118px * var(--scu)) at 50% calc(120px * var(--scu)), rgba(255, 170, 92, 0.22), transparent);
+}
+.sconce .rm-dim {
+  background:
+    radial-gradient(calc(24px * var(--scu)) calc(13px * var(--scu)) at 50% calc(174px * var(--scu)), rgba(40, 14, 4, 0.82), rgba(36, 12, 6, 0.6) 62%, transparent),
+    radial-gradient(calc(96px * var(--scu)) calc(145px * var(--scu)) at 50% calc(146px * var(--scu)), rgba(26, 7, 7, 0.62), rgba(26, 7, 7, 0.35) 50%, transparent);
+}
+.rm-bloom { fill: #ff9a3c; stroke: #ffb45e; stroke-linejoin: miter; opacity: 0.5; }
+.rm-glass { fill: #ffe4ae; opacity: 0.3; }
+.rm-dim .rm-bloom { fill: #1c0807; stroke: #1c0807; opacity: 0.75; }
+.rm-dim .rm-glass { fill: #1a0601; opacity: 0.72; }
+
+/* ----- The gilt and the sun --------------------------------------------------------
+   The glint is sharp on the cornice's three polished rolls (the crown, the bed
+   mould, the fillet over the trough) and only a breath on the cast work
+   between them. */
+.rm-glint, .rm-sun { position: absolute; top: 0; left: 0; pointer-events: none; opacity: 0; }
+.rm-glint {
+  --g: 255, 240, 204;
+  z-index: 2;   /* the cornice's own, over the damask and the piers */
+  width: 38vw; height: var(--cornice-h);
+  background: linear-gradient(90deg, transparent, rgba(var(--g), 0.10) 28%, rgba(var(--g), 0.55) 46%, rgb(var(--g)) 50%, rgba(var(--g), 0.55) 54%, rgba(var(--g), 0.10) 72%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0, #000 calc(1.2px * var(--ui)), rgba(0, 0, 0, 0.6) calc(3.4px * var(--ui)), rgba(0, 0, 0, 0.2) calc(6px * var(--ui)),
+    rgba(0, 0, 0, 0.2) calc(17px * var(--ui)), #000 calc(18.2px * var(--ui)), rgba(0, 0, 0, 0.06) calc(20.5px * var(--ui)), rgba(0, 0, 0, 0.22) calc(30px * var(--ui)),
+    rgba(0, 0, 0, 0.22) calc(100% - 5px * var(--ui)), #000 calc(100% - 3.2px * var(--ui)), rgba(0, 0, 0, 0.5) calc(100% - 2px * var(--ui)), transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0, #000 calc(1.2px * var(--ui)), rgba(0, 0, 0, 0.6) calc(3.4px * var(--ui)), rgba(0, 0, 0, 0.2) calc(6px * var(--ui)),
+    rgba(0, 0, 0, 0.2) calc(17px * var(--ui)), #000 calc(18.2px * var(--ui)), rgba(0, 0, 0, 0.06) calc(20.5px * var(--ui)), rgba(0, 0, 0, 0.22) calc(30px * var(--ui)),
+    rgba(0, 0, 0, 0.22) calc(100% - 5px * var(--ui)), #000 calc(100% - 3.2px * var(--ui)), rgba(0, 0, 0, 0.5) calc(100% - 2px * var(--ui)), transparent 100%);
+}
+:root[data-theme="ivory"] .rm-glint { --g: 255, 255, 250; }
+:root[data-wing="bureau"] .rm-glint { --g: 244, 248, 252; }
+.rm-sun {
+  width: 38vw; height: 100%;
+  background: linear-gradient(102deg, transparent 22%, rgba(255, 252, 240, 0.34) 42%, rgba(255, 252, 240, 0.62) 50%, rgba(255, 252, 240, 0.34) 58%, transparent 78%);
+}
+:root[data-theme="onyx"] .rm-sun { display: none; }
+@media (forced-colors: active) { .rm-lamp, .rm-glint, .rm-sun { display: none; } }
