@@ -1715,8 +1715,8 @@ engraving size grows or shrinks the panel from the size it had. The radios:
   used to override a reader who chose Full.
 - Sound: Off / Effects (the default) / Full house. `data-sound` on the root
   is the one switch (off, fx, full), resolved pre-paint from `atrium.sound`;
-  every change dispatches `atrium:soundchange`. M mutes from the hall or the
-  open Ledger and restores the setting last heard, a reload later as well
+  every change dispatches `atrium:soundchange`. M mutes from anywhere, this
+  panel included, and restores the setting last heard, a reload later as well
   (`atrium.sound.heard`), and says which in the live region in reach.
 - Replay entrance (a one-shot flag, see "Entrance animation")
 
@@ -2006,8 +2006,8 @@ Motion setting collapse all of the above to fades/instant.
   opens Preferences, M mutes and restores the sound, ? shows the key plate,
   Esc closes the top layer. With the drawer open W, P and M still work, and a
   digit shuts it on the way to its gate. A key held down that opens or shuts a
-  layer acts once. Nothing fires with a modifier held, over Preferences or
-  during the entrance. On the key plate every key, Enter and Tab included,
+  layer acts once. Nothing fires with a modifier held or during
+  the entrance, and over Preferences only M and Esc do. On the key plate every key, Enter and Tab included,
   acts from where the plate was called up, and putting it away hands focus
   back there. The plate drops across the bells and swings on the line between
   its two clips until it is still, and an engraved key goes down with the
