@@ -4748,7 +4748,7 @@ function syncStamp() {
   // Re-arm the live region while there is something to strike, so the next
   // run announces itself instead of writing a message that is already there.
   var line = $('#mark-all-status');
-  if (say && !idle) say.textContent = '';
+  if (line && !idle) line.textContent = '';
 }
 
 function stampAll() {
