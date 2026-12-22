@@ -410,6 +410,16 @@ FOLEY.make('block', 0, '', 1)   // thing, variant, sound pack, take
                                 // {sr, c: [Float32Array, ...]}
 ```
 
+On an iPhone, sound that a page makes with WebAudio counts as ringer sound:
+Silent Mode mutes it, while the spoken voice goes its own way and is heard.
+So the page plays a second of silence in a loop through an audio element,
+which makes everything it plays count as media (`MEDIA`, above `SND`).
+`navigator.audioSession` would do it in one line, but WebKit ignores that in
+the frame the phone version runs in. Media stops music from other apps, so
+Settings has a switch for it, on iPhones only. A cue asked for while the sound
+is still starting waits up to a second, and when sound does not start at all
+the page says so, with a button to try again.
+
 ### Surviving a restart
 
 Dispatches live in memory; seq cursors live on disk. After a restart the two
@@ -578,7 +588,7 @@ python tests/test_feed.py         # adapters, dispatch ids, the Outreach privacy
 python tests/test_almanac.py      # the forecast, its cache and the place override
 python tests/test_web_assets.py   # scripts parse; every id, file and texture exists
 python tests/test_sound.py        # every sound of the hall, made in node and played to a stand-in page
-python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the Sync button; the app's sounds
+python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the Sync button; the app's sounds and how they start
 ```
 
 ## Adding a future web UI

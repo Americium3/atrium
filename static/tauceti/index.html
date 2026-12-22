@@ -373,6 +373,7 @@ html.modal{overflow:hidden}
 .toast small{font-size:14px}.toast b{font:700 clamp(20px,2.4vw,28px)/1.05 var(--fw);font-stretch:114%}
 .toast[data-k=l]{background:var(--p4);color:var(--tx)}.toast[data-k=f]{background:var(--lime);color:var(--k)}
 .toast.go{animation:tst 2.6s linear both}
+.nosnd{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));z-index:91;translate:-50% 0;width:max-content;max-width:92vw;min-height:48px;padding:12px 22px;border-radius:4px;background:var(--sec);color:var(--osec);font:700 16px/1.2 var(--fw);font-stretch:108%}.nosnd[hidden]{display:none}
 @keyframes tst{0%{opacity:1;clip-path:inset(48% 50% 48% 50%)}5%{clip-path:inset(46% 0 46% 0)}10%,88%{opacity:1;clip-path:var(--rag)}94%{clip-path:inset(46% 0 46% 0);opacity:1}100%{clip-path:inset(48% 50% 48% 50%);opacity:1}}
 
 @media(max-width:1179px){
@@ -665,7 +666,7 @@ html.modal{overflow:hidden}
 .swt{display:grid;grid-template-columns:1fr 1fr;border-radius:3px;overflow:hidden;background:var(--p1)}
 .swt i{display:grid;place-items:center;min-width:46px;height:38px;padding:0 8px;font:600 14px/1 var(--fw);font-style:normal;color:var(--mu)}
 .srow[aria-pressed=true] .swt i:last-child{background:var(--lime);color:var(--k)}.srow[aria-pressed=false] .swt i:first-child{background:var(--lav);color:var(--k)}
-#stest{margin-top:4px}
+#stest{margin-top:4px}.sstat{margin:0;font-size:14px;color:var(--mu)}.sstat:empty{display:none}
 .cardm{position:fixed;inset:0;z-index:66;display:grid;place-items:center;padding:16px;background:rgba(5,5,7,.88)}
 .cbox{display:grid;justify-items:center;gap:12px;max-height:100%}.cbox img{display:block;max-width:min(100%,540px);max-height:calc(100dvh - 170px);border-radius:4px}
 .cbtn{display:flex;gap:8px}#cardh{font-size:14px;min-height:1.4em;text-align:center;color:var(--lav)}
@@ -997,6 +998,7 @@ html.modal{overflow:hidden}
 <div id="intel" class="intel" hidden role="dialog" aria-modal="true" aria-label="Intel file"><div class="ibx2 pn"><div class="ith"><span class="fs" id="ihd"></span><button class="sq" id="iclose2" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><pre id="itx"></pre></div></div>
 <div id="brg" class="intel brg" hidden role="dialog" aria-modal="true" aria-labelledby="bhd"><div class="ibx2 pn"><div class="ith"><span class="fs" id="bhd"></span><button class="sq" id="bclose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="bbody" aria-live="polite"></div></div></div>
 <div class="toast" id="toast" aria-live="polite"></div>
+<div aria-live="polite"><button class="nosnd" id="nosnd" hidden></button></div>
 <div id="snd" class="sndp" hidden role="dialog" aria-label="Settings">
   <div class="sh"><h2 class="fd">Settings</h2><button class="sq" id="sclose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <h3 class="gh">Language</h3><div class="slang" id="slang"></div>
@@ -1004,6 +1006,7 @@ html.modal{overflow:hidden}
   <label class="svol"><span>Volume</span><input type="range" id="svol" min="0" max="100" step="1"><b id="svv"></b></label>
   <div class="sopts" id="sopts"></div>
   <button id="stest" class="btn d">Test the GO hit</button>
+  <p class="sstat" id="sstat" role="status"></p>
   <h3 class="gh">Sync</h3>
   <div class="ssync" id="ssync"></div>
 </div>
@@ -1943,7 +1946,7 @@ let NEWHERE=false;try{NEWHERE=!localStorage.getItem(K)}catch(e){}
 let S={lv:3,voice:true};
 try{const s=JSON.parse(localStorage.getItem(K));if(s&&typeof s==='object')S=Object.assign(S,s)}catch(e){}
 delete S.log;if(!(S.lv>=1&&S.lv<=5))S.lv=3;
-S.snd=Object.assign({vol:.8,ui:true,fx:true,pace:true,amb:true,voice:S.voice!==false},S.snd&&typeof S.snd==='object'?S.snd:{});
+S.snd=Object.assign({vol:.8,ui:true,fx:true,pace:true,amb:true,sil:true,voice:S.voice!==false},S.snd&&typeof S.snd==='object'?S.snd:{});
 if(HOME.hub&&!S.lang)try{const l=localStorage.getItem('atrium.lang');if(l==='zh'||l==='en')S.lang=l}catch(e){}
 const store=()=>{try{S.voice=S.snd.voice;localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
@@ -1957,7 +1960,7 @@ const ZH={
 'Warm':'热身','Work':'训练','Cool':'放松','START':'开始','Runs':'训练','Tier':'等级',
 'Contract':'合约','Locker':'储物柜',
 'Pass':'战令','Sections':'分区','Sound':'声音','Result card':'战绩卡','Your result card':'你的战绩卡',
-'SAVE PNG':'保存 PNG','CLOSE':'关闭','Press and hold the image to save it.':'长按图片即可保存。','Decrypt caches':'解密补给箱','Decrypt all':'全部解密','Close':'关闭','NEXT':'下一个','Intel file':'情报档案','Test the GO hit':'试听开始音效',
+'SAVE PNG':'保存 PNG','CLOSE':'关闭','Press and hold the image to save it.':'长按图片即可保存。','Decrypt caches':'解密补给箱','Decrypt all':'全部解密','Close':'关闭','NEXT':'下一个','Intel file':'情报档案','Test the GO hit':'试听开始音效','Sound in Silent Mode':'静音模式下也发声','Stops music from other apps':'会停止其他应用的音乐','Sound has not started. Tap here.':'声音没有启动，请点这里。','Sound has not started.':'声音没有启动。','Silent Mode is muting the sound effects. Tap here.':'静音模式关掉了音效，请点这里。','Silent Mode is muting the sound effects.':'静音模式关掉了音效。','Sound is on, in Silent Mode too.':'声音已开启，静音模式下也能听到。','Sound is on.':'声音已开启。',
 'Previous move':'上一个动作','Next move':'下一个动作','3D figure, drag to spin':'3D 人物，拖动旋转','Camera view':'视角','You need':'你需要','WORK':'训练','REST':'休息',
 "What you'll hear":'你会听到的','GO · work starts':'开始 · 训练开始','Rest':'休息','10 s left':'剩 10 秒','Switch sides':'换边','Tempo ticks':'节奏滴答',
 'Block done':'本段完成','Run done':'训练完成','BACK':'返回','GO':'出发','READY':'准备','+15 s rest':'+15 秒休息','SIDE 1':'第 1 侧','Then':'接下来','Back':'后退','Pause':'暂停','Open the pass':'打开战令','Resume':'继续','Skip':'跳过','Run plan':'训练计划','Full screen':'全屏','End':'结束',
@@ -2408,12 +2411,42 @@ const STOCK=[['ui','click',1,4],['fx','block',2,3],['','near',1,1],['fx','ring',
  ['fx','leverdn',1,1],['fx','leverup',1,1],['fx','gong',1,1],['fx','tube',4,1],['fx','glug',1,2],['fx','timpani',1,2],['fx','breaker',1,1],['fx','relay',4,2],['fx','wake',1,1],['fx','tally',8,3],['fx','charge',1,2],['fx','crack',5,1],['fx','item0',1,2],['fx','item1',1,2],['fx','item2',1,2],['fx','item3',1,1],['fx','item4',1,1],['fx','badge',6,2],['fx','cache',5,1],['fx','stamp',1,1],['fx','bolt',1,2],['fx','bell',4,2],['fx','tower',2,1],['fx','bowl',1,1],['fx','tree',1,1],['amb','clank',2,1],['amb','drip',1,3]];
 // the sound packs are heard in the workout only
 const RUN=new Set(['block','ring','bigdrum','metro','rest','slit','clapper','clack','swish','cleared','leverdn','leverup','gong','tube','glug','timpani','bell']);
+// Safari on an iPhone files what a page makes with Web Audio under ringer sounds, and Silent Mode mutes those. The voice has a
+// route of its own and is heard, which is how one can speak while the other is silent. While a media element plays, the page
+// counts as media instead: so a second of silence is played round and round for as long as the page is in view. `audioSession`
+// asks for the same in one line, but WebKit ignores it in a frame from another site that may not use the microphone, and the
+// phone version is such a frame. The price is that media stops other apps' music, so there is a switch for it (S.snd.sil).
+const PHONE=/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const MEDIA={
+ el:null,no:0,
+ // the silence, written out by hand: as a data: address, or as a blob: once that has been refused
+ src(){const hz=48000,n=hz*2,type='audio/wav',le=(v,k)=>Array.from({length:k},(_,i)=>String.fromCharCode(v>>8*i&255)).join('');
+  const w='RIFF'+le(36+n,4)+'WAVEfmt '+le(16,4)+le(1,2)+le(1,2)+le(hz,4)+le(hz*2,4)+le(2,2)+le(16,2)+'data'+le(n,4)+'\0'.repeat(n);
+  return this.no%2?URL.createObjectURL(new Blob([Uint8Array.from(w,x=>x.charCodeAt(0))],{type})):`data:${type};base64,${btoa(w)}`},
+ on(){
+  if(!PHONE||document.visibilityState==='hidden')return;if(!S.snd.sil){this.off();return}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  let a=this.el;if(a&&!a.paused)return;
+  if(!a){a=this.el=document.createElement('audio');a.loop=true;a.preload='auto';a.disableRemotePlayback=true;a.setAttribute('x-webkit-airplay','deny');a.src=this.src()}
+  const p=a.play();if(p)p.then(()=>{if(a===this.el){this.no=0;SND.tell()}},e=>{if(a!==this.el||e.name==='AbortError')return;this.no++;if(e.name!=='NotAllowedError')this.el=null;SND.tell()})},
+ rest(){if(this.el)this.el.pause()},
+ off(){this.rest();try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
+};
 const SND={
- c:null,m:null,near:null,far:null,vents:null,amb:null,men:null,act:0,lastHover:0,shelf:new Map(),spare:new Map(),live:{},hand:null,hired:false,out:[],still:0,job:null,busy:false,pk_:null,last:'',
+ c:null,m:null,near:null,far:null,vents:null,amb:null,men:null,act:0,lastHover:0,shelf:new Map(),spare:new Map(),live:{},hand:null,hired:false,out:[],still:0,job:null,busy:false,pk_:null,last:'',due:0,kt:0,kw:0,bt:0,nt:0,wait:[],bad:false,dead:false,
  get pk(){return this.pk_},set pk(v){this.pk_=v;if(v)this.last=v.id;this.brew()},
- get on(){return !!this.c&&this.c.state==='running'},
+ // on: playing, or asked to start less than a second ago, and then what is asked for waits
+ get on(){return !!this.c&&(this.c.state==='running'||performance.now()<this.due)},
+ ready(){if(!this.c)return false;if(this.c.state!=='running')this.kick();return this.on},
+ // Call it from a press that is over, or a key: the only moments at which a browser lets sound begin
  init(){
-  this.act=performance.now();if(this.c){if(this.c.state==='suspended')this.c.resume().catch(()=>{});if(!this.men&&!this.amb)this.menuStart();return}
+  this.act=performance.now();MEDIA.on();
+  const run=P&&!P.paused&&$('pdone').hidden&&$('pbrief').hidden;if(this.c&&(this.bad||this.c.state==='closed'))this.drop();
+  if(!this.c){this.build();if(this.c&&run){this.ambStart();this.ambMode(P.s[P.i].ph)}}
+  if(!this.c){this.dead=true;this.tell();return}
+  this.kick(true);if(!this.men&&!this.amb)this.menuStart()
+ },
+ build(){
   try{
    const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=this.c=new A();
    this.m=c.createGain();this.m.gain.value=S.snd.vol;
@@ -2421,9 +2454,26 @@ const SND={
    const cp=c.createDynamicsCompressor();cp.threshold.value=-5;cp.knee.value=5;cp.ratio.value=12;cp.attack.value=.002;cp.release.value=.12;
    const tr=c.createGain();tr.gain.value=.89;this.m.connect(cp).connect(tr).connect(c.destination);
    for(const k of['near','far']){const v=this[k]=c.createConvolver();v.normalize=false;v.connect(this.m);const K=this.shelf.get(k);if(K)this.room(k,K)}
-   setTimeout(()=>this.menuStart(),900);
+   c.onstatechange=()=>{if(c!==this.c)return;if(c.state==='running')this.up();else if(c.state!=='closed')this.kick()};
+   if(c.state==='running')this.up();
   }catch(e){this.c=null}
  },
+ // it plays: let go of what waited, unless its moment has passed
+ up(){const n=performance.now(),W=this.wait;this.wait=[];clearTimeout(this.kw);this.kw=this.due=0;this.bad=this.dead=false;this.tell();for(const[t,f]of W)if(n-t<1000)f();setTimeout(()=>this.menuStart(),900)},
+ // Set it going from wherever it stopped: new, suspended, or `interrupted`, which is Safari's word for a call, an alarm or a
+ // voice having taken the speaker. If that has not worked in a second and a bit, say so, and let the next press build it anew
+ kick(tap){const c=this.c,n=performance.now();if(!c||c.state==='running'||c.state==='closed'||document.visibilityState==='hidden'||!tap&&n-this.kt<400)return;
+  this.kt=n;this.due=n+1000;try{c.resume().catch(()=>{})}catch(e){}
+  if(!this.kw)this.kw=setTimeout(()=>{this.kw=0;if(c!==this.c||c.state==='running'||document.visibilityState==='hidden')return;this.bad=this.dead=true;this.tell()},1300)},
+ // it can also say `running` and stand still, and then its clock does not move
+ beat(){if(this.bt)return;const c=this.c,t=c.currentTime;this.bt=setTimeout(()=>{this.bt=0;if(c!==this.c||c.state!=='running'||document.visibilityState==='hidden')return;const still=c.currentTime===t;if(still!==this.dead){this.bad=this.dead=still;this.tell()}},1000)},
+ drop(){const c=this.c;for(const W of[this.men,this.amb])if(W){W.off=true;clearTimeout(W.t);clearTimeout(W.w)}this.men=this.amb=null;this.live={};this.wait=[];this.bad=false;clearTimeout(this.kw);this.kw=0;this.c=null;c.onstatechange=null;try{c.close().catch(()=>{})}catch(e){}},
+ // what the page says about it: nothing while all is well, except in the settings
+ tell(){const o=S.snd,k=!(o.ui||o.fx||o.pace||o.amb)?'':this.dead?'off':PHONE&&o.sil&&MEDIA.no>1?'ring':'',b=$('nosnd'),i=$('sstat');
+  // never under a finger that is about to press something else
+  clearTimeout(this.nt);if(!k)b.hidden=true;else this.nt=setTimeout(()=>{b.hidden=false},b.hidden?500:0);
+  if(k)b.textContent=$t(k==='off'?'Sound has not started. Tap here.':'Silent Mode is muting the sound effects. Tap here.');
+  i.textContent=$t(k==='off'?'Sound has not started.':k?'Silent Mode is muting the sound effects.':!this.c||this.c.state!=='running'?'':PHONE&&o.sil?'Sound is on, in Silent Mode too.':'Sound is on.')},
  vol(v){S.snd.vol=v;if(this.m)this.m.gain.setTargetAtTime(v,this.c.currentTime,.05)},
  buf(K){if(!K.b){const b=K.b=new AudioBuffer({numberOfChannels:K.c.length,length:K.c[0].length,sampleRate:K.sr});K.c.forEach((x,i)=>b.copyToChannel(x,i));K.c=null}return K.b},
  // a room must come at the rate the device plays
@@ -2464,11 +2514,13 @@ onmessage=({data:{k,W}})=>{
   let i=Math.random()*L.length|0;if(L.length>1&&i===L.i)i=(i+1)%L.length;L.i=i;return this.buf(L[i])},
  // s variant, g level, p left or right, at seconds from now, near and far how much of each room, max how many may sound at once
  cue(n,{s=0,g=1,p=0,at=0,near=.15,far=0,max=3}={}){
-  if(!this.on)return;const c=this.c,t=c.currentTime+at,b=c.createBufferSource(),v=c.createGain(),w=this.pk_&&RUN.has(n)?{sp02:1.3,sp03:1.2,sp04:.35}[this.pk_.id]||1:1;b.buffer=this.take(n,s);v.gain.value=g*(.93+.12*Math.random());b.connect(v);let o=v;
-  if(p){o=c.createStereoPanner();o.pan.value=Math.max(-1,Math.min(1,p));v.connect(o)}
-  o.connect(this.m);for(const[r,x]of[[this.near,near*w],[this.far,far*w]])if(x){const q=c.createGain();q.gain.value=x;o.connect(q).connect(r)}
-  const L=this.live[n]||(this.live[n]=[]),V={v,b};L.push(V);if(L.length>max){const x=L.shift();x.v.gain.setTargetAtTime(0,t,.015);try{x.b.stop(t+.1)}catch(e){}}
-  b.onended=()=>{const i=L.indexOf(V);if(i>=0)L.splice(i,1);o.disconnect()};b.start(t)},
+  if(!this.ready())return;const B=this.take(n,s),w=this.pk_&&RUN.has(n)?{sp02:1.3,sp03:1.2,sp04:.35}[this.pk_.id]||1:1,go=()=>{
+   const c=this.c,t=c.currentTime+at,b=c.createBufferSource(),v=c.createGain();b.buffer=B;v.gain.value=g*(.93+.12*Math.random());b.connect(v);let o=v;
+   if(p){o=c.createStereoPanner();o.pan.value=Math.max(-1,Math.min(1,p));v.connect(o)}
+   o.connect(this.m);for(const[r,x]of[[this.near,near*w],[this.far,far*w]])if(x){const q=c.createGain();q.gain.value=x;o.connect(q).connect(r)}
+   const L=this.live[n]||(this.live[n]=[]),V={v,b};L.push(V);if(L.length>max){const x=L.shift();x.v.gain.setTargetAtTime(0,t,.015);try{x.b.stop(t+.1)}catch(e){}}
+   b.onended=()=>{const i=L.indexOf(V);if(i>=0)L.splice(i,1);o.disconnect()};b.start(t);this.beat()};
+  MEDIA.on();if(this.c.state==='running')go();else this.wait.push([performance.now(),go])},
  buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}},
  pan(x){return x==null?0:(x/innerWidth-.5)*1.2},
  // the panel
@@ -2524,7 +2576,7 @@ onmessage=({data:{k,W}})=>{
   a.f.frequency.setTargetAtTime(W?3400:R?760:1300,t,.8);a.g.gain.setTargetAtTime(S.snd.amb?(W?.112:.09):.0001,t,.8)},
  ambStop(){const a=this.amb;if(!a){setTimeout(()=>this.menuStart(),2600);return}this.amb=null;this.calm(a,.3,1500);setTimeout(()=>this.menuStart(),6500)}
 };
-{const gate=(ks,f,raw)=>ks.forEach(k=>{const fn=SND[k];SND[k]=function(...a){if(!f()||!SND.on)return;if(!raw)return fn.apply(SND,a);const q=SND.pk;SND.pk=null;try{return fn.apply(SND,a)}finally{SND.pk=q}}});
+{const gate=(ks,f,raw)=>ks.forEach(k=>{const fn=SND[k];SND[k]=function(...a){if(!f()||!SND.ready())return;if(!raw)return fn.apply(SND,a);const q=SND.pk;SND.pk=null;try{return fn.apply(SND,a)}finally{SND.pk=q}}});
 gate(['hover','click','nav','open','close','toggle','level','pick','deny','type','slide'],()=>S.snd.ui,1);
 gate(['item'],()=>S.snd.ui||S.snd.fx,1);
 gate(['cache','boot','xp','stamp','badge','rank','charge','crack','tierup','feat'],()=>S.snd.fx,1);
@@ -4056,11 +4108,13 @@ addEventListener('hashchange',()=>{route();bridge()});
  $('pips').innerHTML=Array.from({length:30},(_,i)=>{const a=i*12*RAD;return `<circle cx="${(100+94*Math.sin(a)).toFixed(2)}" cy="${(100-94*Math.cos(a)).toFixed(2)}" r="${i%5?2:3.4}"/>`}).join('');
  $('ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i*6*RAD,r1=i%5?93:89,r2=98;return `<line x1="${(100+r1*Math.sin(a)).toFixed(2)}" y1="${(100-r1*Math.cos(a)).toFixed(2)}" x2="${(100+r2*Math.sin(a)).toFixed(2)}" y2="${(100-r2*Math.cos(a)).toFixed(2)}" stroke-width="${i%5?1.2:2.6}"/>`}).join('');
  let hov=null;
- addEventListener('pointerdown',e=>{SND.init();const t=e.target.closest?.('button,a,summary');if(t&&!t.disabled&&!t.closest('.srow,.sdemo')){SND.click(e.clientX);pxBurst(e.clientX,e.clientY,t.classList.contains('btn')?14:7,t.classList.contains('btn')?1.5:.8)}
+ addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')SND.init();const t=e.target.closest?.('button,a,summary');if(t&&!t.disabled&&!t.closest('.srow,.sdemo')){SND.click(e.clientX);pxBurst(e.clientX,e.clientY,t.classList.contains('btn')?14:7,t.classList.contains('btn')?1.5:.8)}
   const sp=$('snd');if(!sp.hidden&&!e.target.closest('#snd,#dk-snd,#bsnd'))sndToggle(false)},{capture:true});
+ // a finger coming down is no leave to make a sound; one lifted is, unless it scrolled
+ for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,()=>{const u=navigator.userActivation;if(!u||u.isActive)SND.init()},{capture:true,passive:true});
  if(matchMedia('(pointer:fine)').matches)document.addEventListener('pointerover',e=>{const t=e.target.closest?.('a,button,summary');if(t!==hov){hov=t;if(t&&!t.disabled)SND.hover(e.clientX,t.classList.contains('btn'))}},{passive:true});
 }
-function say(t){if(!S.snd.voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LANG==='zh'?'zh-CN':'en-US';u.rate=VOX?VOX.rate:1.05;u.pitch=VOX?VOX.pitch:1;u.volume=Math.min(1,.25+S.snd.vol);speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!S.snd.voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LANG==='zh'?'zh-CN':'en-US';u.rate=VOX?VOX.rate:1.05;u.pitch=VOX?VOX.pitch:1;u.volume=Math.min(1,.25+S.snd.vol);u.onend=u.onerror=()=>SND.kick();speechSynthesis.speak(u)}catch(e){}}
 const LBL0={work:'WORK',rest:'REST',prep:'READY',warm:'WARM-UP',cool:'COOL-DOWN'},LBL=new Proxy(LBL0,{get:(o,k)=>$t(o[k])});
 const mode=s=>s.ph==='warm'?'EASY':s.ph==='cool'?'STRETCH':s.tab?'ALL-OUT':EX[s.id].mode;
 const MM={CONTROLLED:1,FAST:1.2,HOLD:1.1,'ALL-OUT':1.5,EASY:.3,STRETCH:.3},LMUL=[.7,.8,.9,1,1.1,1.2];
@@ -4407,9 +4461,9 @@ $('bplanb').onclick=()=>{const d=$('drawer');d.hidden=!d.hidden;if(!d.hidden){SN
 $('dclose').onclick=()=>{$('drawer').hidden=true;SND.close()};
 $('dlist').onclick=e=>{const b=e.target.closest('[data-j]');if(b&&P)enter(+b.dataset.j)};
 
-const SIC={ui:svg('<path d="M5 3l12 9-5 1 3 7-3 1-3-7-4 4z"/>'),fx:IC.bolt,pace:svg('<path d="M8 21h8L13 3h-2zM12 14l5-7"/>'),amb:svg('<path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/>'),voice:svg('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>')};
-const SOPT=[['ui','Interface','Buttons and menus'],['fx','Workout cues','Go, rest, 3·2·1, switch sides'],['pace','Tempo ticks','Clicks in time with the figure'],['amb','Ambience','Menu music and the workout drone'],['voice','Voice','Calls out each move']];
-function sndRender(){$('svol').value=Math.round(S.snd.vol*100);$('svol').style.setProperty('--v',S.snd.vol);$('svv').textContent=Math.round(S.snd.vol*100);$('slang').innerHTML=[['en','English'],['zh','简体中文']].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${LANG===k}">${l}</button>`).join('');$('sopts').innerHTML=SOPT.map(([k,t,d])=>`<button class="srow" data-k="${k}" aria-pressed="${!!S.snd[k]}"><span class="si">${SIC[k]}</span><span class="sti"><b>${$t(t)}</b><small>${$t(d)}</small></span><span class="swt"><i>${$t('Off')}</i><i>${$t('On')}</i></span></button>`).join('')}
+const SIC={sil:svg('<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 22h4M4 3l16 18"/>'),ui:svg('<path d="M5 3l12 9-5 1 3 7-3 1-3-7-4 4z"/>'),fx:IC.bolt,pace:svg('<path d="M8 21h8L13 3h-2zM12 14l5-7"/>'),amb:svg('<path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/>'),voice:svg('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>')};
+const SOPT=[['ui','Interface','Buttons and menus'],['fx','Workout cues','Go, rest, 3·2·1, switch sides'],['pace','Tempo ticks','Clicks in time with the figure'],['amb','Ambience','Menu music and the workout drone'],['voice','Voice','Calls out each move'],...PHONE?[['sil','Sound in Silent Mode','Stops music from other apps']]:[]];
+function sndRender(){$('svol').value=Math.round(S.snd.vol*100);$('svol').style.setProperty('--v',S.snd.vol);$('svv').textContent=Math.round(S.snd.vol*100);$('slang').innerHTML=[['en','English'],['zh','简体中文']].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${LANG===k}">${l}</button>`).join('');$('sopts').innerHTML=SOPT.map(([k,t,d])=>`<button class="srow" data-k="${k}" aria-pressed="${!!S.snd[k]}"><span class="si">${SIC[k]}</span><span class="sti"><b>${$t(t)}</b><small>${$t(d)}</small></span><span class="swt"><i>${$t('Off')}</i><i>${$t('On')}</i></span></button>`).join('');SND.tell()}
 function syncRender(){
  const el=$('ssync');if(!el||$('snd').hidden)return;
  if(!HOME.hub){el.innerHTML=`<p>${$t(SY.ref?'Saved to your Claude account. To bring it to Atrium, press Sync in Tau Ceti HIIT on your PC.':'Kept in this browser only.')}</p>`;return}
@@ -4423,13 +4477,13 @@ $('dk-snd').onclick=()=>sndToggle();
 $('bsnd').onclick=()=>sndToggle();
 $('sclose').onclick=()=>sndToggle(false);
 $('slang').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b||b.dataset.lang===LANG)return;setLang(b.dataset.lang);SND.toggle(true);sndRender();syncRender();langRefresh()};
-$('sopts').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;S.snd[k]=!S.snd[k];store();b.setAttribute('aria-pressed',S.snd[k]);SND.init();
+$('sopts').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;S.snd[k]=!S.snd[k];store();b.setAttribute('aria-pressed',S.snd[k]);SND.init();SND.tell();
  if(k==='amb'){if(S.snd.amb&&P&&!P.paused&&$('pdone').hidden&&$('pbrief').hidden){SND.ambStart();SND.ambMode(P.s[P.i].ph)}else if(!S.snd.amb){SND.ambStop();SND.menuStop()}else SND.menuStart()}
  if(k==='voice'){if(S.snd.voice)say(LANG==='zh'?'语音已开':'Voice on');else try{speechSynthesis.cancel()}catch(e){}}
- if(S.snd[k]){if(k==='ui')SND.toggle(true);else if(k==='fx')SND.go();else if(k==='pace')SND.pace(true)}else SND.toggle(false)};
+ if(S.snd[k]){if(k==='ui')SND.toggle(true);else if(k==='fx'||k==='sil')SND.go();else if(k==='pace')SND.pace(true)}else SND.toggle(false)};
 $('svol').oninput=e=>{SND.init();SND.vol(+e.target.value/100);e.target.style.setProperty('--v',+e.target.value/100);$('svv').textContent=e.target.value;SND.slide(+e.target.value/100)};
 $('svol').onchange=()=>{store();SND.count(1)};
-$('bclose').onclick=bridgeClose;$('stest').onclick=()=>{SND.init();SND.go()};
+$('bclose').onclick=bridgeClose;$('stest').onclick=$('nosnd').onclick=()=>{SND.init();SND.go()};
 
 addEventListener('keydown',e=>{
  if(V.open||!$('intel').hidden||!$('brg').hidden)return;
@@ -4437,7 +4491,7 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('snd').hidden){sndToggle(false);return}
  if(!P||$('player').hidden||!$('pdone').hidden||!$('pbrief').hidden)return;
  if(e.key===' '){e.preventDefault();pause()}else if(e.key==='ArrowRight')enter(P.i+1);else if(e.key==='ArrowLeft')enter(P.i-1);else if(e.key==='Escape')$('drawer').hidden=true});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){SND.menuStart();if(P&&!P.paused){try{navigator.wakeLock?.request('screen').then(x=>wl=x).catch(()=>{})}catch(e){}}}else SND.menuStop(1)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){MEDIA.on();SND.kick();SND.menuStart();if(P&&!P.paused){try{navigator.wakeLock?.request('screen').then(x=>wl=x).catch(()=>{})}catch(e){}}}else{SND.menuStop(1);MEDIA.rest()}});
 
 const boot=d=>{if(d&&d.lv)S.lv=d.lv;setLang(LANG);$('pviews').innerHTML=chipsHTML();$('iviews').innerHTML=chipsHTML();passBoot();route();liftBoot();runBoot();booted=true;bridge();requestAnimationFrame(figLoop);requestAnimationFrame(vis);
  const b=$('boot'),off=()=>{if(!b.isConnected||b._o)return;b._o=1;if(RM.matches)b.remove();else pxGo(()=>b.remove(),{a:170,b:420,x:innerWidth/2,y:innerHeight/2})};
