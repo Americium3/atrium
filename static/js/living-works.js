@@ -8,7 +8,7 @@
 'use strict';
 var M = window.Motion, D = window.Desk, root = document.documentElement;
 var desk = document.getElementById('signal-desk'), assembly = desk && desk.querySelector('.assembly');
-var niche = document.querySelector('#clock .niche'), hands = niche && niche.querySelector('.dial-hands');
+var niche = null, hands = null;   // clock.js builds them once the page is parsed
 if (!M) return;
 
 function night() { return root.dataset.theme === 'onyx'; }
@@ -108,7 +108,7 @@ function burst(side, n, force) {
   }
 }
 function puff(side) {
-  for (var i = 0; i < 12; i++) {
+  for (var i = 0; i < 16; i++) {
     var m = D.mouth(side, i % 2 === 0);
     puffs.push({ x: m[0] + rnd(-14, 14), y: m[1] + rnd(-8, 8), z: m[2], vx: rnd(-46, 46), vy: rnd(-4, 40), t: 0, life: rnd(0.7, 1.5), r: rnd(9, 20) });
   }
@@ -214,7 +214,7 @@ function drawPuff(p, dt) {
   p.x += p.vx * dt;
   p.y += p.vy * dt;
   var c = D.proj([p.x, p.y, p.z]), r = p.r * (0.7 + 1.9 * Math.sqrt(u));
-  g.globalAlpha = 0.34 * (1 - u) * Math.min(1, u * 8);
+  g.globalAlpha = 0.6 * (1 - u) * Math.min(1, u * 8);
   g.drawImage(DUST, c[0] - r, c[1] - r, r * 2, r * 2);
   return true;
 }
@@ -234,8 +234,8 @@ var fly = M.job(function (dt) {
   g.setTransform(scale, 0, 0, scale, -AIR.x * scale, -AIR.y * scale);
   g.lineCap = g.lineJoin = 'round';
   puffs = puffs.filter(function (p) { return drawPuff(p, s); });
-  g.globalCompositeOperation = 'lighter';
-  if (!dark) g.globalCompositeOperation = 'source-over';
+  // light on light adds up by night; by day the sparks are only pale
+  g.globalCompositeOperation = dark ? 'lighter' : 'source-over';
   arcs = arcs.filter(function (a) { return drawArc(a, s, dark); });
   embers = embers.filter(function (e) { return drawEmber(e, s, dark); });
   g.globalCompositeOperation = 'source-over';
@@ -311,7 +311,7 @@ function openBoard() {
   if (!assembly || !D || !D.marble) return;
   GLOW = glowOf('255,138,44');
   BLUE = glowOf('150,176,255');
-  DUST = glowOf('222,208,182');
+  DUST = glowOf('250,242,226');
   needle = desk.querySelector('.sw-needle');
   layMarble();
   hangAir();
@@ -357,6 +357,8 @@ function star(cls, left, top) {
   stars.push(s);
 }
 function openClock() {
+  niche = document.querySelector('#clock .niche');
+  hands = niche && niche.querySelector('.dial-hands');
   if (!hands) return;
   var bezel = put('lw-bezel', hands);
   put('lw-bezel-arc', bezel);
