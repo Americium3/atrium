@@ -1801,6 +1801,10 @@ colour, then the face beside the name.
 - Three shots, two cuts, and the sound holds its breath before each. The
   sound is made for this film and is heard only where the browser lets a page
   speak before it is touched, which an iPhone never does.
+- It moves, or it is not shown. The hardest picture is drawn twice before the
+  film starts, and the second time is measured. A strong graphics chip then
+  gets every point, a weak one (this PC has one beside its good one) as many
+  as it can keep moving, and where even that crawls the still opening plays.
 - It never costs anyone their workout. A press or a key ends it. If the
   graphics driver needs more than three seconds, or there is no WebGL2, the
   still opening stands in. With reduced motion there is none.
