@@ -10,16 +10,25 @@ model running the task never copies out a number.
 
 The task, step by step (README, "Tau Ceti HIIT"):
 
-1. db_get of `pass/state` with as_file, which leaves the document in a file.
-2. python scripts/tauceti_sync.py <that file>
-   merges it into the hub's log and prints one line of JSON:
+1. db_get of `pass/state` with as_file, which leaves the document in a file
+   among the tool results Claude keeps for this session.
+2. python scripts/tauceti_sync.py
+   finds that file, merges it into the hub's log and prints one line of JSON:
      {"do": "nothing", ...}   both copies were already the same; finished
      {"do": "write", "file_path": ..., "ifVersion": n}
                               the phone's copy lacks something; go to 3
 3. db_write_files: op set, path pass/state, that file_path and ifVersion.
    Refused for its version means the phone wrote in between: start at 1.
-4. python scripts/tauceti_sync.py --written <the same file_path>
+4. python scripts/tauceti_sync.py --written
    records that both copies are now the same.
+
+Neither command names a file. Claude asks its owner before it runs a command,
+and "always allow" covers that command as it was written; with the file's name
+in it, new every run, an unattended run would stop to ask each time. Either
+takes a file after it for use by hand. The task's folder is `state/tauceti`:
+Claude keeps the results under a name made from that folder, and it will not
+save them for a folder whose record there is a link, as the ones above it are
+on the owner's PC.
 
 Both copies are merged, never replaced: what the phone is handed is the union
 of its own log and this PC's, and `ifVersion` stops the write if the phone has
@@ -30,7 +39,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -42,6 +53,8 @@ import tauceti  # noqa: E402
 
 HUB = f"http://127.0.0.1:{os.environ.get('ATRIUM_PORT') or 8769}"
 OUT = ROOT / "state" / "tauceti" / "for-phone.json"
+# Older than this and it is some earlier run's file, not the one just read.
+FRESH_S = 10 * 60
 
 
 class Stop(Exception):
@@ -74,6 +87,30 @@ def document(path: Path) -> tuple[dict, int]:
     return log, version
 
 
+def latest() -> Path:
+    """The document db_get has just saved: the newest fresh file that holds
+    the log, among the results Claude keeps for sessions in OUT's folder, or
+    in the one this runs from (the same, unless a link leads there)."""
+    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    fresh = []
+    for folder in {str(OUT.parent), os.getcwd()}:
+        kept = home / "projects" / re.sub(r"[^A-Za-z0-9]", "-", folder)
+        for path in kept.glob("*/tool-results/*.txt"):
+            try:
+                at = path.stat().st_mtime
+            except OSError:
+                continue
+            if time.time() - at < FRESH_S:
+                fresh.append((at, path))
+    for _, path in sorted(fresh, reverse=True):
+        try:
+            document(path)
+        except Stop:
+            continue
+        return path
+    raise Stop(f"db_get has saved no training log in the last {FRESH_S // 60} minutes for {OUT.parent}")
+
+
 def carry(path: Path) -> dict:
     log, version = document(path)
     both = send("/api/tauceti/state", log)["state"]
@@ -97,12 +134,12 @@ def written(path: Path) -> dict:
 
 def main(args: list[str]) -> int:
     try:
-        if len(args) == 2 and args[0] == "--written":
-            out = written(Path(args[1]))
-        elif len(args) == 1 and not args[0].startswith("-"):
-            out = carry(Path(args[0]))
+        if args[:1] == ["--written"] and len(args) <= 2:
+            out = written(Path(args[1]) if len(args) == 2 else OUT)
+        elif not args or (len(args) == 1 and not args[0].startswith("-")):
+            out = carry(Path(args[0]) if args else latest())
         else:
-            raise Stop("usage: tauceti_sync.py FILE | --written FILE")
+            raise Stop("usage: tauceti_sync.py [FILE] | --written [FILE]")
     except Stop as exc:
         print(json.dumps({"do": "stop", "why": str(exc)}, ensure_ascii=False))
         return 1

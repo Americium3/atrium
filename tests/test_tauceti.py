@@ -6,11 +6,13 @@ and that the page and the hub merge two copies the same way.
 import asyncio
 import json
 import logging
+import os
 import random
 import re
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -294,6 +296,43 @@ def test_the_carrier_hands_the_phone_the_union():
             assert set(book.read()["runs"]) == {"aaaa", "bbbb", "cccc"}
         finally:
             C.send, C.OUT = keep
+
+
+def test_the_carrier_finds_the_file_just_saved():
+    """The task's commands name no file, so that one "always allow" covers
+    every run: the script must pick this run's document and nothing else."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import tauceti_sync as C
+    keep = C.OUT, os.environ.get("CLAUDE_CONFIG_DIR")
+    with tempfile.TemporaryDirectory() as tmp:
+        C.OUT = Path(tmp) / "at_rium" / "state" / "tauceti" / "for-phone.json"
+        os.environ["CLAUDE_CONFIG_DIR"] = tmp
+        name = "".join(c if c.isascii() and c.isalnum() else "-" for c in str(C.OUT.parent))
+
+        def save(session, name_, body, ago_s):
+            path = Path(tmp) / "projects" / name / session / "tool-results" / name_
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8")
+            os.utime(path, (time.time() - ago_s,) * 2)
+            return path
+        log = json.dumps({"data": {"runs": {}}, "version": 3})
+        try:
+            for step in (lambda: None, lambda: save("one", "blob-1.txt", log, 3600)):
+                step()
+                try:
+                    C.latest()
+                except C.Stop:
+                    continue
+                raise AssertionError("took an earlier run's file for this one's")
+            save("two", "blob-2.txt", log, 90)
+            mine = save("two", "blob-3.txt", log, 20)
+            save("two", "blob-4.txt", "some other tool's output", 5)
+            assert C.latest() == mine
+        finally:
+            C.OUT = keep[0]
+            os.environ.pop("CLAUDE_CONFIG_DIR")
+            if keep[1] is not None:
+                os.environ["CLAUDE_CONFIG_DIR"] = keep[1]
 
 
 def test_the_app_goes_by_one_name():
