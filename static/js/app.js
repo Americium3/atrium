@@ -1092,8 +1092,18 @@ function easeWeighty(t) {
   if (t < B1) return 1 + 0.045 * Math.sin(Math.PI * (t - LAND) / (B1 - LAND));
   return 1;
 }
+/* The rest of a throw a hand has carried past half way: no jaws hold the
+   blades, so there is no grip to creep out of. They go on at the speed the
+   hand gave them (`a`, in mean speeds) and land and bounce as above. */
+function easeFlight(t, a) {
+  if (t <= 0) return 0;
+  if (t >= 0.77) return 1;
+  var u = t / 0.5;
+  if (u < 1) return u * u * (3 - 2 * u) + a * (u * u * u - 2 * u * u + u) + 1.5 * (u * u * u - u * u);
+  return 1 + 0.06 * Math.sin(Math.PI * (t - 0.5) / 0.27);
+}
 
-var deskRaf = null;
+var deskRaf = 0;
 /* --drive is written on the movers only, never on :root and not on the
    desk either. Only the lever arm, its hit strip and the two gears read it,
    and an inherited custom property restyles everything under the element
@@ -1116,8 +1126,17 @@ var driveEls = null, rawEls = null;
    the stop, so the throw's overshoot is a bounce, not a blade driven
    through the marble. The needle takes the raw value and swings past. */
 function bounced(v) { return v > 1 ? 2 - v : v < 0 ? -v : v; }
+/* Which jaws hold the blades: they clear the spring leaves at about 14
+   degrees of their 180 and are taken by them again a little further in, so
+   a hand holding the blades on the edge does not chatter. '' is the air. */
+var inJaws = 'salon';
+function jawsAt(b) {
+  var lim = inJaws ? 0.075 : 0.06;
+  return b < lim ? 'salon' : b > 1 - lim ? 'bureau' : '';
+}
 function setDrive(v) {
   driveNow = v;
+  inJaws = jawsAt(bounced(v));
   if (!driveEls && desk) {
     driveEls = Array.prototype.slice.call(desk.querySelectorAll('.sw-drive:not(.sw-raw)'));
     rawEls = Array.prototype.slice.call(desk.querySelectorAll('.sw-raw'));
@@ -1130,6 +1149,23 @@ function setDrive(v) {
   if (window.Desk && window.Desk.drive) window.Desk.drive(bounced(v));
 }
 function getDrive() { return driveNow; }
+/* The blades moved by a throw or a hand. The arc is drawn as they part from
+   the jaws that held them and struck as they meet a pair, wherever the swing
+   began: one turned back in the air has no jaws to leave, and one turned
+   back before it left them has none to land in. */
+function moveBlades(v, to) {
+  var was = inJaws;
+  setDrive(v);
+  if (inJaws === was) return;
+  if (was) {
+    sparkAt(was, false);
+    say('throw', { beat: 'break', to: to || (was === 'salon' ? 'bureau' : 'salon'), at: was });
+  }
+  if (inJaws) {
+    sparkAt(inJaws, true);
+    say('throw', { beat: 'make', to: inJaws, at: inJaws });
+  }
+}
 
 /* Interrupt-safe rAF driver: a re-toggle mid-throw reads the current
    drive as its new start. The break flashes as the blade leaves its jaws
@@ -1143,19 +1179,25 @@ function getDrive() { return driveNow; }
    After a late frame it now carries on from where it was drawn, and the
    swing and the overshoot are always drawn in sixteen frames or more. */
 var driveGen = 0;   // bumped by every throw; a nudge in its way stands down
+var deskCarry = null;   // {v}: a hand gives the blades over, moving at v a second
 function deskDrive(target) {
   if (!desk) return;
   driveGen++;
   cancelAnimationFrame(deskRaf);
+  deskRaf = 0;
+  var carry = deskCarry;
+  deskCarry = null;
   // Hidden pages never fire rAF — land the mechanism instantly.
   if (root.dataset.motion === 'reduced' ||
       document.visibilityState === 'hidden') { setDrive(target); return; }
-  var from = getDrive(), last = performance.now(), run = 0, DUR = 520;
-  var STEP = DUR / 16;
-  var broke = false, made = false, seated = false;
-  say('throw', { beat: 'pull', to: target === 1 ? 'bureau' : 'salon' });
-  var fromSide = from < 0.5 ? 'salon' : 'bureau', toSide = target === 1 ? 'bureau' : 'salon';
+  var from = getDrive(), last = performance.now(), run = 0;
+  var fly = carry && !inJaws, DUR = fly ? 400 : 520, STEP = 520 / 16;
+  var slope = fly ? Math.max(0.4, Math.min(2.6, carry.v * 0.5 * DUR / 1000 / Math.max(0.1, Math.abs(target - from)))) : 0;
+  var seated = false, toSide = target === 1 ? 'bureau' : 'salon';
+  // a pull by hand was announced as it began
+  if (!carry) say('throw', { beat: 'pull', to: toSide });
   var frame = function (now) {
+    deskRaf = 0;
     // The Motion preference can flip (or the tab hide) mid-throw — land it.
     if (root.dataset.motion === 'reduced' ||
         document.visibilityState === 'hidden') { setDrive(target); return; }
@@ -1165,23 +1207,7 @@ function deskDrive(target) {
     run += Math.max(0, Math.min(STEP, now - last));
     last = Math.max(last, now);
     var t = Math.min(1, run / DUR);
-    var p = from + (target - from) * easeWeighty(t);
-    setDrive(t === 1 ? target : p);
-    // how far the blades stand off the jaws they left, and off the ones
-    // they are going to: they clear the spring leaves at about 14 degrees
-    // of their 180, and the arc is drawn as they part and struck as they
-    // meet
-    var b = bounced(p), off = fromSide === 'salon' ? b : 1 - b, near = toSide === 'bureau' ? 1 - b : b;
-    if (!broke && fromSide !== toSide && off > 0.075) {
-      broke = true;
-      sparkAt(fromSide, false);
-      say('throw', { beat: 'break', to: toSide, at: fromSide });
-    }
-    if (!made && broke && near < 0.075) {
-      made = true;
-      sparkAt(toSide, true);
-      say('throw', { beat: 'make', to: toSide, at: toSide });
-    }
+    moveBlades(t === 1 ? target : from + (target - from) * (fly ? easeFlight(t, slope) : easeWeighty(t)), toSide);
     // the blades fall back in after the bounce, and stay
     if (!seated && t >= 0.77) { seated = true; say('throw', { beat: 'seat', to: toSide, at: toSide }); }
     if (t < 1) deskRaf = requestAnimationFrame(frame);
@@ -3995,30 +4021,104 @@ deskCore.addEventListener('click', function (e) {
 /* The arm leans toward the other throw while it is held (atrium.css), which
    asks for a pull, and a pull used to do nothing: released anywhere off the
    arm, its click landed on the console's box or the floor (PT-20). The arm
-   now keeps the pointer it was pressed with, and a release carried a few
-   pixels toward the other throw throws it; one carried the other way pushes
-   against the stop and does nothing. A release that barely moved is left to
-   the click. */
+   keeps the pointer it was pressed with, and the blades follow the hand on a
+   spring: the jaws hold them for the first few pixels, then let go; carried
+   past half way they are over the top and throw themselves, still under the
+   hand; let go short of it they fall back into the jaws they came from. A
+   quick tug a few pixels toward the other throw is a throw too, as it was
+   before the blades followed. One carried the other way pushes against the
+   stop and does nothing. A release that barely moved is left to the click.
+   Where nothing may move (reduced motion, the Ledger up) any pull throws. */
 var ARM_PULL = 6;   // px of travel that makes a press a pull
-var armPulled = 0, armPress = null;
+var ARM_TUG = 300;  // ms: a pull let go sooner than this is a tug
+var ARM_GRIP = 0.14, ARM_GIVE = 0.045;   // of the swing: where the jaws let go, and what they give before
+var armPulled = 0, armPress = null, armDrag = null;
 var hitArm = $('#lever .hit-arm');
+var followArm = window.Motion.job(function (dt) {
+  var d = armDrag;
+  if (!d || d.gen !== driveGen) { armDrag = null; return false; }   // a throw took the blades
+  var s = d.spring;
+  if (!d.held) { s.k = 260; s.c = 18; s.to = d.seat; }
+  moveBlades(s.step(dt));
+  if (!inJaws) d.out = true;
+  if (d.held && Math.abs(s.x - d.seat) > 0.5) {
+    d.held = false;
+    d.press.thrown = true;
+    d.seat = 1 - d.seat;
+    armThrow(d.seat === 1 ? 'bureau' : 'salon', Math.abs(s.v));
+    return true;
+  }
+  if (d.held || !s.still(0.002)) return true;
+  armDrag = null;
+  setDrive(d.seat);
+  if (d.out) say('throw', { beat: 'seat', to: inJaws, at: inJaws });
+  return false;
+});
+function armThrow(want, v) {
+  if ((wingPending || root.dataset.wing) === want) return;
+  deskCarry = armDrag ? { v: v } : null;
+  setWing(want);
+  deskCarry = null;   // a throw queued behind a theme change starts from the jaws
+}
+/* The handle's end goes round the pin, so where the hand stands across the
+   board is the cosine of the blades' angle. */
+function armFollow(e) {
+  var p = armPress, dx = e.clientX - p.x, dt = e.timeStamp - p.at;
+  if (dt > 0) p.vx += ((e.clientX - p.last) / dt - p.vx) * Math.min(1, dt / 40);
+  p.last = e.clientX;
+  p.at = e.timeStamp;
+  if (p.thrown) return;
+  if (!armDrag) {
+    if (Math.abs(dx) < 2 || !inJaws || deskRaf || !window.Motion.awake()) return;
+    driveGen++;   // the nudge stands down
+    armDrag = { gen: driveGen, seat: inJaws === 'bureau' ? 1 : 0, held: true, out: false, said: false,
+                press: p, spring: new window.Motion.Spring(420, 34, getDrive()) };
+    followArm();
+  }
+  var d = armDrag;
+  if (!d.said && Math.abs(dx) >= ARM_PULL && dx > 0 === (d.seat === 0)) {
+    d.said = true;
+    say('throw', { beat: 'pull', to: d.seat ? 'salon' : 'bureau' });
+  }
+  var u = Math.abs(Math.acos(Math.max(-1, Math.min(1, (p.hinge - e.clientX) / p.reach))) / Math.PI - d.seat);
+  if (u < ARM_GRIP) u = ARM_GIVE * Math.pow(u / ARM_GRIP, 1.5);
+  d.spring.to = d.seat ? 1 - u : u;
+}
 if (hitArm) {
   hitArm.addEventListener('pointerdown', function (e) {
     if (e.button !== 0) return;
-    armPress = { id: e.pointerId, x: e.clientX };
+    var box = lever.getBoundingClientRect(), hinge = box.left + box.width / 2;
+    armPress = { id: e.pointerId, x: e.clientX, t: e.timeStamp, last: e.clientX, at: e.timeStamp, vx: 0,
+                 hinge: hinge, reach: Math.max(40, Math.abs(e.clientX - hinge)), thrown: false };
     try { hitArm.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
   });
+  hitArm.addEventListener('pointermove', function (e) {
+    if (armPress && armPress.id === e.pointerId) armFollow(e);
+  }, { passive: true });
   hitArm.addEventListener('pointerup', function (e) {
     if (!armPress || armPress.id !== e.pointerId) return;
-    var dx = e.clientX - armPress.x;
+    var p = armPress, dx = e.clientX - p.x, d = armDrag;
     armPress = null;
+    if (d) d.held = false;
+    if (p.thrown) { armPulled = e.timeStamp; return; }
     if (Math.abs(dx) < ARM_PULL) return;
     armPulled = e.timeStamp;
+    // Following the hand, only a tug or a fling throws from short of half way.
+    var flung = e.timeStamp - p.at < 60 && Math.abs(p.vx) > 0.35 && p.vx > 0 === dx > 0;
+    if (d && e.timeStamp - p.t > ARM_TUG && !flung) return;
     // The Salon's throw is on the left and the Bureau's on the right.
-    var want = dx > 0 ? 'bureau' : 'salon';
-    if ((wingPending || root.dataset.wing) !== want) setWing(want);
+    armThrow(dx > 0 ? 'bureau' : 'salon', d ? Math.abs(d.spring.v) : 0);
   });
-  hitArm.addEventListener('pointercancel', function () { armPress = null; });
+  hitArm.addEventListener('pointercancel', function () {
+    armPress = null;
+    if (armDrag) armDrag.held = false;
+  });
+  window.addEventListener('atrium:motionchange', function () {
+    if (!armDrag || window.Motion.full()) return;
+    var seat = armDrag.seat;
+    armDrag = null;
+    setDrive(seat);
+  });
 }
 
 /* The desk is fixed to the foot of the screen, but the stage's baseline
