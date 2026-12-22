@@ -733,8 +733,9 @@ html[data-boot="suppressed"] #signal-desk {
 /* The swing: the moving parts drawn at each of 49 angles, the one nearest
    the blades' angle shown and turned the rest of the way (desk.js). Each
    sheet of it is its own layer, so a frame of the throw repaints it and
-   nothing under it, and they lie outside .desk-fx, which the Bureau re-leafs: none of it reads the leaf,
-   and a flip would restyle every pose for nothing. */
+   nothing under it, and they lie outside .desk-fx, which the Bureau
+   re-leafs: none of it reads the leaf, and a flip would restyle every pose
+   for nothing. */
 .sw-poses { will-change: transform; }
 /* The needle turns in the dial's own plane, which the eye sees shortened
    by --sw-mk: stretch it back, turn it, shorten it again. It falls to zero
