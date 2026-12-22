@@ -1,5 +1,5 @@
 # ear.py FILE... : what each sound resembles (YAMNet), and its embedding for distances
-# Needs yamnet.tflite and yamnet_class_map.csv in the folder named by SOUND_EAR (see NOTES.md).
+# Needs yamnet.tflite and yamnet_class_map.csv (Google's YAMNet) in the folder named by SOUND_EAR, and the package ai-edge-litert.
 import sys,os,csv,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import yard
