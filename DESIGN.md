@@ -1832,7 +1832,9 @@ Anime Autopilot (`127.0.0.1:8767`, GET-only, server-side, no CORS.
   is episode 1's slot, so for each show Autopilot still calls `airing` it is
   walked forward a week at a time to the first broadcast on or after local
   midnight, as Autopilot's own panel does, and the show counts when that
-  lands on today. A premiere still ahead counts on its own day.
+  lands on today. A premiere still ahead counts on its own day. The shows are
+  kept and counted again every 60 s, so the figure follows the date while the
+  overview cannot be read, and a failed read is logged once per outage.
 - Daemon health is a **Ledger line**, not just the lamp's hover title:
   `autopilot.stalled` (`since`, `hours`) or `autopilot.qb_down`, with the
   stall winning when both are true, because a daemon that is not running is not
