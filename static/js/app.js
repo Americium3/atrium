@@ -149,8 +149,7 @@ var STR = {
     replay: 'REPLAY ENTRANCE',
     replayDesc: 'Reloads the hall to play it once more',
     ariaBells: 'Call bells',
-    'bell.updates': '{n} {n|UPDATE|UPDATES}', 'bell.orders': '{n} {n|ORDER|ORDERS}',
-    'bell.send': '{n} TO SEND', 'bell.news': '{n} NEW',
+    'bell.orders': '{n} {n|ORDER|ORDERS}', 'bell.news': '{n} NEW',
     bellQuiet: 'Nothing waiting', bellDark: 'DARK', bellDarkMore: 'Press to see how to light it',
     allDarkSign: 'NO SERVICE IS LIT',
     ariaLever: 'Bureau wing',
@@ -314,8 +313,7 @@ var STR = {
     replay: '重播入场动画',
     replayDesc: '重新载入大厅，再演一遍',
     ariaBells: '唤铃',
-    'bell.updates': '{n} 项更新', 'bell.orders': '{n} 笔待审',
-    'bell.send': '{n} 封待发', 'bell.news': '{n} 条新讯',
+    'bell.orders': '{n} 笔待审', 'bell.news': '{n} 条新讯',
     bellQuiet: '没有等待处理的事', bellDark: '未点亮', bellDarkMore: '按下查看如何点亮',
     allDarkSign: '全部熄灯',
     ariaLever: '事务翼',
@@ -5116,9 +5114,7 @@ function callOf(svc) {
   if (st.state === 'dark') return { state: 'dark', call: t('bellDark'), leaf: t('bellDarkMore') };
   var news = feed.filter(function (d) { return d.origin === svc.id && isNew(d); });
   var n = 0, key = '';
-  if (svc.id === 'groundstation') { n = s.pending; key = 'bell.updates'; }
-  else if (svc.id === 'bourse') { n = s.orders; key = 'bell.orders'; }
-  else if (svc.id === 'outreach') { n = Math.min(s.ready || 0, s.target || 20) - (s.invited || 0); key = 'bell.send'; }
+  if (svc.id === 'bourse') { n = s.orders; key = 'bell.orders'; }
   var head = news.length ? headline(news[0]) : null;
   var last = head ? head.head + (head.detail ? ' \u00b7 ' + head.detail : '') : '';
   if (n > 0) return { state: 'calling', n: n, call: t(key, { n: n }), leaf: last || statText(svc), url: svc.url, news: news };
@@ -5138,7 +5134,7 @@ function renderBells() {
   if (sig !== bellsHung) {
     bellsHung = sig;
     var look = window.Palace.identities(slots());
-    window.Bells.hang(services, function (svc) { return look[svc.id] && look[svc.id].glass; })
+    window.Bells.hang(services.filter(function (svc) { return svc.bell; }), function (svc) { return look[svc.id] && look[svc.id].glass; })
       .forEach(wireBell);
     buildAisles();
   }

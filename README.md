@@ -147,15 +147,14 @@ it.
 
 ### The call bells
 
-A brass bell hangs from the canopy for every service, the Salon's on the left
-and the Bureau's on the right, whichever wing is lit. A quiet bell is brass
-and a name. When something is waiting in a service (updates pending, orders
-to review, letters to send, or dispatches you haven't read) its bell lights,
-sways, and carries the count on its plate; when something new arrives it
-rings once. Rest on a bell and a paper leaf drops with the newest thing
-waiting. Press it and that opens in the service's own tab. A service that is
-down has a dark bell, and pressing it takes you to its arch and the card that
-says how to start it.
+Three brass bells hang from the canopy, whichever wing is lit: Anime
+Autopilot, the Press Room and Bourse. A quiet bell is brass and a name. When
+something is waiting in its service (orders to review, or dispatches you
+haven't read) the bell lights, sways, and carries the count on its plate;
+when something new arrives it rings once. Rest on a bell and a paper leaf
+drops with the newest thing waiting. Press it and that opens in the service's
+own tab. A service that is down has a dark bell, and pressing it takes you to
+its arch and the card that says how to start it.
 
 ### The signal desk
 
@@ -501,8 +500,8 @@ python tests/test_web_assets.py   # scripts parse; every id, file and texture ex
 ## Adding a future web UI
 
 Add one entry to `SERVICES` in `server.py` (id, name, short, wing, url,
-addr, sigil, desc_key, launch_hint, order). `short` is the name engraved on
-the plate of its call bell. The gate renders immediately with the
+addr, sigil, desc_key, launch_hint, order). Add `"bell": True` to hang a call
+bell for it; `short` is the name on the bell's plate. The gate renders immediately with the
 fallback sigil and a status lamp, and a hall already open picks it up on
 its next poll once the hub has restarted. A service taken out of
 `SERVICES` leaves the open hall the same way. Then:
