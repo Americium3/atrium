@@ -51,6 +51,7 @@ var STR = {
     'desc.pressroom': 'The world overnight, set in type by morning.',
     'desc.arsenal': 'A workbench of small utility tools for games.',
     'desc.bourse': 'The morning market brief, ranked and ready.',
+    'desc.tauceti': 'Short, hard runs at home, one for every day.',
     'desc.fallback': 'A newly registered hall.',
     'desc.vacant': 'Held for the next hall.',
     'stat.airing': '{n} AIRING TODAY', 'stat.watching': '{n} WATCHING',
@@ -59,11 +60,17 @@ var STR = {
     'stat.stories': '{n} {n|STORY|STORIES}\u00a0· {m} {m|SECTION|SECTIONS}',
     'stat.tools': '{n} {n|TOOL|TOOLS} ON THE RACK',
     'stat.orders_await': '{n} {n|ORDER AWAITS|ORDERS AWAIT} REVIEW', 'stat.brief_of': 'BRIEF OF {date}',
+    'stat.run_due': 'TODAY: {run}', 'stat.run_done': 'DONE\u00a0· {n} IN A ROW',
+    /* The sessions of Tau Ceti HIIT, by the page's own ids. */
+    'run.tabata': 'Tabata Gauntlet', 'run.arms': 'Arm Strength', 'run.lower': 'Lower Burn',
+    'run.chest': 'Chest Strength', 'run.metcon': 'Full-Body Metcon', 'run.back': 'Back Strength',
+    'run.core': 'Core Conditioning',
     'note.qb_down': 'qBittorrent unreachable, downloads paused',
     'note.daemon_stale': 'Sync daemon looks stalled',
     'note.fallback': 'Reading state files directly (server down)',
     'note.digest_stale': 'This edition is more than a day old',
     'note.slow': 'Running, but slow to answer',
+    'note.phone_late': 'Phone sync has stopped: open the Claude app',
     'k.anime.premiere': 'Premiered',
     'k.anime.premiere.promoted': 'Premiered and auto-subscribed',
     'k.anime.completed': 'Finished, all {eps} episodes watched',
@@ -150,6 +157,7 @@ var STR = {
     replayDesc: 'Reloads the hall to play it once more',
     ariaBells: 'Call bells',
     'bell.orders': '{n} {n|ORDER|ORDERS}', 'bell.news': '{n} NEW',
+    'bell.run': 'TRAIN TODAY', 'bell.run_now': 'TIME TO TRAIN',
     bellQuiet: 'Nothing waiting', bellDark: 'DARK', bellDarkMore: 'Press to see how to light it',
     allDarkSign: 'NO SERVICE IS LIT',
     ariaLever: 'Bureau wing',
@@ -214,6 +222,7 @@ var STR = {
     'desc.pressroom': '昨夜的\u200b世界，\u200b天亮前\u200b已排版\u200b付印。',
     'desc.arsenal': '一张\u200b游戏\u200b实用\u200b小工具的\u200b工作台。',
     'desc.bourse': '每日\u200b行情\u200b简报，\u200b排好\u200b名次\u200b候审。',
+    'desc.tauceti': '居家\u200b短时\u200b高强度\u200b训练，\u200b一天\u200b一场。',
     'desc.fallback': '新登记的\u200b厅室。',
     'desc.vacant': '留给\u200b下一间厅。',
     'stat.airing': '今日 {n} 部放送', 'stat.watching': '在看 {n} 部',
@@ -222,11 +231,16 @@ var STR = {
     'stat.stories': '{n} 条\u00a0· {m} 栏',
     'stat.tools': '架上 {n} 件工具',
     'stat.orders_await': '{n} 条指令候审', 'stat.brief_of': '{date}简报',
+    'stat.run_due': '今日：{run}', 'stat.run_done': '今日已练\u00a0· 连续 {n} 天',
+    'run.tabata': 'TABATA 试炼', 'run.arms': '手臂力量', 'run.lower': '下肢燃烧',
+    'run.chest': '胸部力量', 'run.metcon': '全身代谢', 'run.back': '背部力量',
+    'run.core': '核心强化',
     'note.qb_down': 'qBittorrent 不可达，下载已暂停',
     'note.daemon_stale': '同步守护进程疑似停摆',
     'note.fallback': '服务器离线，正在直读状态文件',
     'note.digest_stale': '这一期晨报已超过一天未更新',
     'note.slow': '仍在运行，只是应答迟缓',
+    'note.phone_late': '手机同步已停：请打开 Claude 应用',
     'k.anime.premiere': '开播',
     'k.anime.premiere.promoted': '开播，已自动订阅',
     'k.anime.completed': '完结，全 {eps} 话看完',
@@ -314,6 +328,7 @@ var STR = {
     replayDesc: '重新载入大厅，再演一遍',
     ariaBells: '唤铃',
     'bell.orders': '{n} 笔待审', 'bell.news': '{n} 条新讯',
+    'bell.run': '今日待练', 'bell.run_now': '该训练了',
     bellQuiet: '没有等待处理的事', bellDark: '未点亮', bellDarkMore: '按下查看如何点亮',
     allDarkSign: '全部熄灯',
     ariaLever: '事务翼',
@@ -389,7 +404,7 @@ var chipFilter = 'all';   // session-only, resets to ALL on every load (R11)
 /* Ledger drawer state */
 var ledgerOpening = false;    // true only during openLedger() render pass
 var cascadeIndex = 0;         // counter for --ci stamps in cascading pass
-var KNOWN_SIGILS = { autopilot: 1, groundstation: 1, outreach: 1, pressroom: 1, arsenal: 1, bourse: 1 };
+var KNOWN_SIGILS = { autopilot: 1, groundstation: 1, outreach: 1, pressroom: 1, arsenal: 1, bourse: 1, tauceti: 1 };
 /* The house curtain is the mark's own cloth: icons/gen.py HUE writes each
    dye into palace-gates.css keyed on the service id, so a gate with a mark
    hangs its own id. A service with no mark hangs the house claret, and the
@@ -4282,6 +4297,9 @@ function statText(svc) {
     if (s.orders > 0) return t('stat.orders_await', { n: s.orders });
     // The same day the Ledger prints ("Sep 21"), not the wire's ISO date.
     if (s.date) return t('stat.brief_of', { date: briefDay(s.date) || s.date });
+  } else if (svc.id === 'tauceti') {
+    if (s.call > 0) return t('stat.run_due', { run: runName(s.plan) });
+    if (s.call === 0) return t('stat.run_done', { n: s.streak });
   } else if (svc.id === 'outreach') {
     var parts = [];
     if (s.total > 0) parts.push(t('stat.queue', { done: s.ready || 0, total: s.total }));
@@ -4292,6 +4310,16 @@ function statText(svc) {
     return parts.join('\u00a0· ');
   }
   return '';
+}
+
+/* A session of Tau Ceti HIIT by name. An id this page has not heard of (a
+   session added while this tab sat open) is not lettered as an id. */
+function runName(id) {
+  return STR.en['run.' + id] !== undefined ? t('run.' + id) : svcName('tauceti');
+}
+function svcName(id) {
+  var svc = services.filter(function (s) { return s.id === id; })[0];
+  return svc ? svc.name : '';
 }
 
 function applyStats() {
@@ -5115,6 +5143,9 @@ function callOf(svc) {
   var news = feed.filter(function (d) { return d.origin === svc.id && isNew(d); });
   var n = 0, key = '';
   if (svc.id === 'bourse') { n = s.orders; key = 'bell.orders'; }
+  // Today's session, until it is in: 1 from midnight, 2 from the hour the
+  // owner usually trains, so the bell rings once more when it is time.
+  if (svc.id === 'tauceti') { n = s.call; key = n > 1 ? 'bell.run_now' : 'bell.run'; }
   var head = news.length ? headline(news[0]) : null;
   var last = head ? head.head + (head.detail ? ' \u00b7 ' + head.detail : '') : '';
   if (n > 0) return { state: 'calling', n: n, call: t(key, { n: n }), leaf: last || statText(svc), url: svc.url, news: news };

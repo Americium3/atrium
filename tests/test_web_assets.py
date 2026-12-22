@@ -394,7 +394,7 @@ def test_every_velvet_is_its_marks_colour_family():
     stylesheets give that gate's cloth."""
     marks, velvets = _page_marks(), _shipped_velvets()
     apps = [k for k in marks if not k.endswith("-s") and k != "atrium"]
-    assert len(apps) == 6, f"expected the six marks in the page, found {apps}"
+    assert len(apps) == 7, f"expected the seven marks in the page, found {apps}"
     bad = []
     for app in apps:
         for cut in (app, app + "-s"):
@@ -764,13 +764,13 @@ def test_no_needle_is_turned_as_an_svg():
 
 def test_every_service_has_a_short_name_for_its_bell():
     """`short` is engraved on the bell's plate; without one the plate is
-    blank or falls back to a name too long for it. The owner keeps three
-    bells (2026-12-22): these three, and nobody else's."""
+    blank or falls back to a name too long for it. The owner keeps four
+    bells (2026-12-22): these four, and nobody else's."""
     sys.path.insert(0, str(ROOT))
     import server
     for svc in server.SERVICES:
         assert svc.get("short"), svc["id"]
-    assert [s["id"] for s in server.SERVICES if s.get("bell")] == ["autopilot", "pressroom", "bourse"]
+    assert [s["id"] for s in server.SERVICES if s.get("bell")] == ["autopilot", "pressroom", "bourse", "tauceti"]
 
 
 def test_only_velvetfor_chooses_a_cloth():

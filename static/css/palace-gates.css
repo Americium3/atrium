@@ -650,6 +650,7 @@ html[lang="zh"] .g-lamp { letter-spacing: 0.2em; }
 :root[data-theme="onyx"] .gate[data-velvet="pressroom"] { --velvet: #24754b; }  /* emerald */
 :root[data-theme="onyx"] .gate[data-velvet="arsenal"] { --velvet: #63696e; }  /* gunmetal */
 :root[data-theme="onyx"] .gate[data-velvet="bourse"] { --velvet: #73662b; }  /* olive gold */
+:root[data-theme="onyx"] .gate[data-velvet="tauceti"] { --velvet: #596d13; }  /* chartreuse */
 :root[data-theme="onyx"] .gate[data-velvet="house"] { --velvet: #c22b3b; }  /* claret */
 :root[data-theme="ivory"] .gate[data-velvet="autopilot"] { --velvet: #9c4660; }  /* mulberry */
 :root[data-theme="ivory"] .gate[data-velvet="groundstation"] { --velvet: #9f6322; }  /* cognac */
@@ -657,6 +658,7 @@ html[lang="zh"] .g-lamp { letter-spacing: 0.2em; }
 :root[data-theme="ivory"] .gate[data-velvet="pressroom"] { --velvet: #37905f; }  /* emerald */
 :root[data-theme="ivory"] .gate[data-velvet="arsenal"] { --velvet: #858f9b; }  /* gunmetal */
 :root[data-theme="ivory"] .gate[data-velvet="bourse"] { --velvet: #9b8848; }  /* olive gold */
+:root[data-theme="ivory"] .gate[data-velvet="tauceti"] { --velvet: #7f9430; }  /* chartreuse */
 :root[data-theme="ivory"] .gate[data-velvet="house"] { --velvet: #c83a4a; }  /* claret */
 /* END generated velvets */
 /* The fold map is shaded as velvet: the crests' cores dark where the pile

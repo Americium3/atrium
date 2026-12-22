@@ -11,6 +11,7 @@ Atrium serves `http://127.0.0.1:8769` and currently fronts:
 | Anime Autopilot | Salon (play) | `127.0.0.1:8767` · anime RSS automation panel |
 | Ground Station | Salon (play) | `127.0.0.1:8768` · Paradox workshop mod tracker |
 | Arsenal | Salon (play) | `127.0.0.1:8770` · game utility tool bench |
+| Tau Ceti HIIT | Salon (play) | `127.0.0.1:8769/tauceti/` · home interval training, served by Atrium itself |
 | Outreach Desk | Bureau (work) | `127.0.0.1:8802` · LinkedIn outreach console |
 | The Press Room | Bureau (work) | `127.0.0.1:8765` · overnight news digest |
 | Bourse | Bureau (work) | `127.0.0.1:8771` · personal market briefing desk |
@@ -147,14 +148,16 @@ it.
 
 ### The call bells
 
-Three brass bells hang from the canopy, whichever wing is lit: Anime
-Autopilot, the Press Room and Bourse. A quiet bell is brass and a name. When
+Four brass bells hang from the canopy, whichever wing is lit: Anime
+Autopilot, Tau Ceti HIIT, the Press Room and Bourse. A quiet bell is brass and a name. When
 something is waiting in its service (orders to review, or dispatches you
 haven't read) the bell lights, sways, and carries the count on its plate;
 when something new arrives it rings once. Rest on a bell and a paper leaf
 drops with the newest thing waiting. Press it and that opens in the service's
 own tab. A service that is down has a dark bell, and pressing it takes you to
-its arch and the card that says how to start it.
+its arch and the card that says how to start it. Tau Ceti's bell says TRAIN
+TODAY from midnight until a session is in, and rings again with TIME TO TRAIN
+at the hour you usually start.
 
 ### The signal desk
 
@@ -278,8 +281,9 @@ state/               runtime state (seq cursors, almanac override), gitignored
 
 Everything is read-only against the aggregated services. The hub only ever
 issues idempotent GETs and never mutates their state. The forecast is the
-one call that leaves this machine at all, and it carries a pair of
-coordinates and nothing else. All feed timestamps
+one call the hub makes that leaves this machine at all, and it carries a pair
+of coordinates and nothing else. The one thing the hub writes for a reader is
+Tau Ceti HIIT's training log, on this disk (see below). All feed timestamps
 are epoch milliseconds; dispatch ids are deterministic, so re-polls and hub
 restarts never duplicate or re-animate entries. Sources degrade
 independently: a service that refuses the connection turns its gate DARK
@@ -332,6 +336,47 @@ Adapter notes:
   keeps its file and its own `generated_at`, which means the line can be
   recomputed at any hour and still lands on the morning it was published
   rather than the moment the hall noticed.
+
+### Tau Ceti HIIT
+
+The one app with no server of its own. The hub serves its page at
+`/tauceti/` and keeps its training log (`tauceti.py`), so it is up whenever
+the hall is.
+
+The same page lives in two homes: here, and as the owner's private Claude
+artifact, which is what a phone uses. `static/tauceti/index.html` is the
+source of both; `HOME` near the top of its script says which home it is in.
+After changing it, publish the file to the artifact as well, under the same
+link, or the two drift apart.
+
+Each home keeps a whole copy of the log, and copies are only ever merged:
+sessions, opened caches and feats are unions, a counter keeps its larger
+value, and what is worn comes from the side that changed last. The rules are
+the page's `psClean` and `psMerge`, ported in `tauceti.py`, and
+`tests/test_tauceti.py` runs both over the same logs. No route replaces the
+log or takes anything out of it.
+
+- `state/tauceti/state.json` is the log. Each day's first state is kept in
+  `state/tauceti/backup/` for 60 days, and a log that does not parse is set
+  aside and the newest backup read.
+- The page keeps a copy in the browser too, so a hub that is down costs
+  nothing: it merges when the hub is back.
+- The saved keys in the browser (`qhiit.*`) carry the app's first name, Quiet
+  HIIT. Renaming them would orphan what a browser already holds.
+- Its typefaces come from Google Fonts, as in the artifact, so this page
+  (never the hall) asks the internet for them, and falls back to the system's
+  without it.
+
+The hub cannot reach the artifact: it is private to the owner's Claude
+account, and no key to that account is kept in Atrium. A scheduled task in
+the Claude desktop app on this PC, already signed in, carries the copies
+across every hour. It reads the artifact's document into a file, runs
+`scripts/tauceti_sync.py` on it (which merges it into the hub's log), writes
+the union back only if the phone's copy lacked something, and tells the hub
+when the copies last met. The script's docstring has the steps. The task runs
+only while that app is open and the PC awake. When it is not, each home goes
+on recording and the next run brings both together. If no run has reported
+for 12 hours, the arch and the app's Settings say so.
 
 ### Surviving a restart
 
@@ -495,6 +540,7 @@ Tests, all three of which must stay green:
 python tests/test_feed.py         # adapters, dispatch ids, the Outreach privacy rule
 python tests/test_almanac.py      # the forecast, its cache and the place override
 python tests/test_web_assets.py   # scripts parse; every id, file and texture exists
+python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the phone sync
 ```
 
 ## Adding a future web UI
@@ -531,7 +577,7 @@ the full cut) and for a future favicon.
 `HUE` holds each app's enamel beside the dye of the velvet its gate hangs
 (per theme) and the ink its day card is printed in, so the house follows
 the mark. The fanlight's glass is still picked by the gate's hash. DESIGN.md, "App marks (v7)",
-describes the six.
+describes the seven.
 
 A plain run writes only this repository: the generated block of marks in
 `static/index.html` and the generated velvet rules in
