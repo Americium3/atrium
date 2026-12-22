@@ -233,21 +233,50 @@ function lamps(h) {
   out.push(h.el.querySelector('.fg-lit'));
   return out;
 }
+/* The lamps burn low by law, too low for a dip in them to be seen from a
+   chair, so the chase is a second light: each cove's own arc drawn again
+   brighter, between the portal and the face, put in for the one run. */
+function surge(h, wait, gap, len) {
+  var ns = 'http://www.w3.org/2000/svg', box = document.createElementNS(ns, 'svg'), a = null;
+  if (!M.full()) return;
+  if (h.arcs) h.arcs.remove();
+  h.arcs = box;
+  box.setAttribute('class', 'gl-arcs fx');
+  box.setAttribute('viewBox', '0 0 300 570');
+  box.setAttribute('aria-hidden', 'true');
+  [].forEach.call(h.el.querySelectorAll('.lit.cove'), function (c) {
+    var g = c.cloneNode(true);
+    g.setAttribute('class', 'gl-arc');
+    box.appendChild(g);
+  });
+  h.shell.insertBefore(box, h.face);
+  [].forEach.call(box.children, function (g, i) {
+    a = M.play(g, [
+      { opacity: 0, easing: 'cubic-bezier(.2,.7,.3,1)' },
+      { opacity: 1, offset: 0.26, easing: 'cubic-bezier(.4,0,.6,1)' },
+      { opacity: 0 }
+    ], { duration: len, delay: wait + i * gap, fill: 'both' });
+  });
+  // The innermost is lit last, so it takes the drawing down with it.
+  if (a) a.onfinish = a.oncancel = function () { box.remove(); };
+  else box.remove();
+}
 function chase(h) {
   var now = performance.now();
   if (h.chased && now - h.chased < 1100) return;
   h.chased = now;
   if (!lamplit(h)) { sheen(h, 0); return; }
-  lamps(h).forEach(function (n, i) {
-    M.play(n, [{ opacity: 1 }, { opacity: 0.22, offset: 0.3 }, { opacity: 1 }],
-      { duration: 520, delay: i * 90, easing: 'ease-in-out' });
-  });
+  var n = h.el.querySelectorAll('.lit.cove').length;
+  surge(h, 0, 120, 500);
+  M.play(h.el.querySelector('.fg-lit'), [{ opacity: 1 }, { opacity: 0.6, offset: 0.35 }, { opacity: 1 }],
+    { duration: 620, delay: n * 60, easing: 'ease-in-out' });
 }
 /* Every arc struck in turn out of the dark, ending where the stylesheet's
    own fade (atrium.css, .lit) ends, so the handover shows nothing. */
 function strike(h, wait) {
   if (!lamplit(h)) { sheen(h, wait); return; }
   var end = (parseFloat(h.el.style.getPropertyValue('--slot-delay')) || 0) + 1180;
+  surge(h, wait, 130, 760);
   lamps(h).forEach(function (n, i) {
     var from = wait + i * 120, len = Math.max(420, end - from), up = 240 / len;
     M.play(n, [
@@ -261,6 +290,7 @@ function strike(h, wait) {
 }
 function fire(h) {
   if (!lamplit(h)) { sheen(h, 0); return; }
+  surge(h, 90, 65, 520);
   lamps(h).forEach(function (n, i) {
     M.play(n, [
       { opacity: 0.1, easing: 'ease-in' },

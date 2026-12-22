@@ -40,8 +40,7 @@
   transition: transform 0.4s cubic-bezier(0.25, 1.5, 0.45, 1);
 }
 /* The other houses go down while one is up: a shade cut to the portal's own
-   outline. The name and the lamp stand over it (they have their own z) and
-   stay lit. */
+   outline, over the whole face, for as long as the open one holds. */
 .g-veil {
   display: block;
   position: absolute; inset: 0;
@@ -56,11 +55,21 @@
 #gates.gl-dim .gate:not(.opening) .g-veil { opacity: 0.55; transition-duration: 0.28s; }
 :root[data-theme="ivory"] #gates.gl-dim .gate:not(.opening) .g-veil { opacity: 0.34; }
 
+/* A chase down the cove lamps by night: the light each trough throws over
+   its own band, clipped to it, for as long as the run takes. */
+.gl-arcs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gl-arc { opacity: 0; will-change: opacity; }
+.gl-arc path { fill: none; stroke: #ffd596; }
+.gl-arc .cv1 { stroke-width: 2; stroke: #fff0cf; opacity: 0.95; }
+.gl-arc .cv2 { stroke-width: 7; opacity: 0.42; }
+.gl-arc .cv3 { stroke-width: 18; opacity: 0.26; }
+
 /* The sun crossing the gilding by day (living-gates.js puts it in for one
-   pass and takes it out). */
+   pass and takes it out). It stops above the black plinth, which is
+   polished stone and took the pass as a smear. */
 .gl-sheen {
-  position: absolute; left: 3.33%; right: 3.33%; top: 3.86%; bottom: 1.75%;
-  border-radius: 50% 50% 0 0 / 25.5% 25.5% 0 0;
+  position: absolute; left: 3.33%; right: 3.33%; top: 3.86%; bottom: 6.5%;
+  border-radius: 50% 50% 0 0 / 27% 27% 0 0;
   overflow: hidden;
   pointer-events: none;
 }
@@ -81,4 +90,4 @@
   .gate:not(.vacant):hover .g-hit { scale: 1.035 1.022; }
 }
 
-@media (forced-colors: active) { .g-veil, .gl-sheen { display: none; } }
+@media (forced-colors: active) { .g-veil, .gl-sheen, .gl-arcs { display: none; } }
