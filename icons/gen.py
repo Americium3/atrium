@@ -42,7 +42,8 @@ refuses any directory outside this repository unless a second flag says so:
     python icons/gen.py --brand autopilot --allow-outside-repo      # the app's own repo
 
 For Autopilot the second form also rewrites the inline <symbol id="applogo">
-in anime-rss-auto/static/index.html, between its sentinels (SYMBOL_TARGETS).
+in anime-rss-auto/static/index.html, between its sentinels, when the page has
+them (SYMBOL_TARGETS).
 icons/_build/ is ignored by git.
 
 Rasters go through icons/raster.js, which runs only under the Atrium kit's
@@ -85,7 +86,7 @@ RASTER_JS = ROOT / 'icons' / 'raster.js'
 # --------------------------------------------------------------------------
 HUE = {
     'autopilot': {
-        'name': 'Anime Autopilot', 'short': 'Autopilot',
+        'name': 'Syzygy', 'short': 'Syzygy',
         'deep': '#24060d', 'field': '#621925', 'lit': '#983446', 'pop': '#fff4d2',
         'velvet': {'name': 'mulberry', 'onyx': '#92304c', 'ivory': '#9c4660'},
         'ink': 'oxblood',
@@ -1476,7 +1477,7 @@ def subject_groundstation(m, h, small=False):
 
 
 # --------------------------------------------------------------------------
-# Anime Autopilot: the season's shelf, bound volumes standing on a plank
+# Syzygy (id autopilot): the shelf, bound volumes standing on a plank
 # --------------------------------------------------------------------------
 # The shelf is modelled, not drawn: each volume is a real binding (two boards
 # that overhang the page block by their squares, a back rounded in a shallow
@@ -4042,6 +4043,9 @@ def write_app_symbol(app, allow_outside=False):
     guard(path, allow_outside)
     block = '%s\n    <symbol id="applogo" viewBox="0 0 96 96">%s</symbol>\n%s' % (SYM_BEGIN, emblem(app), SYM_END)
     src = io.open(path, encoding='utf-8').read()
+    if SYM_BEGIN not in src and SYM_END not in src:
+        print('  %-14s    %s has no inline mark, left as it is' % (app, path))
+        return
     src = replace_between(src, SYM_BEGIN, SYM_END, block, path)
     write_text(path, src, allow_outside, newline='\n')
     print('  %-14s -> %s (inline mark)' % (app, path))

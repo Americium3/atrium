@@ -9,7 +9,7 @@ finding is folded in below. This document is the implementation contract.
 Atrium is a grand Art-Deco entrance hall. Every destination web UI is a
 Gate: a tall arched portal opening off the hall. Two wings:
 
-- Salon (play): Ground Station, Arsenal, Anime Autopilot, Tau Ceti HIIT
+- Salon (play): Ground Station, Arsenal, Syzygy, Tau Ceti HIIT
 - Bureau (work): Outreach Desk, The Press Room, Bourse
 
 A brass mode lever re-lights the hall toward one wing. A gilded dispatch
@@ -1331,7 +1331,7 @@ sleeve, the globe's foot, the gun's wheel and trail, the perch. Every
 crown is the same round cabochon in its own stone. No two marks share a
 motif.
 
-- Anime Autopilot: the season's shelf. Five bindings stand on a mahogany
+- Syzygy: the shelf. Five bindings stand on a mahogany
   plank, each modelled whole: boards overhanging the leaves by their
   squares, a back rounded between the joints, raised bands lying across
   the round, and a head where the leaves sit below the boards, capped by
@@ -1651,8 +1651,8 @@ where, and take me there. The arches show one wing at a time and the Ledger
 keeps what is past; neither says it.
 
 - A bell to each service that is given one (`bell` in `server.py`), in either
-  wing, whichever is lit (R11). The owner keeps four (2026-12-22): Anime
-  Autopilot, Tau Ceti HIIT, the Press Room and Bourse. The Salon's are gilt and the Bureau's
+  wing, whichever is lit (R11). The owner keeps four (2026-12-22): Syzygy,
+  Tau Ceti HIIT, the Press Room and Bourse. The Salon's are gilt and the Bureau's
   nickel, each with its service's fanlight glass as an enamel band.
 - What rings one is work standing in the service, by its own count (Bourse's
   orders to review), or with none, its unread dispatches. A count that asks
@@ -1850,7 +1850,8 @@ item, replaced in place) · `outreach:invites:<local-date>` (mutable).
 
 ### Adapters
 
-Anime Autopilot (`127.0.0.1:8767`, GET-only, server-side, no CORS.
+Syzygy (id `autopilot`, repo `anime-rss-auto`, called Autopilot below;
+`127.0.0.1:8767`, GET-only, server-side, no CORS.
 *Never POST*: `/api/notifications/read` would eat the user's panel banners):
 
 - 60 s: `GET /api/notifications` (~50 ms). Known kinds enumerated:
@@ -1892,7 +1893,13 @@ Anime Autopilot (`127.0.0.1:8767`, GET-only, server-side, no CORS.
   the ledger means "hardlinked into the library" rather than "queued", it
   survives the dedupe pass deleting the torrent, and it is durable across a
   hub restart.
-- Link `http://127.0.0.1:8767/`. Hint: `run_webui_hidden.vbs`.
+- What it looks after is not to be told from the hall, by a reader of
+  English, Chinese or Japanese (the owner, 2026-12-22). The dispatches carry
+  no title, group, episode or season, the page's strings for it are neutral,
+  and the hint is `schtasks /run /tn AtriumConcierge`, since the launcher's
+  path names the folder. `test_the_halls_words_do_not_give_autopilot_away`
+  holds the strings.
+- Link `http://127.0.0.1:8767/`.
 
 Ground Station (`127.0.0.1:8768`, header `X-PMH: 1` on *every* call
 including the ping probe):

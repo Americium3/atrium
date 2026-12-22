@@ -45,7 +45,7 @@ var STR = {
     ledgerUnreadable: 'The Ledger could not be read',
     ledgerLoading: 'Reading the Ledger',
     ledgerStale: 'NO WORD SINCE {t}',
-    'desc.autopilot': 'Season anime, fetched and shelved while you sleep.',
+    'desc.autopilot': 'Waits for things to line up.',
     'desc.groundstation': 'Workshop mods tracked, updates caught in orbit.',
     'desc.outreach': "The day's introductions, briefed and dealt.",
     'desc.pressroom': 'The world overnight, set in type by morning.',
@@ -54,7 +54,7 @@ var STR = {
     'desc.tauceti': 'Short, hard runs at home, one for every day.',
     'desc.fallback': 'A newly registered hall.',
     'desc.vacant': 'Held for the next hall.',
-    'stat.airing': '{n} AIRING TODAY', 'stat.watching': '{n} WATCHING',
+    'stat.airing': '{n} DUE TODAY', 'stat.watching': '{n} ON THE LIST',
     'stat.pending': '{n} {n|UPDATE|UPDATES} PENDING', 'stat.mods': '{n} {n|MOD|MODS} TRACKED',
     'stat.queue': 'QUEUE {done}/{total}', 'stat.invited': 'SENT {n}/{target}',
     'stat.stories': '{n} {n|STORY|STORIES}\u00a0· {m} {m|SECTION|SECTIONS}',
@@ -65,27 +65,31 @@ var STR = {
     'run.tabata': 'Tabata Gauntlet', 'run.arms': 'Arm Strength', 'run.lower': 'Lower Burn',
     'run.chest': 'Chest Strength', 'run.metcon': 'Full-Body Metcon', 'run.back': 'Back Strength',
     'run.core': 'Core Conditioning',
-    'note.qb_down': 'qBittorrent unreachable, downloads paused',
-    'note.daemon_stale': 'Sync daemon looks stalled',
+    'note.qb_down': 'Downloader not answering, downloads paused',
+    'note.daemon_stale': 'The sync looks stalled',
     'note.fallback': 'Reading state files directly (server down)',
     'note.digest_stale': 'This edition is more than a day old',
     'note.slow': 'Running, but slow to answer',
     'note.phone_late': 'Phone sync has stopped: open the Claude app',
-    'k.anime.premiere': 'Premiered',
-    'k.anime.premiere.promoted': 'Premiered and auto-subscribed',
-    'k.anime.completed': 'Finished, all {eps} episodes watched',
-    'k.anime.completed.noeps': 'Finished and marked as watched',
-    'k.anime.landed': 'Episode {ep} shelved · {cour}',
-    'k.anime.landed.noep': 'New episode shelved · {cour}',
-    'k.anime.subscribed': 'Now subscribed · {group}',
-    'k.anime.subscribed.nogroup': 'Now subscribed',
-    'k.anime.imported': 'Imported by hand',
-    'k.anime.unresolved': 'No release group matched yet',
-    'k.anime.grace': 'Waiting for the preferred group',
-    'k.autopilot.stalled.head': 'The sync daemon looks stalled',
+    'k.anime.premiere.head': 'A new item is out',
+    'k.anime.premiere': 'Open the desk for the details',
+    'k.anime.premiere.promoted': 'Added to the list by itself',
+    'k.anime.completed.head': 'A set is complete',
+    'k.anime.completed': 'Nothing more to come',
+    'k.anime.landed.head': 'New on the shelf',
+    'k.anime.landed': 'Shelved and ready',
+    'k.anime.subscribed.head': 'Added to the list',
+    'k.anime.subscribed': 'What comes next is shelved by itself',
+    'k.anime.imported.head': 'New on the shelf',
+    'k.anime.imported': 'Added by hand',
+    'k.anime.unresolved.head': 'An item has no source yet',
+    'k.anime.unresolved': 'Still looking for one',
+    'k.anime.grace.head': 'An item is on hold',
+    'k.anime.grace': 'Waiting for the preferred source',
+    'k.autopilot.stalled.head': 'The sync looks stalled',
     'k.autopilot.stalled': 'Last pass {since}, silent {hours} {hours|hour|hours} and counting',
     'k.autopilot.stalled.fresh': 'Last pass {since}, and nothing has landed since',
-    'k.autopilot.qb_down.head': 'qBittorrent is unreachable',
+    'k.autopilot.qb_down.head': 'The downloader is not answering',
     'k.autopilot.qb_down': 'Downloads stay paused until it answers again',
     'k.unknown': 'Fresh word from this hall. Refresh the page to read it in full',
     'k.unknown.head': 'A newly registered hall',
@@ -203,8 +207,8 @@ var STR = {
     allDark: '大厅熄灯，没有可达的服务。',
     today: '今日', earlier: '更早',
     empty: '暂无消息',
-    darkNotice: '未点亮。用此脚本启动：{hint}',
-    darkLaunch: '用此脚本启动', darkHint: '用此脚本启动：{hint}',
+    darkNotice: '未点亮。启动方式：{hint}',
+    darkLaunch: '启动方式', darkHint: '启动方式：{hint}',
     lampOpen: '已点亮', lampDark: '未点亮', lampChecking: '检查中',
     justNow: '刚刚', minAgo: '{n} 分钟前', hAgo: '{n} 小时前', dAgo: '{n} 天前',
     minAgoSr: '{n} 分钟前', hAgoSr: '{n} 小时前', dAgoSr: '{n} 天前',
@@ -216,7 +220,7 @@ var STR = {
     /* A description may break only where a zero-width space stands (the
        card sets Chinese keep-all): between words and after the comma. Left
        to itself the browser broke 世|界 and 轨|道. */
-    'desc.autopilot': '当季\u200b新番，\u200b睡着也\u200b替你\u200b追完\u200b入库。',
+    'desc.autopilot': '等\u200b万物\u200b连成\u200b一线。',
     'desc.groundstation': '工坊 Mod 追踪，\u200b更新\u200b在轨\u200b截获。',
     'desc.outreach': '今日的\u200b引荐\u200b名单，\u200b已备好\u200b草稿\u200b待发。',
     'desc.pressroom': '昨夜的\u200b世界，\u200b天亮前\u200b已排版\u200b付印。',
@@ -225,7 +229,7 @@ var STR = {
     'desc.tauceti': '居家\u200b短时\u200b高强度\u200b训练，\u200b一天\u200b一场。',
     'desc.fallback': '新登记的\u200b厅室。',
     'desc.vacant': '留给\u200b下一间厅。',
-    'stat.airing': '今日 {n} 部放送', 'stat.watching': '在看 {n} 部',
+    'stat.airing': '今日到架 {n} 件', 'stat.watching': '在册 {n} 件',
     'stat.pending': '{n} 个更新待装', 'stat.mods': '追踪 {n} 个 MOD',
     'stat.queue': '队列 {done}/{total}', 'stat.invited': '已发 {n}/{target}',
     'stat.stories': '{n} 条\u00a0· {m} 栏',
@@ -235,27 +239,31 @@ var STR = {
     'run.tabata': 'TABATA 试炼', 'run.arms': '手臂力量', 'run.lower': '下肢燃烧',
     'run.chest': '胸部力量', 'run.metcon': '全身代谢', 'run.back': '背部力量',
     'run.core': '核心强化',
-    'note.qb_down': 'qBittorrent 不可达，下载已暂停',
-    'note.daemon_stale': '同步守护进程疑似停摆',
+    'note.qb_down': '下载器没有响应，下载已暂停',
+    'note.daemon_stale': '同步疑似停摆',
     'note.fallback': '服务器离线，正在直读状态文件',
     'note.digest_stale': '这一期晨报已超过一天未更新',
     'note.slow': '仍在运行，只是应答迟缓',
     'note.phone_late': '手机同步已停：请打开 Claude 应用',
-    'k.anime.premiere': '开播',
-    'k.anime.premiere.promoted': '开播，已自动订阅',
-    'k.anime.completed': '完结，全 {eps} 话看完',
-    'k.anime.completed.noeps': '完结，已标记看过',
-    'k.anime.landed': '第 {ep} 话已入库 · {cour}',
-    'k.anime.landed.noep': '新一话已入库 · {cour}',
-    'k.anime.subscribed': '已订阅 · {group}',
-    'k.anime.subscribed.nogroup': '已订阅',
-    'k.anime.imported': '已手动入库',
-    'k.anime.unresolved': '尚未匹配到字幕组源',
-    'k.anime.grace': '等待首选字幕组中',
-    'k.autopilot.stalled.head': '同步守护进程疑似停摆',
+    'k.anime.premiere.head': '有新的一件推出',
+    'k.anime.premiere': '详情见门内',
+    'k.anime.premiere.promoted': '已自动列入清单',
+    'k.anime.completed.head': '一套已收齐',
+    'k.anime.completed': '不会再有新的',
+    'k.anime.landed.head': '架上新到一件',
+    'k.anime.landed': '已上架，随时可取',
+    'k.anime.subscribed.head': '清单新增一项',
+    'k.anime.subscribed': '之后新到的会自动上架',
+    'k.anime.imported.head': '架上新到一件',
+    'k.anime.imported': '手动上架',
+    'k.anime.unresolved.head': '有一件尚无来源',
+    'k.anime.unresolved': '仍在寻找',
+    'k.anime.grace.head': '有一件暂缓',
+    'k.anime.grace': '正在等待首选来源',
+    'k.autopilot.stalled.head': '同步疑似停摆',
     'k.autopilot.stalled': '最后一轮 {since}，已沉寂 {hours} 小时',
-    'k.autopilot.stalled.fresh': '最后一轮 {since}，此后再无剧集入库',
-    'k.autopilot.qb_down.head': 'qBittorrent 不可达',
+    'k.autopilot.stalled.fresh': '最后一轮 {since}，此后再无新到',
+    'k.autopilot.qb_down.head': '下载器没有响应',
     'k.autopilot.qb_down': '下载将保持暂停，直到它恢复响应',
     'k.unknown': '该厅室有新消息。刷新页面即可完整阅读',
     'k.unknown.head': '新登记的厅室',
@@ -1594,9 +1602,12 @@ function letterNotice(n, svc) {
   n.appendChild(head);
   n.appendChild(el('span', 'gx-say', t('darkLaunch')));
   var path = el('span', 'gx-path');
-  hint.split(/(?<=[\\/_])/).forEach(function (part, i) {
-    if (i) path.appendChild(document.createElement('wbr'));
-    path.appendChild(el('span', 'gx-run', part));
+  hint.split(' ').forEach(function (word, w) {
+    if (w) path.appendChild(document.createTextNode(' '));   // a command's words
+    word.split(/(?<=[\\_]|\S\/)/).forEach(function (part, i) {
+      if (i) path.appendChild(document.createElement('wbr'));
+      path.appendChild(el('span', 'gx-run', part));
+    });
   });
   n.appendChild(path);
   // The twin says only what to do. The lamp word opens the gate's
@@ -4384,21 +4395,18 @@ function passDay(stamp) {
 function headline(d) {
   var k = d.kind, p = d.params || {};
   switch (k) {
+    // Autopilot's say that something came and never what (server.py keeps the
+    // titles): nobody who sees the hall may tell what it looks after.
     case 'anime.premiere':
-      return { head: p.title, detail: t(p.promoted ? 'k.anime.premiere.promoted' : 'k.anime.premiere') };
+      return { head: t('k.anime.premiere.head'), detail: t(p.promoted ? 'k.anime.premiere.promoted' : 'k.anime.premiere') };
     case 'anime.completed':
-      // A one-episode show was "Finished, all 1 episode watched".
-      return { head: p.title, detail: t(Number(p.eps) > 1 ? 'k.anime.completed' : 'k.anime.completed.noeps', p) };
     case 'anime.landed':
-      return { head: p.show, detail: t(p.ep ? 'k.anime.landed' : 'k.anime.landed.noep', p) };
     case 'anime.subscribed':
-      return { head: p.title, detail: t(p.group ? 'k.anime.subscribed' : 'k.anime.subscribed.nogroup', p) };
     case 'anime.imported':
-      return { head: p.title, detail: t('k.anime.imported') };
-    case 'anime.unresolved':
-      return { head: p.title, detail: t('k.anime.unresolved'), warn: true };
     case 'anime.grace':
-      return { head: p.title, detail: t('k.anime.grace') };
+      return { head: t('k.' + k + '.head'), detail: t('k.' + k) };
+    case 'anime.unresolved':
+      return { head: t('k.anime.unresolved.head'), detail: t('k.anime.unresolved'), warn: true };
     case 'autopilot.stalled':
       return { head: t('k.autopilot.stalled.head'),
                detail: t(p.hours >= 1 ? 'k.autopilot.stalled' : 'k.autopilot.stalled.fresh',

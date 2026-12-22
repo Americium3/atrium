@@ -851,6 +851,26 @@ def test_the_salons_arches_stand_in_the_owners_order():
     assert json.loads(out) == [True] * len(served), out
 
 
+def test_the_halls_words_do_not_give_autopilot_away():
+    """Nobody who sees the hall, in English, Chinese or Japanese, may be able
+    to tell what Autopilot looks after (the owner, 2026-12-22): not from its
+    description, its figures, its notices, or the launcher on a dark gate."""
+    import server
+    app = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    keys = r"desc\.autopilot|stat\.airing|stat\.watching|note\.qb_down|note\.daemon_stale|k\.(?:anime|autopilot)\.[\w.]+"
+    said = re.findall(rf"'({keys})': '([^']*)'", app)
+    kinds = {"anime." + k for k in ("premiere", "completed", "grace", "unresolved")} | set(server.AP_EVENT_KINDS.values())
+    for kind in kinds:
+        assert sum(k == f"k.{kind}.head" for k, _ in said) == 2, f"{kind} is not worded in both languages"
+    svc = next(s for s in server.SERVICES if s["id"] == "autopilot")
+    assert svc["name"] == svc["short"] == "SYZYGY"
+    said += [(f, svc[f]) for f in ("addr", "launch_hint")]
+    tells = re.compile(r"anim|manga|otaku|episode|season|cour|airing|premier|watch|show|series|torrent|rss"
+                       r"|番|动画|動画|アニメ|漫|话|話|集|季|剧|播|放送|追|字幕|看", re.I)
+    for key, text in said:
+        assert not tells.search(text), f"{key} gives it away: {text}"
+
+
 def test_every_day_card_takes_its_marks_ink():
     """By day the title card is the largest coloured shape in a house, so
     its ink comes from the mark (HUE's ink, carried on the mark's group in

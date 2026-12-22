@@ -171,8 +171,8 @@ def test_anime_kind_classification():
         {"bgm_id": 4, "title": "D", "detected_at": stamp, "read": True},
     ]
     out = server.anime_notifications_to_dispatches(items, now)
-    kinds = {d["params"]["title"]: d["kind"] for d in out.values()}
-    assert kinds == {"A": "anime.completed", "B": "anime.premiere"}
+    kinds = {did.split(":")[2]: d["kind"] for did, d in out.items()}
+    assert kinds == {"1": "anime.completed", "2": "anime.premiere"}
     assert out[f"anime:notif:2:{stamp}"]["params"]["promoted"] is True
 
 
@@ -333,13 +333,29 @@ def test_ap_events_ids_and_ts_units():
     landed = out["ap:7"]
     assert landed["ts"] == 1785300000 * 1000
     assert landed["kind"] == "anime.landed"
-    assert landed["params"] == {"show": "Show", "cour": "2026.07", "ep": "4"}
-    assert out["ap:8"]["params"] == {"title": "New", "group": "ANi"}
     imported = out["ap:9"]
     assert imported["kind"] == "anime.imported"
-    # A hand-import names no release group, and the torrent hash is plumbing —
-    # only the title goes on the wire.
-    assert imported["params"] == {"title": "Movie"}
+
+
+def test_autopilot_says_that_something_came_and_never_what():
+    """The owner's rule: nobody who sees the hall may tell what Autopilot
+    looks after. No title, group, episode or season reaches the page."""
+    now = server.now_ms()
+    stamp = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    secret = {"title": "SECRET", "show": "SECRET", "group": "SECRET", "cour": "SECRET", "ep": "SECRET"}
+    out = {}
+    out.update(server.anime_events_to_dispatches(
+        [{"seq": i, "kind": k, "ts": now // 1000, "params": secret}
+         for i, k in enumerate(server.AP_EVENT_KINDS)]))
+    out.update(server.anime_notifications_to_dispatches(
+        [{"bgm_id": 1, "detected_at": stamp, "eps_total": 12, "kind": "completed", **secret},
+         {"bgm_id": 2, "detected_at": stamp, "promoted": True, **secret}], now))
+    out.update(server.anime_unresolved_to_dispatches([{"bgm_id": 3, "detected_at": stamp, **secret}]))
+    out.update(server.anime_grace_to_dispatches({"grace_hours": 1, "shows": [
+        {"bgm_id": 4, "status": "grace", "grace": {"expires": now / 1000}, **secret}]}))
+    assert len(out) == len(server.AP_EVENT_KINDS) + 4
+    assert "SECRET" not in repr(out)
+    assert {k for d in out.values() for k in d["params"]} == {"promoted"}
 
 
 def test_ap_events_missing_optionals_and_unknown_kind():
@@ -354,8 +370,6 @@ def test_ap_events_missing_optionals_and_unknown_kind():
     ]
     out = server.anime_events_to_dispatches(events)
     assert set(out) == {"ap:1", "ap:2"}
-    assert "ep" not in out["ap:1"]["params"]
-    assert "group" not in out["ap:2"]["params"]
 
 
 def test_invites_local_day():
