@@ -736,13 +736,13 @@ def test_no_text_ever_runs_across_the_hall():
 
 
 def test_the_room_does_not_follow_the_pointer():
-    """The owner's rule (2026-12-22): the room is immobile. Only these four
+    """The owner's rule (2026-12-22): the room is immobile. Only these five
     hear the pointer cross the hall: app.js notes that the reader is there,
-    light.js moves its light, and a rope or a curtain gives when it is
+    motion.js when it last moved, light.js moves its light, and a rope or a curtain gives when it is
     crossed. No sheet moves an arch, a wall or the clock on hover."""
     listens = re.compile(r"(?:window|document|root|hall)\.addEventListener\(\s*['\"](?:pointer|mouse)move['\"]")
     heard = {p.name for p in scripts() if listens.search(p.read_text(encoding="utf-8"))}
-    assert heard <= {"app.js", "light.js", "living-gates.js", "living-room.js"}, heard
+    assert heard <= {"app.js", "motion.js", "light.js", "living-gates.js", "living-room.js"}, heard
     for name in ("living-gates.js", "living-room.js"):
         text = (STATIC / "js" / name).read_text(encoding="utf-8")
         assert "perspective" not in text and "rotateY" not in text, name
