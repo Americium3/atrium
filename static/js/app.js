@@ -1367,7 +1367,7 @@ function renderGates() {
     // The DARK card is pinned by hand, a little off true, the gate's own way.
     a.style.setProperty('--card-tilt', (id.cardTilt || 0).toFixed(2) + 'deg');
 
-    // 3D chain: pose (static wing tilt) > shell (pointer parallax) > flat
+    // 3D chain: pose (static wing tilt) > shell > flat
     // children — the intra-gate z-index stack survives inside the shell.
     var pose = el('div', 'g-pose');
     var shell = el('div', 'g-shell');

@@ -164,7 +164,7 @@ both themes; only the hour changes.
    and plinth are the same on every gate.
 9. Specular: one hover sheen crosses a gate's gilding. Glass, crystal,
    mirror, lacquer and black glass signs each carry one reflection band,
-   which may slide a little against the pointer and never doubles.
+   which stays where it is drawn and never doubles.
 10. Reflections: each portal is flipped in the wax with its own paint,
     and the niche has its own. Every lamp throws a rippled streak on the
     floor (torchieres, pier lights, lit fanlights in their own glass
@@ -289,8 +289,32 @@ band of running news is gone, with call bells where it was.
    What is new is said once, by the thing it concerns, and stays where it was
    put until it is read (see "The call bells").
 10. Depth is real. The room is seen by one eye (see "The apse"), and whatever
-    is hung or stood in it takes its place, its size and its slide from that
-    eye, never from a shadow drawn to look like depth.
+    is hung or stood in it takes its place and its size from that eye, never
+    from a shadow drawn to look like depth.
+11. The room stands still. The walls, the arches, the clock, the cases, the
+    floor and every light band on them are built: no movement of the pointer
+    moves them, not by a pixel (the owner, 2026-12-22: "a room which is
+    immobile"). Until then the eye leaned with the pointer and the arches
+    turned to look at it, and the whole hall read as shaky. What a hand really
+    touches may give: a bell, a rope, a curtain, a knob. The light that
+    follows the pointer is light, and moves nothing.
+12. A hall at rest costs next to nothing. It is mostly still, so it is mostly
+    not drawn again:
+    - A loop runs on the compositor or it does not run. Chrome keeps a loop
+      on the page's own thread, styling the whole hall in every frame, when it
+      turns an `svg` by `rotate`, `translate` or `scale` (put a plain box
+      round the drawing and turn that) and when its element is not displayed
+      (a lamp's loop stands by day).
+    - No standing `will-change` on what is drawn and still. What only a
+      throw moves is lifted on to its own surfaces while a throw is on (`.astir`, `motion.js`) and laid down
+      after: kept up, they more than doubled what the graphics card put
+      together in every frame.
+    - A `mix-blend-mode`, `filter` or `backdrop-filter` on or over anything
+      that moves at rest is a surface of its own in every frame, so light laid
+      on what moves is a low alpha and not a blend. A scrim that is not up is
+      `visibility: hidden`: a clear one still blurred the hall behind it.
+    - A job in `Motion.job` that can wait returns the ms it can wait, and the
+      loop sleeps.
 
 ## Geometry system
 
@@ -847,11 +871,8 @@ another.
 - The fold by the clock is the darkest place in the hall by night, because the
   lamps are out on the near walls and between the arches. By day the skylight
   falls from the west, so the east wall is lit and the west has its back to it.
-- The eye leans up to 64px (x `--ui`) the way the pointer goes
-  (`living-apse.js`). Only two things are written for it: the walls' vanishing
-  point, and a slide of `(k - 1)` of the lean for whatever stands nearer than
-  the clock. The clock never moves. Under reduced motion the eye stands still
-  and the depth stays: depth is not motion.
+- The eye stands still, on the clock's axis. Depth is not motion: it is all in
+  how the room is drawn, and nothing leans, turns or slides to show it.
 
 ## The concourse (v4): the hall gets its aisles, its wall and its floor
 
@@ -1239,9 +1260,8 @@ the lamp and takes the address line's place while it stands.
 - Hover (a pointer that can rest) and focus-visible: at night the
   curtain lifts 8% off the stage and the footlit foot of the screen shows
   under the fringe; the tabs never part. A DARK house keeps its curtain
-  down. The arch rises 3px on the pose inside the link (its hit area keeps
-  its foot on the floor), and one sheen crosses the gilding. By day the
-  card stays.
+  down. The arch itself stays where it is built, and one sheen crosses the
+  gilding. By day the card stays.
   A gate takes the pointer only inside its arch and on its lettering, never
   on the wall above its shoulders.
 - Focus traces the outer arch five units out from the arris as a
@@ -1641,7 +1661,7 @@ keeps what is past; neither says it.
   (`#bells.tight`) the plates keep the count and give up the name, which
   stays in the accessible name.
 - Each is a pendulum with its clapper and plate hung in it
-  (`living-bells.js`). A passing hand's air, its own stroke, the lever's
+  (`living-bells.js`). A hand laid on it, its own stroke, the lever's
   shock and the hour move it, and a bell under the hand is held so its leaf
   can be read. A calling bell sways a degree and a half, never still. Each
   has its own note, low to high from left to right, and rings once when
@@ -1978,7 +1998,7 @@ console's leaf) carry no colour or filter transition: a fill fading on them
 re-rastered them on every frame of the throw, 70 ms a frame at 3440, and a
 room that eased half its gilt changed metal in two halves. The wing's metal is
 set on the fixtures that carry it, never on `:root`, and they, the arches and
-the lamps are layers of their own. The lever moves from the key, a frame ahead
+the lamps are layers of their own for as long as a throw is on. The lever moves from the key, a frame ahead
 of the re-leaf, and its drive advances by drawn frames, never by the clock.
 The arches start once the re-leaf is on screen (`afterDrawn()` waits out its
 heavy frame), so the sink is seen. Only the crossfade layers (the wordmark's
@@ -2046,10 +2066,10 @@ Motion setting collapse all of the above to fades/instant.
 ## Depth pass (v3)
 
 The v3 brief was to give a flat hall depth and keep every motion it had.
-v6 keeps this section's 3D chain, pose tilt and parallax; v8 takes the pose
-from the apse and the parallax to `living-gates.js`. Its slab, floor,
-reflection, entrance and ban-list bullets are superseded by "The picture
-palace (v6)" and the Entrance timeline.
+v6 keeps this section's 3D chain and pose tilt; v8 takes the pose from the
+apse and drops the parallax (law 11 of v8). Its slab, floor, reflection,
+entrance and ban-list bullets are superseded by "The picture palace (v6)" and
+the Entrance timeline.
 
 Depth is built from the planes themselves, one key light and the shadows
 it casts. The key light is near-vertical (skylight): every shadow offset
@@ -2059,19 +2079,10 @@ points down, slight x.
   `preserve-3d` on #gates, because it would replace the load-bearing active/receded
   z-index contract with depth sorting). Per-gate chain, outermost first:
   `.gate {perspective:900px}`, then `.g-pose` (`preserve-3d`, static wing tilt,
-  transitioned with the stage choreography), then `.g-shell` (pointer parallax,
-  NO transition, since a transition would smear the tilt), then flat children
+  transitioned with the stage choreography), then `.g-shell`, then flat children
   (the intra-gate z-index stack survives verbatim).
 - Triptych pose: receded flanks tilt inward `rotateY(±10deg)` via
   `--side` set by layoutStage, an altar-wing composition.
-- Pointer parallax: one rAF lerp loop (k≈0.1) writes each `.g-shell`'s
-  transform directly (±5°/−3°). It used to write `--par-x/--par-y` on
-  #stage for the shells to read through calc(), and because custom
-  properties inherit, every frame recalculated style for the whole stage:
-  1.1-1.3 s of style work over a three-second pointer sweep at 3440, now
-  80 ms. Gated on `(hover:hover) and (pointer:fine)`,
-  `data-motion!=reduced` (checked live, because the CSS kill-switch can't stop rAF
-  writes), `visibilityState`, and starts only after the entrance finishes.
 - Slab thickness: `.g-back`, an arch-shaped backing layer (border-radius
   arch, so box-shadow works) offset along the light vector, carrying the
   two-shadow grounding pair: tight contact + broad soft penumbra
@@ -2099,7 +2110,7 @@ points down, slight x.
   floor grid and frame reflections are now sanctioned; still banned:
   multi-stop metallic gradients, bevel/emboss highlights, outer glows on
   gold. Static depth (pose tilt, shadows, floor) persists under reduced
-  motion. Depth is not motion; only parallax and the entrance are.
+  motion. Depth is not motion; only the entrance is.
 
 ## Steampunk pass (v3.1, revised v4.1): the signal desk and the deco-machine fusion
 

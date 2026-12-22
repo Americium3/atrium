@@ -1,7 +1,7 @@
 /* The living house (DESIGN.md v8): the call bells.
    Each is a pendulum on its cord with a second one, the clapper and its
    plate, hung in its mouth, so a plate always follows its bell a little
-   late. A bell is moved by whatever would move it: a hand going past, its
+   late. A bell is moved by whatever would move it: a hand laid on it, its
    own stroke, the lever's shock running out along the ceiling, the clock's
    hour. Only `rotate` is ever written, and nothing at all once they hang
    still. */
@@ -10,10 +10,10 @@
 var M = window.Motion;
 if (!M || !window.whenLive) return;
 
-var K = 17, C = 1.3;            // the bell: a second and a half to a swing, slow to settle
+var K = 17, C = 1.6;            // the bell: a second and a half to a swing, slow to settle
 var TK = 78, TC = 3.4;          // its plate: twice as quick, sooner still
 var HELD = 7;                   // the drag of a hand on it, so its leaf can be read
-var REACH = 74, MOST = 100;     // px a hand's wind carries; degrees a second it can give
+var MOST = 100;                 // degrees a second any push can give
 
 var nav, bells = [];
 
@@ -27,7 +27,7 @@ var run = M.job(function (dt) {
       b.v += a * h; b.x += b.v * h;
       b.tv += (-TK * b.t - TC * b.tv - a * 1.2) * h; b.t += b.tv * h;
     }
-    if (Math.abs(b.x) + Math.abs(b.t) < 0.04 && Math.abs(b.v) + Math.abs(b.tv) < 0.4) {
+    if (Math.abs(b.x) + Math.abs(b.t) < 0.12 && Math.abs(b.v) + Math.abs(b.tv) < 0.6) {
       b.on = false;
       b.x = b.v = b.t = b.tv = 0;
       b.swing.style.rotate = b.tag.style.rotate = '';
@@ -73,13 +73,15 @@ function collect() {
     b.at = parseFloat(li.style.left) || 0;
     return b;
   });
-  var r = nav.getBoundingClientRect(), u = parseFloat(getComputedStyle(nav).getPropertyValue('--ui')) || 1;
+  var r = nav.getBoundingClientRect();
   bells.forEach(function (b) {
     b.cx = r.left + b.at;
-    b.cy = r.top + (parseFloat(b.li.style.top) || 0) + 34 * u * b.k;
-    b.reach = REACH * u * b.k;
     if (!b.fresh) return;
-    b.a.addEventListener('pointerenter', function (e) { b.held = e.pointerType !== 'touch'; });
+    b.a.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (M.awake()) push(b, Math.max(-1, Math.min(1, e.movementX / 12)) * 26);
+      b.held = true;
+    });
     b.a.addEventListener('pointerleave', function () { b.held = false; });
   });
   axis = window.innerWidth / 2;
@@ -100,13 +102,6 @@ window.whenLive(function () {
   function rest() { nav.classList.toggle('still', !M.awake()); }
   ['ledger', 'prefs'].forEach(function (n) { M.hear(n, rest); });
   document.addEventListener('visibilitychange', rest);
-  if (M.fine) window.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch' || !e.movementX || !M.awake()) return;
-    for (var i = 0; i < bells.length; i++) {
-      var b = bells[i], dx = e.clientX - b.cx, dy = e.clientY - b.cy, d = Math.sqrt(dx * dx + dy * dy);
-      if (d < b.reach && !b.held) push(b, Math.max(-14, Math.min(14, e.movementX)) * 1.3 * (1 - d / b.reach));
-    }
-  }, { passive: true });
   M.hear('bell', function (d) {
     if (!M.awake()) return;
     var b = of(d.el);

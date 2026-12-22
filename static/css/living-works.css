@@ -10,7 +10,6 @@
   background: linear-gradient(90deg, transparent, rgba(255, 226, 184, 0.05) 18%, rgba(255, 232, 198, 0.2) 46%,
     rgba(255, 232, 198, 0.08) 58%, rgba(255, 232, 198, 0.13) 66%, transparent);
   transform: translateX(110px) skewX(-24deg);
-  will-change: transform;
 }
 :root[data-theme="ivory"] .lw-polish {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12) 18%, rgba(255, 255, 255, 0.46) 46%,

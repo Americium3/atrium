@@ -728,6 +728,40 @@ def test_no_text_ever_runs_across_the_hall():
     assert not bad, "text runs across the hall: " + "; ".join(bad)
 
 
+def test_the_room_does_not_follow_the_pointer():
+    """The owner's rule (2026-12-22): the room is immobile. Only these four
+    hear the pointer cross the hall: app.js notes that the reader is there,
+    light.js moves its light, and a rope or a curtain gives when it is
+    crossed. No sheet moves an arch, a wall or the clock on hover."""
+    listens = re.compile(r"(?:window|document|root|hall)\.addEventListener\(\s*['\"](?:pointer|mouse)move['\"]")
+    heard = {p.name for p in scripts() if listens.search(p.read_text(encoding="utf-8"))}
+    assert heard <= {"app.js", "light.js", "living-gates.js", "living-room.js"}, heard
+    for name in ("living-gates.js", "living-room.js"):
+        text = (STATIC / "js" / name).read_text(encoding="utf-8")
+        assert "perspective" not in text and "rotateY" not in text, name
+    built = re.compile(r"\.(?:gate|g-pose|g-shell|g-face|face|g-hit|bay|wall-\w+|fl-\w+)(?![\w-])$|#(?:clock|backwall|floorplane|stage)$")
+    moves = re.compile(r"(?:^|[;{\s])(?:transform|translate|rotate|scale)\s*:\s*(?!none)")
+    bad = []
+    for name, css in css_sources():
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            if ":hover" not in sel or not moves.search(body):
+                continue
+            bad += [f"{name}: {s.strip()}" for s in sel.split(",")
+                    if ":hover" in s and built.search(re.sub(r":[\w-]+(?:\([^)]*\))?", "", s).strip())]
+    assert not bad, "the room moves under the pointer: " + "; ".join(bad)
+
+
+def test_no_needle_is_turned_as_an_svg():
+    """Chrome runs `rotate` on an outer svg on the page's thread, and the
+    whole hall is styled again in every frame of it. The needles turn as
+    plain boxes round their drawings."""
+    cabinetry = (STATIC / "js" / "cabinetry.js").read_text(encoding="utf-8")
+    desk = (STATIC / "js" / "desk.js").read_text(encoding="utf-8")
+    assert "sheet('wk-rotor" not in cabinetry
+    assert not re.search(r"layer\([^)]*sw-needle", desk)
+
+
 def test_every_service_has_a_short_name_for_its_bell():
     """`short` is engraved on the bell's plate; without one the plate is
     blank or falls back to a name too long for it."""

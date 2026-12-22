@@ -43,13 +43,12 @@ document.addEventListener('visibilitychange', air);
    ======================================================================== */
 /* The marble: a sheet cut to the stone that shows, laid between the board
    and its plates, so nothing on it ever crosses a word. A band of polish
-   slides over it against the pointer, and each pair of jaws throws its
-   flash on it. */
-var marble = null, polish = null, flash = {};
+   lies across it, and each pair of jaws throws its flash on it. */
+var marble = null, flash = {};
 function layMarble() {
   marble = put('lw-marble', assembly, assembly.querySelector('.l-label'));
   marble.style.clipPath = 'path(evenodd, "' + D.marble() + '")';
-  polish = put('lw-polish', marble);
+  put('lw-polish', marble);
   ['salon', 'bureau'].forEach(function (side) { flash[side] = put('lw-flash lw-flash-' + side, marble); });
 }
 
@@ -331,7 +330,7 @@ function openBoard() {
    The clock
    ======================================================================== */
 var DS = 0.855;                 // the dial's scale in the case (clock.js)
-var run = null, opal = null, cove = null, glass = null, stars = [];
+var run = null, opal = null, cove = null, stars = [];
 function ck(u) { return (50 + (u - 500) * DS / 10).toFixed(3) + '%'; }
 /* Where the opal may brighten: the field between the four subdials, inside
    the numerals and clear of the maker's line, and the fret outside the
@@ -369,7 +368,6 @@ function openClock() {
   star('lw-star-moon', ck(464), ck(257));
   star('lw-star-crown', '49.35%', '2.95%');
   cove = put('lw-cove', niche, niche.querySelector('.n-step'));
-  glass = hands.querySelector('.dh-glass');
 }
 
 /* The hour. The train lets go of the hammer once a stroke: the hands give a
@@ -400,24 +398,6 @@ M.hear('hour', function (d) {
   })();
 });
 
-/* ---- the reader moves -----------------------------------------------------
-   Polish and glass give back the room from wherever they are seen: the band
-   on the marble goes with the pointer, the crystal's reflection against it. */
-var wide = window.innerWidth, high = window.innerHeight;
-var slide = new M.Spring(46, 12, 0.5), turn = new M.Spring(38, 11, 0);
-var glide = M.job(function (dt) {
-  slide.step(dt);
-  turn.step(dt);
-  if (polish) polish.style.transform = 'translateX(' + (-150 + 520 * slide.x).toFixed(1) + 'px) skewX(-24deg)';
-  if (glass) glass.style.rotate = turn.x.toFixed(2) + 'deg';
-  return !(slide.still(0.001) && turn.still(0.01));
-});
-function look(e) {
-  slide.to = e.clientX / wide;
-  turn.to = -3.6 * (e.clientX / wide - 0.5) * 2 + 1.4 * (e.clientY / high - 0.5) * 2;
-  glide();
-}
-
 function wakeUp() {
   if (!M.full()) return;
   if (hands) {
@@ -446,7 +426,6 @@ window.addEventListener('atrium:motionchange', function () {
   clearTimeout(strokeT);
   cool();
   stillAir();
-  if (glass) glass.style.rotate = '';
   [needle, assembly].concat(hands ? Array.prototype.slice.call(hands.querySelectorAll('.dh-rotor')) : []).forEach(function (n) {
     if (n) n.getAnimations().forEach(function (a) { if (!a.effect.getKeyframes()[0].transform) a.cancel(); });
   });
@@ -456,13 +435,10 @@ whenLive(function () {
   openBoard();
   openClock();
   wakeUp();
-  if (M.fine) window.addEventListener('pointermove', look, { passive: true });
   var again = 0;
   function measure() {
     clearTimeout(again);
     again = setTimeout(function () {
-      wide = window.innerWidth;
-      high = window.innerHeight;
       if (cv) sizeAir();
     }, 160);
   }

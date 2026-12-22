@@ -50,11 +50,31 @@ function hear(name, fn) {
   window.addEventListener('atrium:' + name, function (e) { fn(e.detail || {}); });
 }
 
+/* ---- a throw ------------------------------------------------------------
+   What a throw of the lever fades or re-leafs is lifted on to surfaces of
+   its own as a hand comes to the switch, or with the key, and laid down
+   again when all is still (.astir, atrium.css). */
+var astirT = 0;
+function stir(ms) {
+  root.classList.add('astir');
+  clearTimeout(astirT);
+  if (ms) astirT = setTimeout(function () { root.classList.remove('astir'); }, ms);
+}
+hear('throw', function () { stir(2600); });
+var desk = document.getElementById('signal-desk');
+if (desk) {
+  desk.addEventListener('pointerenter', function () { stir(0); });
+  desk.addEventListener('pointerleave', function () { stir(2600); });
+}
+
 /* ---- the loop -----------------------------------------------------------
    One requestAnimationFrame for the house. A job is a function of (dt ms,
-   now); it stays until it returns false. Hall jobs stop behind the Ledger
-   and Preferences (the scrim blurs whatever moves behind it, every frame);
-   a job given a layer runs while that layer is up. */
+   now); it stays until it returns false. One that has nothing to do for a
+   while returns the ms it can wait, and when they all can, no frame is asked
+   for until the first is due: a 174Hz screen used to run the page 174 times
+   a second for a light that is drawn thirty. Hall jobs stop behind the
+   Ledger and Preferences (the scrim blurs whatever moves behind it, every
+   frame); a job given a layer runs while that layer is up. */
 var layers = { ledger: false, prefs: false };
 function full() { return root.dataset.motion !== 'reduced'; }
 function awake(layer) {
@@ -62,27 +82,41 @@ function awake(layer) {
   if (layer) return layers[layer];
   return !layers.ledger && !layers.prefs;
 }
-var jobs = [], raf = 0, last = 0;
+var jobs = [], raf = 0, last = 0, nap = 0, asked = 0;
+function ask() {
+  clearTimeout(nap);
+  nap = 0;
+  asked = performance.now();
+  raf = requestAnimationFrame(tick);
+}
 function tick(now) {
   raf = 0;
   var dt = last ? Math.min(50, now - last) : 16;
-  if (last) weigh(now - last);
+  if (last) weigh(performance.now() - asked);
   last = now;
-  var due = jobs, keep = [], ran = false;
+  var due = jobs, keep = [], ran = false, rest = 1000;
   jobs = [];
   for (var i = 0; i < due.length; i++) {
     var j = due[i];
     if (!awake(j.layer)) { keep.push(j); continue; }
     ran = true;
     var stay = true;
-    try { stay = j.fn(dt, now) !== false; } catch (e) { stay = false; console.error(e); }
-    if (stay) keep.push(j); else j.on = false;
+    try { stay = j.fn(dt, now); } catch (e) { stay = false; console.error(e); }
+    if (stay === false) { j.on = false; continue; }
+    keep.push(j);
+    rest = Math.min(rest, stay > 1 ? stay : 0);
   }
+  if (jobs.length) rest = 0;                      // one started by another
   jobs = keep.concat(jobs);
-  if (ran && jobs.length) raf = requestAnimationFrame(tick);
-  else last = 0;
+  if (!ran || !jobs.length) { last = 0; return; }
+  if (rest > 8) nap = setTimeout(ask, rest - 4);
+  else ask();
 }
-function wake() { if (!raf && jobs.length) { last = 0; raf = requestAnimationFrame(tick); } }
+function wake() {
+  if (raf || !jobs.length) return;
+  if (!nap) last = 0;
+  ask();
+}
 function job(fn, layer) {
   var j = { fn: fn, layer: layer || '', on: false };
   return function () {
@@ -108,6 +142,7 @@ hear('prefs', function (d) {
 });
 
 /* ---- what the machine can carry ------------------------------------------
+   Judged by how long a frame that is asked for takes to come.
    Tier 0 is everything, 1 a coarser canvas with less dust, 2 no canvas. It
    only ever goes down, after two seconds of late frames in a row's average,
    and ?fx=0..2 holds it (?fx=0 is also how a machine with no GPU, or a

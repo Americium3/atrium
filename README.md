@@ -21,8 +21,8 @@ Atrium serves `http://127.0.0.1:8769` and currently fronts:
 
 The hall is the foyer of a 1930s picture palace, and it is a room: the wall
 behind the clock is folded, and a side wall comes forward from each end of it
-with that side's arches in it, all drawn from one point of view that leans a
-little the way your pointer goes. The wall is damask hung bay
+with that side's arches in it, all drawn from one fixed point
+of view. The wall is damask hung bay
 by bay under a relief frieze and a dentil cornice, with antique-mirror
 pilasters, torchieres in the outer bays and lit onyx pier lights between the
 arches. The floor is waxed terrazzo in one perspective plane, with a foyer
@@ -191,9 +191,8 @@ Chinese.
 ### Depth
 
 The floor, the folded wall, the arches, the clock's niche and the bells all
-take their place and size from one eye on the clock's axis. The eye leans with
-the pointer and each arch turns a little to look at it (fine pointers only; off
-under reduced motion, though the depth stays). One key light governs every
+take their place and size from one eye on the clock's axis. The eye stands still
+and so does the room: nothing built into it moves with the pointer. One key light governs every
 shadow and every lit edge.
 
 ## Preferences

@@ -315,7 +315,7 @@ function build() {
   // A machine that would draw this on its processor is better off without
   // it, unless the reader has asked for a tier by hand (?fx=).
   var ask = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false,
-              powerPreference: 'low-power', failIfMajorPerformanceCaveat: !M.held };
+              failIfMajorPerformanceCaveat: !M.held };
   try { gl = cv.getContext('webgl', ask); } catch (e) { gl = null; }
   if (!gl) { cv = null; return; }
   cv.addEventListener('webglcontextlost', lost);
@@ -685,16 +685,19 @@ function toward(v, to, dt, tau) { return v + (to - v) * (1 - Math.exp(-dt / tau)
 function easeOut(x) { x = 1 - Math.min(1, Math.max(0, x)); return 1 - x * x * x; }
 
 /* At rest the room is drawn thirty times a second, which haze and a creeping
-   sun never show. The pointer or an event buys two seconds of every frame. */
+   sun never show, and the loop sleeps between. The pointer or an event buys
+   two seconds of every frame, up to ninety a second: light this soft shows
+   nothing more on a faster screen. */
 var run = M.job(function (dt) {
   if (!gl || !ready) return false;
   clock += dt;
   owed += dt;
-  if (clock > hotTill && owed < 30) return true;
+  var rest = clock > hotTill ? 30 : 0;
+  if (owed < (rest || 11)) return rest ? rest - owed : true;
   step(Math.min(owed, 60));
   owed = 0;
   draw();
-  return true;
+  return rest || true;
 });
 
 function step(dt) {
