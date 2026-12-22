@@ -308,9 +308,20 @@ band of running news is gone, with call bells where it was.
       round the drawing and turn that) and when its element is not displayed
       (a lamp's loop stands by day).
     - No standing `will-change` on what is drawn and still. What only a
-      throw moves is lifted on to its own surfaces while a throw is on (`.astir`, `motion.js`) and laid down
-      after: kept up, they more than doubled what the graphics card put
-      together in every frame.
+      throw moves is lifted on to its own surfaces while a throw is on
+      (`.astir`, `motion.js`) and laid down after: kept up, they more than
+      doubled what the graphics card put together in every frame. Lifting and
+      laying down each draw the whole floor again, so the hand has to rest on
+      the switch or press it: the switch stands in the middle of the way from
+      arch to arch, and a pointer crossing it lifts nothing.
+    - What loops never takes a second animation of the same property. One
+      flash on a looping light put that loop on the page's own thread for
+      good, so a flash has a part of its own (`blaze` and `glint` beside the
+      halo and the shine, `living-masthead.js`).
+    - What is redrawn has a size of its own. The hall is exactly one screen
+      high when it fits (`#hall.fits`), and a pane in a case grows from
+      nothing: measured by their contents, both were laid out twice at two
+      sizes for every new reading, and the marble was drawn again each time.
     - A `mix-blend-mode`, `filter` or `backdrop-filter` on or over anything
       that moves at rest is a surface of its own in every frame, so light laid
       on what moves is a low alpha and not a blend. A scrim that is not up is

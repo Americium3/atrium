@@ -426,6 +426,10 @@ box ended up, and the probe shows how wide it was *allowed* to be, which is
 the number a `clamp()` never reports. Both drive headless Chrome and neither
 needs the hub restarted.
 
+A Claude session never runs these on the owner's PC, nor starts any browser
+there from a command line (the owner, 2026-12-22). It looks at the hall in the
+Claude app's own browser pane, or on another machine.
+
 For anything anchored to the bottom of the screen, meaning the whole signal desk,
 use `look.py` instead of pairing the two. Headless Chrome reports
 `innerHeight` about 99px shorter than the surface it composites the shot

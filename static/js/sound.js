@@ -93,7 +93,9 @@ function restock() {
   if (urgent.length) { next(); return; }
   if (stocking || !standing) return;
   stocking = true;
-  idle(function () { stocking = false; next(); });
+  // A page that is never idle (a render running beside it) still gets its
+  // sounds: all this does here is copy one take into a buffer.
+  idle(function () { stocking = false; next(); }, { timeout: 300 });
 }
 /* A take to play, or null and `then` once there is one. */
 function take(id, then) {
