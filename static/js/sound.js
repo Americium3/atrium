@@ -19,11 +19,11 @@ var hear = window.Motion.hear;
 // below can then be cut before there is a context to ask.
 var RATE = 48000;
 var VOICES = 24;        // struck at once, over the whole house
-var DOZE_MS = 20000;    // of silence before the sound card is let go
 
 function near(x, by) { return x * (1 + (Math.random() * 2 - 1) * by); }
 function hz(note) { return 440 * Math.pow(2, (note - 69) / 12); }
 function level(db) { return Math.pow(10, db / 20); }
+function spread(by) { return (Math.random() * 2 - 1) * by; }
 function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
 
 /* ---- what is cut once ----------------------------------------------------
@@ -175,9 +175,10 @@ function House(ctx) {
   floor.type = 'highpass';
   floor.frequency.value = 28;
   var hand = ctx.createDynamicsCompressor();
-  hand.threshold.value = -20;
-  hand.knee.value = 16;
-  hand.ratio.value = 4;
+  // One sound passes under it untouched; only a pile of them is held.
+  hand.threshold.value = -14;
+  hand.knee.value = 12;
+  hand.ratio.value = 5;
   hand.attack.value = 0.004;
   hand.release.value = 0.2;
   var top = ctx.createBiquadFilter();
@@ -198,10 +199,13 @@ function House(ctx) {
 House.prototype.play = function (name, d, x, t) {
   var s = SOUNDS[name];
   if (!s) return null;
-  if (this.voices.length >= VOICES) {
+  // A voice already on its way out keeps its place until it has gone, but it
+  // does not count against the next one.
+  var sounding = this.voices.filter(function (v) { return !v.hushed; });
+  if (sounding.length >= VOICES) {
     // A hover gives way; anything else takes the oldest one's place.
     if (s.slight) return null;
-    this.voices[0].hush(0.03);
+    sounding[0].hush(0.03);
   }
   var v = new Voice(this, x || 0, level(s.db) * near(1, 0.12), s.wet);
   s.play(v, t === undefined ? this.ctx.currentTime + 0.005 : t, d || {});
@@ -217,7 +221,6 @@ function Voice(house, x, gain, wet) {
   this.left = 0;        // sources still to finish
   this.sources = [];
   this.pans = [];
-  this.born = performance.now();
   this.out = c.createGain();
   this.out.gain.value = gain;
   this.send = c.createGain();
@@ -251,7 +254,7 @@ Voice.prototype.run = function (src, t, end) {
   src.stop(end);
 };
 Voice.prototype.end = function () {
-  this.pans.concat(this.out, this.send).forEach(function (n) { n.disconnect(); });
+  this.sources.concat(this.pans, this.out, this.send).forEach(function (n) { n.disconnect(); });
   this.sources = [];
   var i = this.house.voices.indexOf(this);
   if (i >= 0) this.house.voices.splice(i, 1);
@@ -375,7 +378,7 @@ Voice.prototype.pad = function (t, notes, o) {
   });
   notes.forEach(function (n, i) {
     sides.forEach(function (q, k) {
-      v.tone(near(t + i * (o.stagger || 0), 0), { type: 'triangle', f: hz(n) * (1 + (k ? 1 : -1) * near(0.0017, 0.4)),
+      v.tone(t + i * (o.stagger || 0), { type: 'triangle', f: hz(n) * (1 + (k ? 1 : -1) * near(0.0017, 0.4)),
         a: near(o.a * Math.pow(0.88, i), 0.1), swell: o.swell, peak: o.peak, into: q });
     });
   });
@@ -422,16 +425,16 @@ function warm(d) { return d.to !== 'bureau'; }
    event carried. */
 var SOUNDS = {
   /* the arches */
-  'gate.enter': { db: -20, wet: 0.5, gap: 90, as: 'hover', slight: true, play: function (v, t, d) {
+  'gate.enter': { db: -27.4, wet: 0.5, gap: 90, as: 'hover', slight: true, play: function (v, t, d) {
     v.air(t, { type: 'bandpass', f: [[0, 380], [0.14, 900], [0.34, 420]], q: 0.6, a: 0.42, swell: 0.36, peak: 0.35 });
     v.air(t + 0.02, { f: 700, a: 0.2, up: 0.004, d: 0.03 });
     v.struck(t + near(0.024, 0.3), hz(d.note || 77), CELESTA, 0.6, { up: 0.007 });
   } },
-  'gate.press': { db: -20, wet: 0.22, play: function (v, t) {
+  'gate.press': { db: -6.2, wet: 0.22, play: function (v, t) {
     v.tap(t, 'tick', 0.9, 0.92);
     v.thud(t, 210, 160, 0.3, 0.06);
   } },
-  'gate.open': { db: -20, wet: 0.45, play: function (v, t, d) {
+  'gate.open': { db: -15.2, wet: 0.45, play: function (v, t, d) {
     // The rings leave the middle for both jambs, bunching as the cloth gathers.
     for (var i = 0; i < 16; i++) {
       var p = i / 15, side = i % 2 ? 1 : -1;
@@ -446,38 +449,38 @@ var SOUNDS = {
       { a: 0.17, swell: 1.0, peak: 0.5, stagger: 0.05, dim: 420, bright: 2300 });
     v.thud(t + 0.6, 96, 62, 0.34, 0.2);
   } },
-  'gate.dark': { db: -20, wet: 0.2, play: function (v, t) {
+  'gate.dark': { db: -6.8, wet: 0.2, play: function (v, t) {
     v.thud(t, 118, 74, 0.9, 0.17);
     v.air(t, { f: 260, a: 0.8, up: 0.004, d: 0.08 });
     // The relay is thrown, and thrown again, and nothing lights.
     v.tap(t + 0.085, 'relay', 0.3, 0.66);
     v.tap(t + 0.21, 'relay', 0.14, 0.6);
   } },
-  'gate.up': { db: -20, wet: 0.5, play: function (v, t) {
+  'gate.up': { db: -19.5, wet: 0.5, gap: 140, as: 'state', play: function (v, t) {
     v.tap(t, 'relay', 0.42, 0.95);
     v.struck(t + 0.09, hz(72), CELESTA, 0.45, { up: 0.008 });
     v.struck(t + near(0.25, 0.04), hz(77), CELESTA, 0.5, { up: 0.008 });
   } },
-  'gate.down': { db: -20, wet: 0.5, play: function (v, t) {
+  'gate.down': { db: -18.8, wet: 0.5, gap: 140, as: 'state', play: function (v, t) {
     v.struck(t, hz(77), CELESTA, 0.45, { up: 0.012, d: 0.7 });
     v.struck(t + near(0.17, 0.04), hz(72), CELESTA, 0.45, { up: 0.012, d: 0.8 });
     v.tap(t + 0.36, 'relay', 0.36, 0.72);
   } },
 
   /* the lever */
-  'throw.pull': { db: -20, wet: 0.2, play: function (v, t) {
+  'throw.pull': { db: -7.9, wet: 0.2, play: function (v, t) {
     v.tap(t, 'key', 0.6, 0.72);
     v.thud(t, 205, 150, 0.4, 0.09);
     v.creak(t + 0.03, 0.2, 36, 64, 0.9);
   } },
-  'throw.break': { db: -20, wet: 0.3, play: function (v, t) {
-    v.air(t, { white: true, type: 'bandpass', f: 3000, q: 0.5, a: 0.9, up: 0.0005, d: 0.02 });
+  'throw.break': { db: -1.9, wet: 0.3, play: function (v, t) {
+    v.air(t, { white: true, type: 'bandpass', f: 2300, q: 0.5, a: 0.9, up: 0.0008, d: 0.02 });
     v.tap(t, 'relay', 0.6, 1.2);
     // The arc hangs on for a tenth of a second, chopped by the mains.
-    v.air(t + 0.006, { white: true, type: 'bandpass', f: [[0, 4600], [0.18, 2300]], q: 0.9, a: 0.36, up: 0.004, d: 0.24, buzz: 120 });
+    v.air(t + 0.006, { white: true, type: 'bandpass', f: [[0, 3500], [0.18, 1900]], q: 0.9, a: 0.36, up: 0.004, d: 0.24, buzz: 120 });
     v.struck(t, 1190, [[1, 0.5, 0.14], [1.72, 0.3, 0.09]], 0.4);
   } },
-  'throw.make': { db: -20, wet: 0.42, play: function (v, t, d) {
+  'throw.make': { db: -13.2, wet: 0.42, play: function (v, t, d) {
     var salon = warm(d), f = salon ? 392 : 440;
     // Two blades, a hair apart in pitch and in time.
     v.struck(t, near(f, 0.01), COPPER, 0.42);
@@ -496,19 +499,19 @@ var SOUNDS = {
       { a: 0.15, swell: 1.25, peak: 0.36, dim: 360, bright: salon ? 1500 : 2700 });
     v.tone(t + 0.09, { f: hz(salon ? 41 : 38), a: 0.26, swell: 1.2, peak: 0.36 });
   } },
-  'throw.seat': { db: -20, wet: 0.3, play: function (v, t) {
+  'throw.seat': { db: -8, wet: 0.3, play: function (v, t) {
     v.struck(t, near(560, 0.02), COPPER, 0.5, { d: 0.45 });
     v.tap(t, 'relay', 0.4, 0.85);
     v.thud(t, 128, 82, 0.55, 0.11);
   } },
   // Cut short by the landing: the hall knows how long the arches take, this does not.
-  'throw.releaf': { db: -20, wet: 0.3, play: function (v, t) {
+  'throw.releaf': { db: -25.7, wet: 0.3, play: function (v, t) {
     [-1, 1].forEach(function (side) {
       v.air(t, { f: [[0, 90], [0.4, 170], [1.3, 110]], a: 1.5, swell: 1.5, peak: 0.34, into: v.at(side * 0.5) });
     });
     v.air(t, { type: 'bandpass', f: [[0, 300], [0.6, 460]], q: 1.4, a: 0.3, swell: 1.4, peak: 0.3, buzz: 17 });
   } },
-  'throw.landed': { db: -20, wet: 0.4, play: function (v, t) {
+  'throw.landed': { db: -10.1, wet: 0.4, play: function (v, t) {
     v.thud(t, 92, 54, 0.8, 0.3);
     v.air(t, { f: 380, a: 0.5, up: 0.005, d: 0.11 });
     v.thud(t + near(0.05, 0.3), 118, 76, 0.32, 0.16, v.at(-0.45));
@@ -517,44 +520,39 @@ var SOUNDS = {
   } },
 
   /* the Ledger */
-  'ledger.open': { db: -20, wet: 0.32, play: function (v, t) {
+  'ledger.open': { db: -16.8, wet: 0.32, play: function (v, t) {
     for (var i = 0; i < 7; i++) v.tap(t + near(0.02 + 0.3 * Math.pow(i / 6, 0.8), 0.08), 'detent', 0.13, 0.55);
-    if (!v.calm) {
-      v.air(t, { type: 'bandpass', f: 560, q: 1, a: 0.32, swell: 0.4, peak: 0.4 });
-      // The carrier comes down the tube from the hall to the drawer.
-      var tube = v.at(-0.7, 0.1, t, 0.45);
-      v.air(t + 0.04, { type: 'bandpass', f: [[0, 260], [0.24, 1250], [0.52, 380]], q: 1.5, a: 1.25, swell: 0.55, peak: 0.52, into: tube });
-      v.air(t + 0.04, { type: 'bandpass', f: [[0, 520], [0.24, 2300], [0.52, 760]], q: 3, a: 0.3, swell: 0.55, peak: 0.52, into: tube });
-    }
-    var land = t + (v.calm ? 0.3 : 0.53);
+    v.air(t, { type: 'bandpass', f: 560, q: 1, a: 0.32, swell: 0.4, peak: 0.4 });
+    // The carrier comes down the tube from the hall to the drawer.
+    var tube = v.at(-0.7, 0.1, t, 0.45), land = t + 0.53;
+    v.air(t + 0.04, { type: 'bandpass', f: [[0, 260], [0.24, 1250], [0.52, 380]], q: 1.5, a: 1.25, swell: 0.55, peak: 0.52, into: tube });
+    v.air(t + 0.04, { type: 'bandpass', f: [[0, 520], [0.24, 2300], [0.52, 760]], q: 3, a: 0.3, swell: 0.55, peak: 0.52, into: tube });
     v.thud(land, 152, 92, 0.7, 0.15);
     v.air(land, { f: 460, a: 0.45, up: 0.004, d: 0.06 });
     v.tap(land, 'key', 0.22, 0.66);
   } },
-  'ledger.close': { db: -20, wet: 0.28, play: function (v, t) {
+  'ledger.close': { db: -14.2, wet: 0.28, play: function (v, t) {
     v.tap(t, 'key', 0.25, 0.8);
-    if (!v.calm) {
-      v.air(t, { type: 'bandpass', f: [[0, 340], [0.08, 980], [0.32, 300]], q: 1.3, a: 1, swell: 0.36, peak: 0.24, into: v.at(0, -0.5, t, 0.34) });
-    }
+    v.air(t, { type: 'bandpass', f: [[0, 340], [0.08, 980], [0.32, 300]], q: 1.3, a: 1, swell: 0.36, peak: 0.24, into: v.at(0, -0.5, t, 0.34) });
     for (var i = 0; i < 4; i++) v.tap(t + near(0.05 + 0.055 * i, 0.1), 'detent', 0.1, 0.52);
     v.thud(t + 0.3, 138, 88, 0.6, 0.12);
     v.tap(t + 0.3, 'relay', 0.4, 0.8);
   } },
-  'ledger.drop': { db: -20, wet: 0.3, gap: 70, play: function (v, t) {
+  'ledger.drop': { db: -6.7, wet: 0.3, gap: 70, play: function (v, t) {
     v.air(t, { white: true, type: 'bandpass', f: 1900, q: 0.6, a: 0.16, up: 0.003, d: 0.04 });
     v.tap(t + 0.015, 'tick', 0.75, 1.12);
     v.tap(t + near(0.07, 0.15), 'ring', 0.14, 0.62);
   } },
   // Rises a fifth to the note the glass answers an octave up, if the reader stays.
-  'ledger.dwell': { db: -20, wet: 0.35, slight: true, play: function (v, t, d) {
+  'ledger.dwell': { db: -34.9, wet: 0.35, slight: true, play: function (v, t, d) {
     var secs = (d.ms || 420) / 1000;
     v.tone(t, { f: hz(65), to: hz(72), glide: secs, a: 0.8, swell: secs + 0.06, peak: 0.86 });
     v.tone(t, { f: hz(77), to: hz(84), glide: secs, a: 0.12, swell: secs + 0.06, peak: 0.86 });
   } },
-  'ledger.read': { db: -20, wet: 0.45, gap: 60, play: function (v, t) {
+  'ledger.read': { db: -16.1, wet: 0.45, gap: 60, play: function (v, t) {
     v.struck(t, hz(96), GLASS, 0.7, { up: 0.001 });
   } },
-  'ledger.stamp': { db: -20, wet: 0.24, play: function (v, t, d) {
+  'ledger.stamp': { db: -8, wet: 0.24, play: function (v, t, d) {
     v.thud(t, 172, 64, 1, 0.17);
     v.air(t, { f: 560, a: 0.9, up: 0.0015, d: 0.05 });
     v.thud(t, 112, 88, 0.4, 0.24);
@@ -562,109 +560,109 @@ var SOUNDS = {
     // One tick to a card, in step with the column. A long column runs faster
     // than ticks can be told apart, so past 60 a second some are let go.
     var step = d.step || 40, n = d.n || 1, gap = Math.max(step, 16), k = Math.ceil(n * step / gap);
-    for (var i = 0; i < k; i++) v.tap(t + 0.04 + near(i * gap / 1000, 0.02), 'detent', 0.15, near(1 + 0.3 * i / k, 0.05), i % 3 ? v.mid : v.at(near(0, 1) + 0.1));
+    for (var i = 0; i < k; i++) v.tap(t + 0.04 + near(i * gap / 1000, 0.02), 'detent', 0.15, near(1 + 0.3 * i / k, 0.05), i % 3 ? v.mid : v.at(spread(0.3)));
   } },
-  'ledger.chip': { db: -20, wet: 0.16, play: function (v, t) {
+  'ledger.chip': { db: -6.5, wet: 0.16, play: function (v, t) {
     v.tap(t, 'key', 0.85, 1);
     v.tap(t + near(0.075, 0.12), 'key', 0.3, 1.25);
   } },
 
   /* Preferences and the key plate */
-  'prefs.open': { db: -20, wet: 0.26, play: function (v, t) {
+  'prefs.open': { db: -16, wet: 0.26, play: function (v, t) {
     v.tap(t, 'relay', 0.55, 0.82);
     v.tap(t + 0.035, 'tick', 0.25, 0.8);
-    if (!v.calm) v.air(t + 0.02, { type: 'bandpass', f: [[0, 260], [0.18, 620]], q: 0.7, a: 0.5, swell: 0.32, peak: 0.45 });
+    v.air(t + 0.02, { type: 'bandpass', f: [[0, 260], [0.18, 620]], q: 0.7, a: 0.5, swell: 0.32, peak: 0.45 });
     v.thud(t + 0.17, 122, 78, 0.75, 0.16);
     v.struck(t + 0.17, near(530, 0.03), [[1, 0.5, 0.08], [2.3, 0.2, 0.05]], 0.4);
   } },
-  'prefs.close': { db: -20, wet: 0.24, play: function (v, t) {
-    if (!v.calm) v.air(t, { type: 'bandpass', f: [[0, 560], [0.16, 250]], q: 0.7, a: 0.4, swell: 0.22, peak: 0.35 });
+  'prefs.close': { db: -16.8, wet: 0.24, play: function (v, t) {
+    v.air(t, { type: 'bandpass', f: [[0, 560], [0.16, 250]], q: 0.7, a: 0.4, swell: 0.22, peak: 0.35 });
     v.thud(t + 0.11, 132, 84, 0.65, 0.13);
     v.tap(t + 0.12, 'relay', 0.55, 0.9);
     v.tap(t + 0.16, 'relay', 0.28, 1.08);
   } },
   // The rotary walks over its stops.
-  'set.theme': { db: -20, wet: 0.2, play: function (v, t) {
+  'set.theme': { db: -15.9, wet: 0.2, play: function (v, t) {
     [0.7, 0.55, 0.85].forEach(function (a, i) { v.tap(t + near(i * 0.052, 0.12), 'detent', a, 0.86 + 0.05 * i); });
     v.thud(t + 0.104, 230, 170, 0.3, 0.05);
   } },
   // A small knife switch: the slide of the blade, then the jaw.
-  'set.lang': { db: -20, wet: 0.24, play: function (v, t) {
+  'set.lang': { db: -13.9, wet: 0.24, play: function (v, t) {
     v.air(t, { white: true, type: 'bandpass', f: 1700, q: 0.8, a: 0.14, swell: 0.06, peak: 0.6 });
     v.struck(t + 0.05, near(820, 0.02), COPPER, 0.42, { d: 0.35 });
     v.tap(t + 0.05, 'relay', 0.5, 0.95);
     v.thud(t + 0.05, 170, 120, 0.3, 0.07);
   } },
-  'set.ui': { db: -20, wet: 0.16, play: function (v, t) {
+  'set.ui': { db: -6.8, wet: 0.16, play: function (v, t) {
     v.tap(t, 'key', 0.9, 0.86);
     v.thud(t, 165, 130, 0.3, 0.06);
     v.tap(t + near(0.09, 0.12), 'key', 0.28, 1.1);
   } },
   // The bat goes over centre: nothing, then all at once.
-  'set.motion': { db: -20, wet: 0.2, play: function (v, t) {
+  'set.motion': { db: -10.1, wet: 0.2, play: function (v, t) {
     v.tap(t, 'detent', 0.3, 0.7);
     v.tap(t + near(0.03, 0.15), 'relay', 0.85, 0.74);
     v.thud(t + 0.03, 215, 140, 0.45, 0.07);
   } },
-  'set.sound': { db: -20, wet: 0.2, play: function (v, t) {
+  'set.sound': { db: -6.6, wet: 0.2, play: function (v, t) {
     v.tap(t, 'detent', 0.75, 0.74);
     v.thud(t, 190, 150, 0.3, 0.05);
     v.tone(t, { f: hz(53), a: 0.16, swell: 0.4, peak: 0.3 });
   } },
   // Pressed where it already stands: it only knocks on its stop.
-  'set.same': { db: -20, wet: 0.16, play: function (v, t) { v.tap(t, 'detent', 0.7, 0.66); } },
+  'set.same': { db: -8, wet: 0.16, play: function (v, t) { v.tap(t, 'detent', 0.7, 0.66); } },
   // Sound comes on: what the house can do, in one breath.
-  'sound.on': { db: -20, wet: 0.5, play: function (v, t) {
+  'sound.on': { db: -16.2, wet: 0.5, play: function (v, t) {
     v.tap(t, 'detent', 0.4, 0.74);
     v.pad(t + 0.05, [53, 60, 65, 69], { a: 0.14, swell: 1.7, peak: 0.24, stagger: 0.05, dim: 420, bright: 1900 });
     [72, 77, 81, 84].forEach(function (n, i) { v.struck(t + 0.09 + near(i * 0.085, 0.06), hz(n), CELESTA, 0.3, { up: 0.007 }); });
   } },
-  'theme.onyx': { db: -20, wet: 0.45, play: function (v, t) {
+  'theme.onyx': { db: -16.8, wet: 0.45, play: function (v, t) {
     // Filaments take the current one by one, then the bank warms.
     for (var i = 0; i < 6; i++) {
       v.struck(t + near(0.03 + i * 0.085, 0.1), hz([84, 89, 86, 91, 93, 96][i]), GLASS, 0.075, { up: 0.004, d: 0.6, into: v.at((i % 2 ? 1 : -1) * (0.7 - i * 0.1)) });
     }
     v.pad(t, [41, 53, 57, 60, 65], { a: 0.17, swell: 1.7, peak: 0.45, stagger: 0.04, dim: 260, bright: 1700 });
   } },
-  'theme.ivory': { db: -20, wet: 0.6, play: function (v, t) {
+  'theme.ivory': { db: -19.6, wet: 0.6, play: function (v, t) {
     [77, 81, 84, 86, 89, 91, 93].forEach(function (n, i) {
-      var at = t + near(0.02 + i * 0.075, 0.2), into = v.at(near(0, 1) + (i % 2 ? 1 : -1) * (0.15 + 0.09 * i));
+      var at = t + near(0.02 + i * 0.075, 0.2), into = v.at(spread(0.1) + (i % 2 ? 1 : -1) * (0.15 + 0.09 * i));
       v.tone(at, { f: hz(n) * near(1, 0.0015), a: 0.2 * Math.pow(0.86, i), swell: near(1.15, 0.12), peak: 0.24, into: into });
       v.tone(at, { f: hz(n) * near(1.0045, 0.0015), a: 0.12 * Math.pow(0.86, i), swell: near(1.05, 0.12), peak: 0.3, into: into });
     });
-    if (!v.calm) v.air(t, { type: 'bandpass', f: [[0, 1200], [0.6, 3200], [1.4, 2000]], q: 0.7, a: 0.16, swell: 1.4, peak: 0.4 });
+    v.air(t, { type: 'bandpass', f: [[0, 1200], [0.6, 3200], [1.4, 2000]], q: 0.7, a: 0.16, swell: 1.4, peak: 0.4 });
   } },
-  'plate.open': { db: -20, wet: 0.32, play: function (v, t) {
+  'plate.open': { db: -4.9, wet: 0.32, play: function (v, t) {
     v.struck(t, near(870, 0.02), BRASS, 0.5, { up: 0.002 });
     v.tap(t, 'tick', 0.4, 1);
     // It swings and touches twice more, each less.
     v.struck(t + near(0.13, 0.08), near(880, 0.02), BRASS, 0.16, { up: 0.003, d: 0.7 });
     v.struck(t + near(0.23, 0.08), near(885, 0.02), BRASS, 0.07, { up: 0.003, d: 0.6 });
   } },
-  'plate.close': { db: -20, wet: 0.24, play: function (v, t) {
+  'plate.close': { db: -6.1, wet: 0.24, play: function (v, t) {
     v.struck(t, near(760, 0.02), BRASS, 0.4, { up: 0.002, d: 0.35 });
     v.tap(t, 'tick', 0.5, 0.82);
     v.thud(t, 180, 130, 0.35, 0.07);
   } },
 
   /* the desk, the clock, the door */
-  'dispatch': { db: -20, wet: 0.5, gap: 1200, play: function (v, t) {
+  'dispatch': { db: -18.6, wet: 0.5, gap: 1200, play: function (v, t) {
     v.tap(t, 'tick', 0.1, 1.3);
     v.struck(t, hz(81), CUP, 0.5, { up: 0.003 });
     v.struck(t + near(0.27, 0.03), hz(77), CUP, 0.5, { up: 0.003, d: 1.15 });
   } },
-  'hour': { db: -20, wet: 0.55, play: function (v, t) {
+  'hour': { db: -16, wet: 0.55, play: function (v, t) {
     v.air(t, { f: 900, a: 0.35, up: 0.002, d: 0.03 });
     v.struck(t, hz(62), BELL, 0.42, { up: 0.004 });
   } },
-  'live': { db: -20, wet: 0.55, play: function (v, t) {
+  'live': { db: -16.2, wet: 0.55, play: function (v, t) {
     v.thud(t, 88, 56, 0.5, 0.3);
     v.pad(t, [41, 53, 60, 65, 69], { a: 0.17, swell: 2.1, peak: 0.17, stagger: 0.035, dim: 300, bright: 1700 });
     v.struck(t + 0.16, hz(72), CELESTA, 0.16, { up: 0.012, d: 1.3 });
     v.struck(t + 0.3, hz(81), CELESTA, 0.12, { up: 0.012, d: 1.3 });
   } },
   // The finger finding the edge of a button.
-  'hover': { db: -20, wet: 0.12, gap: 90, as: 'hover', slight: true, play: function (v, t) {
+  'hover': { db: -17.5, wet: 0.12, gap: 90, as: 'hover', slight: true, play: function (v, t) {
     v.tap(t, 'feather', 0.9, near(1, 0.05));
   } }
 };
@@ -722,6 +720,8 @@ CUTS.escapement = function () {
   return b;
 };
 
+var HUM = 0.0036, VENT = 0.0045, MURMUR = 0.0075, CLOCK = 0.0036, BREEZE = 0.0055;
+
 function Room(house, day) {
   var c = house.ctx, me = this, t = c.currentTime;
   me.ctx = c;
@@ -756,12 +756,12 @@ function Room(house, day) {
   [[87.31, 0.42], [87.43, 0.2], [174.61, 0.3], [174.7, 0.16], [261.63, 0.05], [349.23, 0.035]].forEach(function (h) {
     var o = c.createOscillator();
     o.frequency.value = h[0];
-    me.run(o, gain(h[1] * 0.0085, me.night));
+    me.run(o, gain(h[1] * HUM, me.night));
   });
   me.vents = [-0.75, 0.75].map(function (x, i) {
     var p = node(c.createStereoPanner(), me.out);
     p.pan.value = x;
-    var v = filter('lowpass', 300, 0, filter('highpass', 90, 0, gain(1, p)));
+    var v = filter('lowpass', 300, 0, filter('highpass', 90, 0, gain(VENT, p)));
     me.loop(table('pink'), i ? 0.93 : 1.06, v, t, i * 2);
     return v;
   });
@@ -774,18 +774,17 @@ function Room(house, day) {
     me.loop(buf, 0.97, filter('lowpass', 1100, 0, me.crowd), now);
     me.crowd.gain.setTargetAtTime(MURMUR, now, 1);
   });
-  var clock = gain(0.0042, me.out);
+  var clock = gain(CLOCK, me.out);
   clock.connect(me.far);
   // Set by the wall clock, so the tick falls on the hand's own second.
   me.loop(table('escapement'), 1, clock, t, me.offset === undefined ? (Date.now() / 1000) % 8 : me.offset);
   me.dress(day, 0);
 }
-var MURMUR = 0.05;
 /* By day the lamps are out: the hum goes and the air has the street in it. */
 Room.prototype.dress = function (day, secs) {
   var t = this.ctx.currentTime, k = Math.max(0.001, secs / 3);
   this.night.gain.setTargetAtTime(day ? 0 : 1, t, k);
-  this.breeze.gain.setTargetAtTime(day ? 0.0065 : 0.0012, t, k);
+  this.breeze.gain.setTargetAtTime(day ? BREEZE : BREEZE / 5, t, k);
   this.vents.forEach(function (v) { v.frequency.setTargetAtTime(day ? 620 : 300, t, k); });
 };
 Room.prototype.fade = function (to, secs) {
@@ -818,7 +817,7 @@ var mode = asked();
 var house = null, ctx = null, room = null;
 var mute = !window.AudioContext || !window.StereoPannerNode;    // nothing to play it on
 var standing = false;   // the hall has landed
-var waking = 0, dozeT = 0, hideT = 0;
+var waking = 0, hideT = 0;
 var struckAt = {};
 
 function asked() {
@@ -847,8 +846,6 @@ function open() {
 function wake() {
   if (ctx.state === 'running' || waking) { settle(); return; }
   waking = performance.now();
-  window.removeEventListener('pointermove', stir, true);
-  var c = ctx;
   function up() {
     var late = performance.now() - waking > 500;
     waking = 0;
@@ -856,7 +853,7 @@ function wake() {
     if (late) house.voices.slice().forEach(function (v) { v.hush(0.02); });
     settle();
   }
-  c.resume().then(up, function () { waking = 0; });
+  ctx.resume().then(up, function () { waking = 0; });
 }
 /* The room follows from the state of things, whoever changed it. */
 function settle() {
@@ -869,47 +866,30 @@ function settle() {
     room.leave(0.18);
     room = null;
   }
-  doze();
 }
-/* A running context holds the sound card open, all day, for nothing. After a
-   silence it is let go, and the pointer moving again takes it back before it
-   can reach anything that sounds. */
-function doze() {
-  clearTimeout(dozeT);
-  dozeT = setTimeout(function () {
-    if (!house || room || ctx.state !== 'running') return;
-    if (house.voices.length) { doze(); return; }
-    rest();
-  }, DOZE_MS);
-}
-function rest() {
-  ctx.suspend();
-  if (mode !== 'off') window.addEventListener('pointermove', stir, { capture: true, passive: true });
-}
-function stir() {
-  window.removeEventListener('pointermove', stir, true);
-  if (house && mode !== 'off' && !hidden()) wake();
-}
-/* Everything down: over `secs`, then the context with it. */
+/* Everything down over `secs`, then the context with it. The levels fall on
+   the audio clock, so a throttled timer can only be late to a silence. */
 function strikeSet(secs) {
   clearTimeout(tollT);
   clearTimeout(hideT);
-  clearTimeout(dozeT);
   if (!house) return;
-  settle();
+  if (room) room.leave(secs);
+  room = null;
   house.voices.slice().forEach(function (v) { v.hush(secs); });
   hideT = setTimeout(function () {
     house.voices.slice().forEach(function (v) { v.end(); });
-    rest();
+    ctx.suspend();
   }, secs * 1000 + 30);
 }
 
 function play(name, d, x) {
   if (!house || mode === 'off' || hidden() || (!standing && name !== 'live')) return null;
+  // Only a press wakes the house. Struck while it sleeps, a sound is let go:
+  // kept, it would all come out at once at the next press.
+  if (ctx.state !== 'running' && !waking) return null;
   var s = SOUNDS[name], now = performance.now(), as = s.as || name;
   if (s.gap && now - (struckAt[as] || -1e9) < s.gap) return null;
   struckAt[as] = now;
-  if (ctx.state !== 'running') wake(); else doze();
   return house.play(name, d, x || 0);
 }
 
@@ -953,8 +933,9 @@ hear('gate', function (d) {
 var rolling = null;
 hear('throw', function (d) {
   if (d.beat === 'releaf') {
-    // Without motion the lever and the arches are simply there: one clank says so.
-    if (calm()) { play('throw.seat', d, 0); return; }
+    // Without motion the lever is simply over: no beat came before this one,
+    // and the contact speaks for the whole throw.
+    if (calm()) { play('throw.make', d, 0); return; }
     if (rolling) rolling.hush(0.1);
     rolling = play('throw.releaf', d, 0);
   } else if (d.beat === 'landed') {
@@ -1016,6 +997,7 @@ window.addEventListener('resize', restage, { passive: true });
    which is the half of a touch the browser counts. */
 function onPress() {
   if (mode === 'off' || hidden() || !pressed()) return;
+  clearTimeout(hideT);
   if (!house) open();
   else if (ctx.state !== 'running') wake();
 }
@@ -1027,28 +1009,19 @@ window.addEventListener('atrium:soundchange', function () {
   var was = mode;
   mode = asked();
   if (mode === was) return;
-  if (mode === 'off') { strikeSet(0.16); return; }
-  clearTimeout(hideT);
+  if (mode === 'off') { strikeSet(0.14); return; }
   // Another tab's Preferences can turn this one's sound on. It then waits
   // for a press here, like any other tab.
-  if (!house && pressed()) open();
+  if (pressed()) onPress();
   if (!house) return;
-  if (ctx.state !== 'running') wake(); else settle();
+  settle();
   if (was === 'off') play('sound.on', null, 0);
 });
 
-/* A hidden tab is quiet. The room is gone within a fifth of a second; a gate
-   that just opened its service in a new tab is allowed to finish its
-   sentence, and then the context rests. */
+/* A hidden tab is quiet within a fifth of a second, whatever was sounding.
+   Coming back, it waits for the next press, as it did the first time. */
 document.addEventListener('visibilitychange', function () {
-  if (!house || mode === 'off') return;
-  clearTimeout(hideT);
-  if (hidden()) {
-    clearTimeout(tollT);
-    settle();
-    hideT = setTimeout(function () { if (hidden()) strikeSet(0.2); }, house.voices.length ? 900 : 200);
-  } else if (mode === 'full') wake();
-  else if (ctx.state !== 'running') window.addEventListener('pointermove', stir, { capture: true, passive: true });
+  if (hidden() && mode !== 'off') strikeSet(0.14);
 });
 
 window.whenLive(function () {
@@ -1074,7 +1047,7 @@ window.Sound = {
     var ready = new Promise(function (go) {
       if (name === 'room') {
         murmur(function () { new Room(h, !!d.day).fade(1, 0.5); go(); });
-      } else { h.calm = !!d.calm; h.play(name, d, d.x || 0, 0); go(); }
+      } else { h.play(name, d, d.x || 0, 0); go(); }
     });
     return ready.then(function () { return off.startRendering(); }).then(function (b) {
       var l = b.getChannelData(0), r = b.getChannelData(1), out = new Float32Array(l.length * 2);
