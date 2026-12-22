@@ -834,6 +834,53 @@ def test_airing_today_follows_the_date_while_the_overview_fails(monkeypatch, cap
     assert caplog.text.count("autopilot overview failed") == 1
 
 
+def test_the_bell_counts_shows_with_something_left_to_watch(monkeypatch):
+    """The owner, 2026-12-22: the number is how many shows have an unwatched
+    episode, only. Shows and not episodes, and never a guess: what Autopilot
+    has not read yet, or cannot, leaves the last number standing."""
+    def show(ready, cold=False):
+        return {"ready": ready, "cold": cold, "missing": 3, "fetching": 1}
+
+    class Resp:
+        def __init__(self, body):
+            self.body = body
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.body
+
+    class Panel:
+        async def get(self, url, **kw):
+            assert url.endswith("/api/progress")
+            if self.body is None:
+                raise server.httpx.HTTPError("500")
+            return Resp(self.body)
+
+    src, panel = server.SOURCES["autopilot"], Panel()
+    monkeypatch.setattr(src, "stat", {})
+    for name, value in (("_ap_shows", []), ("_ap_ready", {}), ("_ap_cold_reads", 0), ("_ap_waiting", None)):
+        monkeypatch.setattr(server, name, value)
+
+    def read(body):
+        panel.body = body
+        asyncio.run(server.tick_autopilot_waiting(panel))
+        return src.stat.get("waiting")
+
+    assert read({"shows": {"1": show(0, True), "2": show(1)}}) is None      # just started: not known yet
+    assert read({"shows": {"1": show(4), "2": show(1), "3": show(0)}, "qb_ok": True, "qb_known": True}) == 2
+    assert read({"shows": {"1": show(0, True), "2": show(0, True), "3": show(0, True)}}) == 2
+    assert read(None) == 2                                                  # no answer
+    assert read({"shows": {}, "code": "no_token"}) == 2
+    assert read({"shows": {"1": show(0), "2": show(0)}, "qb_known": False}) == 2
+    assert read({"shows": {"1": show(3), "2": show(0), "3": show(0)}}) == 1  # one was watched to the end
+    for _ in range(server.AP_COLD_READS - 1):                               # one that never answers
+        assert read({"shows": {"1": show(1), "3": show(2), "4": show(0, True)}}) == 1
+    assert read({"shows": {"1": show(1), "3": show(2), "4": show(0, True)}}) == 2
+    assert read({"shows": {"1": show(0)}}) == 0
+
+
 def test_a_premiere_counts_only_on_its_own_day():
     first = datetime(2026, 10, 1, 21, 0)
     shows = [_show(first, airing=False)]   # not on the air yet

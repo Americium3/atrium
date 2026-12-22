@@ -161,6 +161,7 @@ var STR = {
     ariaBells: 'Call bells',
     'bell.orders': '{n} {n|ORDER|ORDERS}', 'bell.news': '{n} NEW',
     'bell.run': 'TRAIN TODAY', 'bell.run_now': 'TIME TO TRAIN',
+    'bell.ready': '{n} READY', 'bell.ready.leaf': '{n} {n|is|are} ready and waiting for you',
     bellQuiet: 'Nothing waiting', bellDark: 'DARK', bellDarkMore: 'Press to see how to light it',
     allDarkSign: 'NO SERVICE IS LIT',
     ariaLever: 'Bureau wing',
@@ -335,6 +336,7 @@ var STR = {
     ariaBells: '唤铃',
     'bell.orders': '{n} 笔待审', 'bell.news': '{n} 条新讯',
     'bell.run': '今日待练', 'bell.run_now': '该训练了',
+    'bell.ready': '{n} 项就绪', 'bell.ready.leaf': '有 {n} 项已就绪，等你来',
     bellQuiet: '没有等待处理的事', bellDark: '未点亮', bellDarkMore: '按下查看如何点亮',
     allDarkSign: '全部熄灯',
     ariaLever: '事务翼',
@@ -5148,6 +5150,12 @@ function callOf(svc) {
   var st = statuses[svc.id], s = stats[svc.id] || {};
   if (!st || st.state === 'checking') return { state: 'checking', leaf: t('lampChecking') };
   if (st.state === 'dark') return { state: 'dark', call: t('bellDark'), leaf: t('bellDarkMore') };
+  // Syzygy's is what it has ready and its owner has not been through yet, and
+  // nothing else: no notice of it rings here, and a press takes none off.
+  if (svc.id === 'autopilot') {
+    if (s.waiting > 0) return { state: 'calling', n: s.waiting, call: t('bell.ready', { n: s.waiting }), leaf: t('bell.ready.leaf', { n: s.waiting }), url: svc.url };
+    return { state: 'quiet', unsure: s.waiting === undefined, leaf: statText(svc) || t('bellQuiet'), url: svc.url };
+  }
   var news = feed.filter(function (d) { return d.origin === svc.id && isNew(d); });
   var n = 0, key = '';
   if (svc.id === 'bourse') { n = s.orders; key = 'bell.orders'; }
@@ -5192,7 +5200,7 @@ function renderBells() {
     // loaded, or a service that has only come back.
     var was = first ? null : bellsHeard[svc.id];
     var ids = (m.news || []).map(function (d) { return d.id; });
-    var known = m.state === 'quiet' || m.state === 'calling';
+    var known = !m.unsure && (m.state === 'quiet' || m.state === 'calling');
     heard[svc.id] = known ? { n: m.n || 0, ids: ids } : was || null;
     if (!known || !was) return;
     var fresh = ids.some(function (id) { return was.ids.indexOf(id) < 0; }) || (!ids.length && (m.n || 0) > was.n);
