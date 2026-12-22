@@ -1,11 +1,11 @@
 /* ==========================================================================
    THE PICTURE PALACE: THE ROOM (material pass)
    ==========================================================================
-   The canopy fascia and its fittings, the marquee, the back wall and the
+   The canopy fascia and its fittings, the back wall and the
    floor. Loaded after atrium.css; the gates, the clock and the furniture
    are dressed in their own sheets.
 
-   One light model. At night only emitters glow: the marquee's bulbs, the
+   One light model. At night only emitters glow: the calling bells, the
    crown's windows, the onyx in the pier lights, the torchieres' alabaster,
    the fanlights. Stone, gilt and velvet take their light from those. By
    day nothing is lit and the skylight, up and a little left, is the key.
@@ -16,7 +16,7 @@
   /* the canopy */
   --fascia-img: url('/static/assets/tex/room-portoro.webp');
   --fascia-veil: rgba(10, 7, 4, 0.06);
-  --fascia-up: rgba(255, 170, 88, 0.24);       /* the bulbs' light rising */
+  --fascia-up: rgba(255, 170, 88, 0.24);       /* the room's light rising */
   --fascia-head: rgba(0, 0, 0, 0.55);
   --wm-return: #d8a446;                         /* lit from below */
   --wm-return-ag: #cfc5ae;
@@ -74,13 +74,9 @@
   column-gap: calc(20px * var(--ui));
   padding-bottom: calc(15px * var(--ui));
 }
-/* The ticker is the board set into the fascia; it has to stand in front of
-   the stone that now runs down behind it. */
-#ticker { z-index: 2; }
-
 /* The fascia: book-matched Portoro by night, Calacatta by day, laid slab by
-   slab from the clock's axis by room.js, running down behind the marquee to
-   the cornice. The ::before of the old sign band is retired. Its head is the
+   slab from the clock's axis by room.js, running down to the bells'
+   rail. The ::before of the old sign band is retired. Its head is the
    top of the screen: a fixed -20px stood it 8px above the page wherever the
    short-screen rule takes the hall's padding down to 12px, and the crest
    moulding never showed (VD-13). */
@@ -88,7 +84,7 @@
 .m-fascia {
   position: absolute; z-index: -1;
   left: calc(50% - 50vw); width: 100vw;
-  top: calc(-1 * var(--hall-pad-top, 20px)); bottom: calc(-1px - var(--mast-drop, 0px));
+  top: calc(-1 * var(--hall-pad-top, 20px)); bottom: -1px;
   overflow: hidden;
   pointer-events: none;
   background-color: #0b0908;
@@ -113,7 +109,7 @@
 .m-slab .sl-tone { position: absolute; inset: 0; background: rgba(0, 0, 0, calc(0.04 + var(--tn, 0) * 0.26)); }
 :root[data-theme="ivory"] .m-slab .sl-tone { background: rgba(120, 94, 56, calc(var(--tn, 0) * 0.09)); }
 /* Light on the stone: the head in the ceiling's shadow, and at night the
-   marquee's bulbs lighting it from below and the crown's glass from its
+   room's lamps lighting it from below and the crown's glass from its
    own axis. By day the skylight, falling from the head. */
 .mf-light {
   position: absolute; inset: 0;
@@ -133,7 +129,7 @@
   background: linear-gradient(180deg, var(--lead-0) 0 12%, var(--lead-5) 22%, var(--lead-3) 34%, var(--lead-2) 58%, var(--lead-1) 78%, var(--lead-0) 100%);
   box-shadow: 0 calc(2px * var(--ui)) calc(4px * var(--ui)) rgba(0, 0, 0, 0.55);
 }
-/* Where the fascia meets the cornice: a shadow line under the marquee. */
+/* The fascia's foot: a shadow line over the moulding. */
 .mf-foot {
   position: absolute; left: 0; right: 0; bottom: 0; height: calc(10px * var(--ui));
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45));
@@ -142,7 +138,7 @@
 
 /* The fascia's foot: a moulding the width of the building, a shadow line,
    a rolled bead in the wing's metal (one of its three surfaces), and a lip
-   the marquee hangs under. */
+   the bells hang from. */
 .m-underline {
   left: calc(50% - 50vw); right: auto; width: 100vw;
   height: calc(7px * var(--ui));
@@ -160,7 +156,7 @@
    at night) and carries the stand-off shadow they throw on the stone; the
    face is drawn over it, lifted a hair; and a nickel-silver face crossfades
    over the gilt one when the Bureau is lit. The face is ramped for the key:
-   bright at the foot by night, where the marquee's bulbs catch it, and at
+   bright at the foot by night, where the room's lamps catch it, and at
    the head by day. */
 .m-title {
   padding: 0; background: none; box-shadow: none;
@@ -488,17 +484,14 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
 .l-count { left: calc(100% + 6px); top: calc(var(--med) * 0.05); }
 
 /* Forced colours: the medallions are ornament; the jewel keeps its
-   Highlight, and the captions stay system text. The fascia and the
-   marquee's glass carry the lettering, so they give way to the system as
-   well: kept in their own paint, every word stood in a Canvas backplate on
+   Highlight, and the captions stay system text. The fascia
+   carries the lettering, so it gives way to the system as well: kept in their own paint, every word stood in a Canvas backplate on
    the stone, black slabs like label tape on the day's cream (VD-22). The
    masthead and the board read as Canvas, the words as CanvasText, and the
    ornament set on them keeps its colours. */
 @media (forced-colors: active) {
-  .m-crown, .m-frieze, #monogram, #ledger-btn svg, #prefs-btn svg,
-  .t-bulbs, #ticker::before, #ticker::after { forced-color-adjust: none; }
+  .m-crown, .m-frieze, #monogram, #ledger-btn svg, #prefs-btn svg { forced-color-adjust: none; }
   .m-fascia { display: none; }
-  #hall #ticker { background-image: none; }
   .m-title h1::before, .m-title h1::after { display: none; }
   .m-title h1 { color: CanvasText; text-shadow: none; }
   .m-sub, #dateline, #masthead .p-caption { text-shadow: none; }
@@ -511,7 +504,7 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
    The lever re-leafs every fixture through --lead-*, and the room's gilt
    changes metal in the one frame the flip is drawn in, as the clock, the
    stage rule and the console do (DESIGN.md, Implementation notes). The
-   marquee, the frieze panels and the aisle walls used to ease a registered
+   frieze panels and the aisle walls used to ease a registered
    leaf over 450ms, and the frieze and the cornice a nickel filter: the room
    changed metal in two halves, and every frame of the fade re-rastered the
    aisle walls with their 90 blended, masked parts at 3440 (MO-21). Only
@@ -559,12 +552,12 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
    Classical order, top to bottom: a rolled crown, the dentil course (each
    block with its lit top, its shaded return and a deep gap), the bed mould
    with the dentils' shadow cast on it, the relief frieze, and a fillet over
-   the lamp trough. The marquee's bulbs hang just above it, so by night the
+   the lamp trough. The calling bells hang just before it, so by night the
    dentils take their light from over their heads, as they do from the
    skylight by day. */
 .wall-cornice {
   /* the light's bearing for the cast shadows: straight down from the
-     marquee's bulbs by night, down and to the right from the skylight */
+     bells' lamps by night, down and to the right from the skylight */
   --cs-dx: 0px;
   --cs-tooth: rgba(16, 5, 0, 0.72);
   --cs-core: rgba(16, 5, 0, 0.86);
@@ -848,7 +841,6 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
 }
 .st-torch { --sc: rgba(255, 184, 102, 0.62); --so: 0.75; }
 .st-pier { --sc: rgba(255, 168, 84, 0.58); --so: 0.8; }
-.st-marquee { --sc: rgba(255, 226, 170, 0.5); --so: 0.55; }
 /* A fanlight's streak is that lamp's own layer (syncStreaks copies its
    gate's state and beat): it comes up with the fanlight, after the arch has
    risen into its bay, and goes down with it, never ahead of it (MO-3). Going
@@ -947,75 +939,6 @@ html[lang="zh"] .m-sub, html[lang="zh"] #dateline { -webkit-text-stroke: 0.35px 
   background: radial-gradient(62% 62% at 50% 30%, var(--fls-0), var(--fls-1) 60%, transparent 100%);
   mix-blend-mode: screen;
 }
-
-/* ==========================================================================
-   THE MARQUEE
-   ========================================================================== */
-/* At night the lamps behind the glass show through it as a faint banding,
-   brighter over each lamp, a shade warmer between. */
-:root[data-theme="onyx"] #ticker {
-  background:
-    repeating-linear-gradient(90deg, transparent 0, rgba(196, 146, 72, 0.07) calc(60px * var(--ui)), transparent calc(120px * var(--ui))),
-    url('/static/assets/tex/grain-frost.webp') 0 0 / 160px,
-    radial-gradient(72% 170% at 50% 50%, var(--glass-milk-hi), var(--glass-milk) 55%, var(--glass-milk-lo));
-  background-blend-mode: normal, soft-light, normal;
-}
-/* With nothing new on the board the chaser stops and every bulb burns
-   evenly; the chase layer only shows while it runs. */
-#ticker:not([data-chase]) .t-chase { opacity: 0; }
-/* By day the bulbs are out: clear glass in a brass socket. They were an
-   opaque cream disc with a grey ring and a dark dot, and in a row read as
-   upholstery tacks (AR-40). The envelope is now glass the channel shows
-   through, darker in the socket's throat behind the filament, with a bright
-   rim where the glass turns away and a dark line at its edge; inside it
-   the filament's small loop on its lead-in wires; one crisp skylight
-   specular at the upper left and a faint caustic at the foot; round it the
-   socket's brass collar. --bR is the envelope's radius. */
-:root[data-theme="ivory"] .t-bulbs,
-:root[data-theme="ivory"] #ticker::before, :root[data-theme="ivory"] #ticker::after {
-  --clear-bulb:
-    radial-gradient(circle calc(var(--bR) * 0.3) at calc(50% - var(--bR) * 0.38) calc(50% - var(--bR) * 0.4), #fff 0 62%, rgba(255, 255, 255, 0) 100%),
-    radial-gradient(ellipse calc(var(--bR) * 0.36) calc(var(--bR) * 0.13) at calc(50% + var(--bR) * 0.28) calc(50% + var(--bR) * 0.62), rgba(255, 250, 232, 0.8), rgba(255, 250, 232, 0) 100%),
-    radial-gradient(ellipse calc(var(--bR) * 0.34) calc(var(--bR) * 0.14) at 50% calc(50% - var(--bR) * 0.12), rgba(74, 46, 14, 0) 0 38%, rgba(74, 46, 14, 0.9) 55% 76%, rgba(74, 46, 14, 0) 95%),
-    radial-gradient(ellipse calc(var(--bR) * 0.06) calc(var(--bR) * 0.4) at calc(50% - var(--bR) * 0.3) calc(50% + var(--bR) * 0.26), rgba(74, 46, 14, 0.6), rgba(74, 46, 14, 0) 100%),
-    radial-gradient(ellipse calc(var(--bR) * 0.06) calc(var(--bR) * 0.4) at calc(50% + var(--bR) * 0.3) calc(50% + var(--bR) * 0.26), rgba(74, 46, 14, 0.6), rgba(74, 46, 14, 0) 100%),
-    radial-gradient(circle var(--bR) at 50% 50%, rgba(255, 250, 238, 0.06) 0 52%, rgba(255, 252, 242, 0.28) 78%, rgba(255, 255, 250, 0.62) 88%, rgba(60, 42, 14, 0.72) 94%, rgba(60, 42, 14, 0) 100%),
-    radial-gradient(circle calc(var(--bR) * 0.7) at 50% 50%, rgba(36, 24, 8, 0.42), rgba(36, 24, 8, 0) 100%),
-    radial-gradient(circle calc(var(--bR) * 1.18) at 50% 50%, rgba(40, 28, 8, 0) 0 80%, rgba(40, 28, 8, 0.75) 83%, var(--lead-4) 88%, var(--lead-1) 95%, rgba(40, 28, 8, 0) 100%);
-}
-/* The channel is a vertical ramp, so it can take the bulbs' tile as it is. */
-:root[data-theme="ivory"] .t-bulbs {
-  --bR: calc(3.7px * var(--ui));
-  background: none;
-  background-image: var(--clear-bulb), linear-gradient(180deg, var(--lead-1), var(--lead-3) 30%, var(--lead-2) 55%, var(--lead-0));
-  background-size: calc(13px * var(--ui)) 100%;
-  background-position: 0 50%;
-  background-repeat: repeat-x;
-}
-/* The returns: a stepped gilt jamb at each end, a column of three bulbs
-   set in it, its outer face stepping back in two setbacks. */
-#ticker::before, #ticker::after {
-  width: calc(22px * var(--ui));
-  background:
-    radial-gradient(circle, var(--bulb-core) 0 14%, var(--bulb) 26%, color-mix(in srgb, var(--bulb) 30%, transparent) 40%, transparent 46%) 50% 50% / calc(16px * var(--ui)) 33.4% repeat-y,
-    linear-gradient(180deg, rgba(255, 244, 214, 0.45) 0 1px, transparent 1px calc(100% - 2px), rgba(0, 0, 0, 0.55) calc(100% - 2px)),
-    linear-gradient(90deg, var(--lead-0), var(--lead-5) 12%, var(--lead-3) 26%, var(--lead-2) 52%, var(--lead-1) 80%, var(--lead-0));
-}
-:root[data-theme="ivory"] #ticker::before, :root[data-theme="ivory"] #ticker::after {
-  --bR: calc(4.8px * var(--ui));
-  background: none;
-  background-image: var(--clear-bulb),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0 1px, transparent 1px calc(100% - 2px), rgba(60, 40, 10, 0.45) calc(100% - 2px)),
-    linear-gradient(90deg, var(--lead-0), var(--lead-5) 12%, var(--lead-3) 26%, var(--lead-2) 52%, var(--lead-1) 80%, var(--lead-0));
-  /* eight layers of bulb in their tile, then the jamb whole */
-  background-size: calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%,
-    calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%,
-    calc(16px * var(--ui)) 33.4%, calc(16px * var(--ui)) 33.4%, 100% 100%, 100% 100%;
-  background-position: 50% 50%;
-  background-repeat: repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, repeat-y, no-repeat, no-repeat;
-}
-#ticker::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
-#ticker .t-track { padding-left: calc(26px * var(--ui)); }
 
 /* ==========================================================================
    FINDINGS ON NEIGHBOURING SURFACES (smallest fixes; see notes-room.md)

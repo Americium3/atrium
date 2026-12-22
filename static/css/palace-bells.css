@@ -1,0 +1,194 @@
+/* ==========================================================================
+   THE CALL BELLS (DESIGN.md, "The call bells")
+   ==========================================================================
+   Drawn by bells.js, rung by living-bells.js. A bell is an object in the
+   room and not a cell in a bar: it hangs from the ceiling behind the
+   canopy, at its own distance (--k), in front of the wall that takes its
+   shadow. A quiet bell is brass and a name. A calling one is lit from
+   inside, and its plate says how many of what.
+   --bu is one unit of the bell's own drawing on the screen. */
+#bells {
+  grid-area: bells;
+  position: relative;
+  z-index: 3;                 /* in front of the arches, under the board */
+  pointer-events: none;
+  /* The room's width, past the hall's own margins, and no wider: the light
+     of a bell at the screen's edge used to make the page scroll. */
+  width: 100vw; margin-left: calc(50% - 50vw);
+  overflow-x: clip;
+  /* the cords come down from behind the canopy */
+  clip-path: inset(0 0 -60vh);
+}
+/* the canopy's own shadow on the wall it stands in front of */
+#bells::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0;
+  height: calc(34px * var(--ui));
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.36) 42%, transparent);
+}
+:root[data-theme="ivory"] #bells::before { background: linear-gradient(180deg, rgba(70, 48, 18, 0.5), rgba(70, 48, 18, 0.18) 45%, transparent); }
+.bl-row { list-style: none; margin: 0; padding: 0; }
+
+.bell {
+  --bu: calc(var(--k, 1) * var(--ui) * 1px);
+  /* the Salon's bells are gilt and the Bureau's nickel, whichever is lit */
+  --b0: var(--au-0); --b1: var(--au-1); --b2: var(--au-2); --b3: var(--au-3); --b5: var(--au-5);
+  --tint: #d98a2b;
+  position: absolute; width: 0; height: 0;
+}
+.bell[data-wing="bureau"] { --b0: var(--ag-0); --b1: var(--ag-1); --b2: var(--ag-2); --b3: var(--ag-3); --b5: var(--ag-5); }
+/* the enamel band is the service's own fanlight's glass */
+.bell[data-glass="rose"] { --tint: #cf6656; } .bell[data-glass="celadon"] { --tint: #6fae7c; }
+.bell[data-glass="opal"] { --tint: #a9bbd4; } .bell[data-glass="honey"] { --tint: #dcae3c; }
+.bell[data-glass="aqua"] { --tint: #3f9f9d; }
+
+.bl-hang {
+  position: absolute; left: calc(var(--bu) * -46); width: calc(var(--bu) * 92);
+  top: calc(var(--bu) * -6); height: calc(var(--bu) * 76);
+  pointer-events: auto; cursor: pointer;
+  color: inherit; text-decoration: none; outline: none;
+}
+/* The cord is made fast 90 units up, out of sight behind the canopy. */
+.bl-swing, .bl-idle { position: absolute; left: 50%; top: calc(var(--bu) * 6); width: 0; height: 0; transform-origin: 0 calc(var(--bu) * -90); }
+.bl-idle { left: 0; top: 0; }
+.bl-swing > .bl-idle > * { position: absolute; }
+.bl-cord {
+  left: calc(var(--bu) * -0.7); width: calc(var(--bu) * 1.4); top: calc(var(--bu) * -120); height: calc(var(--bu) * 121);
+  background: linear-gradient(90deg, var(--b0), var(--b3) 45%, var(--b1));
+}
+.bl-art { left: calc(var(--bu) * -22); top: 0; width: calc(var(--bu) * 44); height: calc(var(--bu) * 36); overflow: visible; display: block; }
+.blg.s0 { stop-color: var(--b0); } .blg.s1 { stop-color: var(--b3); } .blg.s2 { stop-color: var(--b5); } .blg.s3 { stop-color: var(--b1); }
+.blv { stop-color: #000; } .blv.s0 { stop-opacity: 0.55; } .blv.s1 { stop-opacity: 0; } .blv.s2 { stop-opacity: 0.4; }
+:root[data-theme="ivory"] .blv.s0 { stop-opacity: 0; } :root[data-theme="ivory"] .blv.s2 { stop-opacity: 0.45; }
+.bl-rim { stroke: var(--b0); stroke-width: 0.5; }
+.bl-mouth { fill: #090503; }
+.bl-mouth-lit { fill: #fff0c4; opacity: 0; transition: opacity 0.5s; }
+.bl-band { fill: var(--tint); }
+.bl-line { fill: none; stroke: var(--b0); stroke-width: 0.6; opacity: 0.8; }
+.bl-shine { fill: none; stroke: #fff; stroke-width: 1.2; stroke-linecap: round; opacity: 0.55; }
+
+/* ----- The clapper and the plate it swings -------------------------------- */
+.bl-tag { left: 0; top: calc(var(--bu) * 28); width: 0; height: 0; }
+.bl-clap {
+  position: absolute; left: calc(var(--bu) * -2.6); top: calc(var(--bu) * 0.6);
+  width: calc(var(--bu) * 5.2); height: calc(var(--bu) * 5.2); border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, var(--b5), var(--b2) 45%, var(--b0));
+}
+.bl-clap::after {
+  content: ""; position: absolute; left: 50%; top: 90%; width: calc(var(--bu) * 1); height: calc(var(--bu) * 5);
+  margin-left: calc(var(--bu) * -0.5); background: var(--b2);
+}
+.bl-plate {
+  position: absolute; left: 0; top: calc(var(--bu) * 10);
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--bu) * 3.4) calc(var(--bu) * 9) calc(var(--bu) * 3.6);
+  white-space: nowrap; text-align: center;
+  color: #d9bd86;
+  background: linear-gradient(160deg, #2a2320, #0e0a08 46%, #070504);
+  /* a pressed gilt edge, and the shadow it throws */
+  border: calc(var(--bu) * 0.9) solid var(--b2);
+  background-clip: padding-box;
+  box-shadow: 0 calc(var(--bu) * 4) calc(var(--bu) * 7) rgba(0, 0, 0, 0.6);
+}
+.bl-name {
+  font-family: var(--font-display, inherit); font-size: calc(var(--bu) * 9.4); line-height: 1.35;
+  letter-spacing: 0.14em; margin-right: -0.14em; font-weight: 560; text-transform: uppercase;
+}
+.bl-call {
+  display: none;
+  font-size: calc(var(--bu) * 11.4); line-height: 1.25; letter-spacing: 0.09em; margin-right: -0.09em; font-weight: 640;
+  color: #ffdf9a;
+}
+.bell:is([data-state="calling"], [data-state="dark"]) .bl-call { display: block; }
+
+/* ----- Calling: lit from inside ------------------------------------------- */
+.bl-halo {
+  left: calc(var(--bu) * -70); top: calc(var(--bu) * -26); width: calc(var(--bu) * 140); height: calc(var(--bu) * 112);
+  background: radial-gradient(closest-side, rgba(255, 196, 104, 0.62), rgba(255, 164, 70, 0.24) 45%, rgba(255, 150, 60, 0));
+  opacity: 0; transition: opacity 0.6s;
+}
+.bell[data-state="calling"] .bl-halo { opacity: 0.8; }
+.bell[data-state="calling"] .bl-mouth-lit { opacity: 1; }
+.bell[data-state="calling"] .bl-plate {
+  background:
+    radial-gradient(70% 90% at 50% 0, rgba(255, 190, 96, 0.42), rgba(255, 170, 80, 0) 100%),
+    linear-gradient(160deg, #3a1512, #1f0907 50%, #140504);
+  color: #f0d49a;
+}
+/* By day a lamp shows nothing on the wall: the plate itself is turned, from
+   black glass to oxblood enamel, and the mouth holds only a warm glow. */
+:root[data-theme="ivory"] .bell[data-state="calling"] .bl-halo { opacity: 0; }
+:root[data-theme="ivory"] .bell[data-state="calling"] .bl-plate { background: linear-gradient(160deg, #a02a26, #6d1512 55%, #54100e); color: #ffe9bf; }
+:root[data-theme="ivory"] .bell[data-state="calling"] .bl-call { color: #fff6dd; }
+
+/* ----- Quiet, asking, dark ------------------------------------------------ */
+.bell:not([data-state="calling"]) .bl-name { opacity: 0.78; }
+.bell:is([data-state="dark"], [data-state="checking"]) .bl-art { filter: grayscale(0.85) brightness(0.55); }
+.bell:is([data-state="dark"], [data-state="checking"]) .bl-plate { color: #97908a; }
+.bell[data-state="dark"] .bl-call { color: #b9b0a6; font-size: calc(var(--bu) * 9); letter-spacing: 0.2em; margin-right: -0.2em; }
+
+/* ----- The leaf: what it is, on a hand or a caret ------------------------- */
+.bl-leaf {
+  position: absolute; left: calc(50% + var(--in, 0px)); top: calc(100% + var(--bu) * 2.4);
+  width: max-content; max-width: calc(var(--bu) * 168);
+  padding: calc(var(--bu) * 5) calc(var(--bu) * 10) calc(var(--bu) * 6);
+  font-size: calc(var(--bu) * 11.5); line-height: 1.32; white-space: normal; text-wrap: balance;
+  color: #241a10; background: linear-gradient(180deg, #cdbb94, #efe3c6 22%, #f6ecd4);
+  box-shadow: 0 calc(var(--bu) * 5) calc(var(--bu) * 12) rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 0;
+  transform: translateX(-50%) perspective(calc(var(--bu) * 260)) rotateX(-92deg);
+  opacity: 0; visibility: hidden;
+  transition: transform 0.22s var(--ease-out), opacity 0.12s 0.1s, visibility 0s 0.22s;
+}
+.bl-hang:is(:hover, :focus-visible) .bl-leaf {
+  transform: translateX(-50%) perspective(calc(var(--bu) * 260)) rotateX(0deg); opacity: 1; visibility: visible;
+  transition: transform 0.55s cubic-bezier(.3, 1.7, .45, 1), opacity 0.1s, visibility 0s;
+}
+.bell:is(:hover, :focus-within) { z-index: 2; }
+.bl-hang:is(:hover, :focus-visible) .bl-name { opacity: 1; }
+.bl-hang:focus-visible .bl-plate { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (hover: none) { .bl-hang:hover:not(:focus-visible) .bl-leaf { visibility: hidden; } }
+
+/* ----- The bell's shadow, on the wall behind it --------------------------- */
+.bl-cast {
+  position: absolute; left: calc(var(--bu) * -30); top: calc(var(--bu) * 8);
+  width: calc(var(--bu) * 84); height: calc(var(--bu) * 72);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3) 45%, transparent);
+}
+:root[data-theme="ivory"] .bl-cast { background: radial-gradient(closest-side, rgba(70, 46, 16, 0.4), rgba(70, 46, 16, 0.2) 45%, transparent); }
+
+/* ----- Too close to read: a bell and its count ---------------------------- */
+#bells.tight .bl-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#bells.tight .bell:not([data-state="calling"]) .bl-plate { visibility: hidden; }
+#bells.tight .bl-plate { padding-inline: calc(var(--bu) * 5); }
+#bells.tight .bl-hang { left: calc(var(--bu) * -26); width: calc(var(--bu) * 52); }
+
+/* The hall's name gives way to what is wrong with it. */
+.m-sub.alarm { color: #ff9a7a; font-weight: 640; }
+:root[data-theme="ivory"] .m-sub.alarm { color: #9b1c16; }
+
+@media (forced-colors: active) {
+  .bl-plate, .bl-leaf { background: Canvas !important; border: 1px solid CanvasText; }
+  .bl-call, .bl-name { color: CanvasText; opacity: 1; }
+  .bl-art { forced-color-adjust: none; }
+  .bl-halo, .bl-cast { display: none; }
+}
+
+/* ==========================================================================
+   LIVING: what living-bells.js adds
+   ========================================================================== */
+/* What swings stands as a layer, so a swing only turns it and paints nothing. */
+:root.is-live:not([data-motion="reduced"]) :is(.bl-swing, .bl-tag) { will-change: transform; }
+/* A calling bell is never quite still. */
+@keyframes bell-idle { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+.bell[data-state="calling"] .bl-idle { animation: bell-idle 2.9s cubic-bezier(.37, 0, .63, 1) infinite alternate; }
+.bell:nth-child(2n)[data-state="calling"] .bl-idle { animation-duration: 3.3s; animation-delay: -1.7s; }
+.bell:nth-child(3n)[data-state="calling"] .bl-idle { animation-duration: 3.7s; animation-delay: -0.8s; }
+#bells.still .bl-idle, .bl-hang:is(:hover, :focus-visible) .bl-idle { animation-play-state: paused; }
+/* The stroke: one ring of light off the lip, and the lamp at full. */
+.bl-wave {
+  left: calc(var(--bu) * -26); top: calc(var(--bu) * -4); width: calc(var(--bu) * 52); height: calc(var(--bu) * 52);
+  border-radius: 50%; border: calc(var(--bu) * 1.2) solid #ffcf86; opacity: 0;
+}
+:root[data-theme="ivory"] .bl-wave { border-color: #b4641a; }
+:root[data-motion="reduced"] .bl-wave { display: none; }

@@ -82,8 +82,8 @@ of follows "The picture palace (v6)".
   language is banned there. The floor is still the one surface where
   ornament is **cut rather than stroked**.
 - Palace families (v6), each fenced: velvet (gate houses, the stanchion
-  rope, the entrance's rope), bulbs (the marquee, the focus ring and the
-  entrance's canopy),
+  rope, the entrance's rope), bulbs (the focus ring and the entrance's
+  canopy),
   title cards (the day screen), smalti (the clock niche), stanchions (the
   near flanks of the floor), typewriter keys (the key plate).
 - Hairline tokens: 1px and 1.5px; a double rule = 2×1px with 3px gap.
@@ -92,8 +92,8 @@ of follows "The picture palace (v6)".
 - Ban list: no outer glows on gold. Only emitters bloom: lit glass,
   bulbs, coves, alabaster, onyx, jewel lamps and the opal dial. The v2 bans
   on multi-stop metallic gradients and bevel/emboss are lifted by the v6
-  material law. The one moving specular effect is a single sheen across a
-  gate's gilding on hover and focus.
+  material law. Light may travel over gilt (a gate's sheen on hover and focus,
+  the masthead's sweep, the clock's glints); it never crosses lettering.
 
 ## The picture palace (v6): the material law
 
@@ -103,7 +103,8 @@ three judges. The picture palace won, with grafts from the other two. The
 hall is the foyer of a 1930s cinema. Each gate is a small gilt proscenium:
 archivolts telescoping out of a lit fanlight, a black glass sign on the
 transom, a velvet house over a cinema screen, a lacquer apron carrying the
-live line. The ticker is the marquee, the clock hangs in a bronze niche, and
+live line. The clock hangs in a bronze niche, brass call bells hang from the
+canopy, and
 the floor is waxed terrazzo with a foyer medallion, a wool runner and velvet
 rope. Onyx is the house before the show, with its lamps lit. Ivory is the
 foyer with the doors open to the street: nothing is lit, the tabs are tied
@@ -161,16 +162,17 @@ both themes; only the hour changes.
    dado slabs, console blocks, Ledger cards and desk panels vary the same
    way. Fixtures do not vary: sign, transom, cartouche, imposts, apron, lamp
    and plinth are the same on every gate.
-9. Specular: one hover sheen crosses a gate's gilding only. Glass,
-   crystal, mirror, lacquer and black glass signs each carry one static
-   reflection band.
+9. Specular: one hover sheen crosses a gate's gilding. Glass, crystal,
+   mirror, lacquer and black glass signs each carry one reflection band,
+   which may slide a little against the pointer and never doubles.
 10. Reflections: each portal is flipped in the wax with its own paint,
     and the niche has its own. Every lamp throws a rippled streak on the
-    floor (torchieres, pier lights, lit fanlights in their own glass colour,
-    the marquee's returns); the streaks are lamp layers, never clones. By day
+    floor (torchieres, pier lights, lit fanlights in their own glass
+    colour); the streaks are lamp layers, never clones. By day
     the floor gives back only the gilt and the screen, at 1.5 × `--mirror-a`.
     The desk stands on wool and returns nothing.
-11. Performance: only transform and opacity animate. Blurs are static on
+11. Performance: only transform and opacity animate (v8 adds one canvas and
+    one iris, see "The living house"). Blurs are static on
     inner elements, with the moving transform on a parent. The clock is two
     sheets, a still dial painted once and a thin moving sheet, and each part
     on the moving sheet is its own layer turned by the compositor, so the
@@ -202,12 +204,10 @@ both themes; only the hour changes.
   touch the title or the date. The Ledger hatch is a domed brass cap
   whose unread signal is a jewel lamp; Preferences is a nickel escutcheon
   that turns 22.5 degrees on hover and focus.
-- The marquee: milk glass between two rows of bulbs on a gilt channel,
-  each end a gilt return with three bulbs. The chase steps in whole bulb
-  pitches, three times a second, and runs only while the band carries an
-  unread dispatch, at night, in full motion, in a visible tab; otherwise
-  every bulb burns evenly. By day the bulbs are clear glass in brass
-  sockets.
+- The call bells: turned brass and nickel silver on cords from behind the
+  canopy, one to a service. Night's black glass plate takes a red glow at its
+  head when its bell is lit; by day the plate itself turns to oxblood. See
+  "The call bells".
 - The wall: a rolled crown, the dentil course (lit tops, shaded returns,
   cast shadows), a bed mould, the relief frieze and a fillet over the lamp
   trough, broken over every pier and pilaster by a cast console block. Onyx
@@ -235,6 +235,62 @@ both themes; only the hour changes.
   set as a typewriter key (a ring in the wing's leaf, an ivory top, the
   legend cut and filled). Black glass in both themes, like every sign in the
   hall.
+
+## The living house (v8): the law of motion and sound
+
+Until v8 the hall at rest was silent architecture. The owner asked for the
+opposite on 2026-12-22: the drawing stays as it is and the house around it is
+awake. What is new is light, air, weight and sound, and each of them belongs
+to something standing in the room. Two things did change in the drawing, both
+at the owner's word: the wall, which was flat, is folded into an apse, and the
+band of running news is gone, with call bells where it was.
+
+### The law
+
+1. Three tempos. The house breathes (loops of 6 s and longer, each too slow
+   to pull the eye), it answers (a spring that starts in the frame of the
+   pointer or the key), and it performs (one set piece per event: the throw,
+   an opening, a landing, a dispatch, the hour). A set piece never delays the
+   act it dresses.
+2. Things move as they are made. Brass and iron ring and settle, velvet
+   swings late and heavy, wax ripples, light has no mass. One spring solver
+   (`Motion.spring`) serves them all, with a stiffness and a damping each.
+3. Air and light are one canvas. `light.js` draws the lamps' breath, the dust
+   in it, the follow spot, the ripples in the wax and the wave a throw sends
+   through the room in one WebGL pass. It stands over the wall and the floor
+   and under every arch, case and clock, so it never crosses lettering (law 6
+   of v6 stands). It writes light premultiplied with no alpha, which adds to
+   the room without a blend mode.
+4. By night light is added. By day nothing is lit: the sun's own patches
+   drift over the wall and floor and motes turn in them.
+5. DOM moves by transform and opacity only, through the compositor (WAAPI) or
+   the individual `rotate`, `translate` and `scale` properties, which compose
+   with the transforms the hall already owns. The eight boxes the entrance
+   poses are never moved; their children are. The one exception to transform
+   and opacity is the iris the theme opens through, a clip on a picture.
+6. Everything here waits for `whenLive` (the entrance landed, skipped or
+   suppressed), stops in a hidden tab, stops behind the Ledger's scrim and
+   Preferences, and is absent under reduced motion. A machine that cannot
+   hold the frame loses the dust, then the canvas's resolution, then the
+   canvas (`Motion.tier`); it never loses a function.
+7. Sound is struck, not played back. `sound.js` synthesises every sound from
+   the material that makes it (brass, velvet, marble, glass, a relay, a bell)
+   through one small hall. There are no sound files. A browser opens audio
+   only on the reader's own press, and the house never makes a noise before
+   one. SOUND in Preferences is OFF, EFFECTS (the default) or FULL HOUSE,
+   which adds a quiet room tone; M mutes and restores from anywhere,
+   Preferences included.
+8. Modules talk by events and never reach into each other. `app.js` announces
+   what happened (`atrium:throw`, `atrium:gate`, `atrium:ledger`,
+   `atrium:dispatch` and the rest, listed in `motion.js`), and light, motion
+   and sound each answer in their own file. Delete any of the three and the
+   hall still works.
+9. No text runs. Not a ticker, not a crawl, not a line that turns itself over.
+   What is new is said once, by the thing it concerns, and stays where it was
+   put until it is read (see "The call bells").
+10. Depth is real. The room is seen by one eye (see "The apse"), and whatever
+    is hung or stood in it takes its place, its size and its slide from that
+    eye, never from a shadow drawn to look like depth.
 
 ## Geometry system
 
@@ -402,7 +458,7 @@ Night:
   stays in sight through their glass. The foyer's light spills out over
   the wet stone. By about 1000 ms the fascia has passed overhead.
 - 2110 ms: crossing the threshold, the foyer comes up to full light over
-  half a second. 2170 ms: the marquee's bulbs chase once.
+  half a second.
 - 2240 ms: the fanlights light from the clock outward as the reader slows,
   the pair in each bay together, 100 ms a bay, their streaks on the floor
   with them.
@@ -449,7 +505,7 @@ folded to nothing (`scale(0)`), never faded: an opacity animated on a piece
 of many tiles drew the whole piece into a surface of its own every frame.
 
 The hall is not a picture of the hall. Its own boxes (`#masthead`,
-`#ticker`, `#backwall`, `#stage`, the two cases, `#floorplane` and
+`#bells`, `#backwall`, `#stage`, the two cases, `#floorplane` and
 `#signal-desk`) are posed by transform alone and keep their layout: the wall
 pieces as a plane at the foyer's far wall, `#floorplane` as the foyer's
 floor, its picture taken back through the lens that drew it (a fixed
@@ -565,12 +621,12 @@ if the lever has been thrown in the meantime.
 Desktop-first: optimized 1440–1920px, supported down to 1280px, and opening
 into a full three-bay concourse on a wide screen (see "The concourse (v4)").
 Below 1280px the Ledger moves beneath the stage; below ~900px everything
-stacks single-column (masthead, ticker, lever, active gates, receded
+stacks single-column (masthead, bells, lever, active gates, receded
 gates, Ledger, top to bottom). Mobile is out of scope for v1 but must not break.
 
 The hall stands on one screen. No vertical scrollbar at any supported
 size, and no horizontal one either. The vertical budget is spent in this
-order: masthead, ticker, arch module, floor. The module is capped by
+order: masthead, the bells' air, arch module, floor. The module is capped by
 `min(13.6vw, 26.5vh)` and by `296px x (0.62 + 0.38 x --ui)`, so a short
 viewport shortens the arches instead of pushing the plinth off the bottom,
 and the floor takes what is left. `--floor-min` is only the *reservation* it
@@ -729,7 +785,7 @@ else.
   hall." It must read as architecture waiting for a tenant, never as a
   service that is down (DARK means that). When a new service registers in
   that wing it takes the slot. Placeholders exist only in the stage's view of
-  the registry; status, stats, the Ledger and the ticker read the real
+  the registry; status, stats, the Ledger and the bells read the real
   `services`.
 - Only the lit wing stands in the hall. The other wing waits in the same
   bays, `opacity: 0`, `visibility: hidden` and `inert`. Throwing the lever
@@ -739,8 +795,9 @@ else.
   one arch cover another; the owner chose the full-size row. The fade sits on
   `.gate`, the parent of the `preserve-3d` pose, never on the pose itself.
 - No overlap, at any size. `layoutStage()` solves the row as one line,
-  `[arches] [clock] [arches]`, at pitch 1.16 gate widths and a 0.10 gate-width
-  clearance to the niche. If that line is wider than the stage, it writes
+  `[arches] [clock] [arches]`, at pitch 1.16 gate widths along the apse's
+  canted walls, and takes its width as the eye sees it (`Apse.plan().edge`,
+  see "The apse"). If that line is wider than the stage, it writes
   `--fit` (0..1) on `#stage`, and the arches, the niche and the plinth rule
   all size from `--gate-fit = --gate-w × --fit`. Widths are measured at fit 1
   so the solve never chases its own output. The line is always the longer
@@ -754,13 +811,47 @@ else.
   other wing's arch rises into it. Two faces never
   share a bay, and an incoming arch takes no pointer until its fade is under
   way. Where both wings end in a RESERVED arch, that bay stays put. Lever
-  re-light queues until any in-flight theme crossfade finishes.
+  re-light queues until any theme change in flight finishes.
 - Slots never animate. A re-solve (first layout, a resize, the engraving
   size) writes every slot with the gates' transitions cut, so the row lands
   in the frame it is solved and no arch ever passes over another or over the
   clock. A resize is re-solved in the resize event itself.
 - The gates keep the DOM order they were built in. The waiting wing is
   inert, so Tab walks only the lit one.
+
+## The apse (v8): the wall is five walls
+
+The arches used to hang on one flat wall, square to the reader, each tilted a
+few degrees to pretend otherwise. The owner's word for that was "a deck of
+cards on a flat table". The wall is folded now: a short far wall behind the
+clock, a canted wall coming forward 40 degrees from each side of it with that
+side's arches in it, and a near wall, square again, from the last arch out to
+the screen's edge.
+
+One eye sees all of it (`apse.js`). It stands on the clock's axis, as high
+over the floor line as the floor is deep on the screen, which is where the
+floor's own lines already meet. A point `s` along a canted wall stands nearer
+by `s sin 40`, and is drawn `depth / (depth - z)` times the size it has at the
+clock; the depth is solved so the near walls are drawn 1.25 times the clock's
+scale whatever the row. Everything in the room takes `x` and `k` from that one
+plan: the arches, the pier lights, the cornice and dado, the reflections and
+streaks on the wax, the bells. All of it is linear in the arch's width, so
+`--fit` still brings the whole row down by one factor, and no arch covers
+another.
+
+- An arch turns with its wall about its own middle and stands out from it: its
+  jamb nearest the clock shows its reveal, and its foot runs along the wall's
+  foot, over a plinth cut in the same marble.
+- The clock's niche is a box let into the far wall, with four sides that
+  meet the glass in perspective.
+- The fold by the clock is the darkest place in the hall by night, because the
+  lamps are out on the near walls and between the arches. By day the skylight
+  falls from the west, so the east wall is lit and the west has its back to it.
+- The eye leans up to 64px (x `--ui`) the way the pointer goes
+  (`living-apse.js`). Only two things are written for it: the walls' vanishing
+  point, and a slide of `(k - 1)` of the lean for whatever stands nearer than
+  the clock. The clock never moves. Under reduced motion the eye stands still
+  and the depth stays: depth is not motion.
 
 ## The concourse (v4): the hall gets its aisles, its wall and its floor
 
@@ -793,7 +884,7 @@ full size between two 300px cases, and each case is no wider than the room
 the row leaves it (`layoutStage()` writes `data-aisles` and `--aisle-room` on
 `#concourse`). At 2800 they used to open whatever the size, and the row
 shrank to 305px arches at every engraving size. At the default size they now
-open near 3100px; at 3440 they stand at every size, 392 to 518px wide.
+open between 3100 and 3200px; at 3440x1330 they stand about 396px wide.
 
 Full bleed from inside a centred grid: both scenery layers use
 `left: calc(50% - 50vw); width: 100vw`. 50% is half the concourse, 50vw half
@@ -981,7 +1072,7 @@ comes from the stylesheet.
 ## The Almanac (v4.4): the east board
 
 `BULLETIN` (right) was a glazed notice case: four dispatch stubs, drawn from
-the unfiltered feed, under a ticker already scrolling those dispatches and
+the unfiltered feed, under a band (since taken out) already telling them and
 beside a Ledger already listing them. That is the DIRECTORY mistake a second
 time: a board saying back what the architecture around it already says, and
 this one said it three times. `ALMANAC` replaces it with the one fact
@@ -1154,7 +1245,7 @@ the lamp and takes the address line's place while it stands.
   A gate takes the pointer only inside its arch and on its lettering, never
   on the wall above its shoulders.
 - Focus traces the outer arch five units out from the arris as a
-  marquee: a 12-unit dark bed, a 5-unit lit core and, at night, a string of
+  string of bulbs: a 12-unit dark bed, a 5-unit lit core and, at night, a string of
   bulbs on the core. By day a cream bed and an oxblood core. Under forced
   colours a Highlight core on a Canvas bed.
 - OPEN gate click: the tabs fly, the screen floods and the lips flash
@@ -1175,9 +1266,8 @@ the lamp and takes the address line's place while it stands.
   the gate takes it down again (the key plate, when it shows, closes
   first). The path
   breaks only at its separators, so a copy is exact, and the card tightens
-  a step at a time to stay inside the house. All-dark hall: the marquee leads with one line,
-  "The hall is dark. No services are reachable.", where LINES OPEN would
-  stand. On the stage it lay behind the clock.
+  a step at a time to stay inside the house. All-dark hall: every bell is
+  dark, and the hall's name in the masthead gives way to NO SERVICE IS LIT.
 - Reserved: the same architecture in bare plaster, its bezel holding a
   blank cover plate, behind an iron safety curtain: red oxide primer steel
   in three lapped courses, domed rivets lit on the lamp side, a stencilled
@@ -1512,38 +1602,51 @@ as on a gate.
   in a capped foot, so an empty or unreadable Ledger still shows the whole
   cabinet.
 
-## Ticker: the status band
+## The call bells
 
-The band under the masthead carries status segments (LINES OPEN n/m,
-counted over every registered service in both wings, then each gate's live
-figure after its hall's short name: `AUTOPILOT · 4 AIRING TODAY`) plus only
-dispatches still unread, the six newest of them. Past six the band
-closes on one more segment that counts the rest into the Ledger
-(`2 MORE IN THE LEDGER`), so the band never drops a dispatch the hatch's
-count includes. The short name is signage and stays English,
-tagged `lang="en"` in the Chinese hall. When nothing is
-new: a static line, no scroll. Pauses while a mouse or a pen rests on it and
-on keyboard focus. A tap is not a reader and neither is a click: a press on
-the band takes no focus, and the hover a tap leaves behind holds nothing.
-The crawl runs at
-50 px/s times `--ui`, measured on one copy of the loop (the old per-character
-rate counted the `aria-hidden` twin as well and ran at half speed). Reduced
-motion = static line with at most a slow crossfade rotation: an overflowing
-band is set in pages that each fit, broken only between segments, and turns
-one every 6 s with a 0.9 s crossfade, held on hover and focus. A single
-segment wider than the band gets a page of its own and an ellipsis. Every
-page stays in the accessibility tree, so a screen reader hears the band once
-and whole. The ticker draws from the same unfiltered feed as the Ledger and
-ignores both the lever and the chips (R11).
+A band of news used to run under the masthead. The owner saw it in the first
+preview of v8 and ruled on 2026-12-22: "Never use this kind of design ever
+again in any of the projects I ever told you to do. Replace this with
+something useful." So no text in this building runs, crawls or turns by
+itself, and `test_no_text_ever_runs_across_the_hall` holds the page to it.
 
-It is the one surface a read does **not** update on the spot, and no poll
-rebuilds it under a reader either. A band that says something new waits for
-its moment: the loop coming round (the one instant the track stands at its
-own start), the pointer or focus leaving a still band, or the next page turn.
-A poll that says the same thing changes nothing on screen. Losing the hub or
-finding it again lands at once, with NO WORD FROM THE HUB in place of the
-line count. A language switch, a motion change and a new band width re-set
-it at once as well.
+The bells answer the question the hall is opened with: is anything waiting,
+where, and take me there. The arches show one wing at a time and the Ledger
+keeps what is past; neither says it.
+
+- One bell to a registered service, in either wing, whichever is lit (R11).
+  The Salon's hang left of the clock in gilt, the Bureau's right in nickel,
+  each with its service's fanlight glass as an enamel band.
+- What rings one is work standing in the service, by its own count (updates
+  pending, orders to review, letters to send), or with none, its unread
+  dispatches. A count that asks nothing of anyone (shows airing, tools on
+  the rack) rings no bell. `callOf()` in `app.js` is the one place this is
+  decided.
+- Four states. `quiet`: brass and a name. `calling`: lit from inside by
+  night, its plate turned to oxblood enamel by day, with the count on it.
+  `dark`: the metal dead and the word DARK. `checking`: the same, unnamed as
+  yet. With the hub lost every bell is `checking` and the hall's own name in
+  the masthead reads NO WORD FROM THE HUB; with every service down it reads
+  NO SERVICE IS LIT.
+- A hand or the focus on a bell drops a paper leaf from its plate: the newest
+  thing waiting, in one line. A press opens it in the service's own tab and
+  marks that dispatch read, as following its card in the Ledger does. A press
+  on a dark bell throws the lever if it must, and goes to that arch and its
+  launch card.
+- They hang in the room, not on the glass: at the fold by the clock, over the
+  pier between two arches, and at the outer end of the canted wall
+  (`Apse.plan().at`), all at one true height, so a nearer bell is larger and
+  stands higher. `--air` (60px x `--ui`) is the row they hang in, and the wall
+  runs up behind it to the canopy. Where two plates would touch
+  (`#bells.tight`) the plates keep the count and give up the name, which
+  stays in the accessible name.
+- Each is a pendulum with its clapper and plate hung in it
+  (`living-bells.js`). A passing hand's air, its own stroke, the lever's
+  shock and the hour move it, and a bell under the hand is held so its leaf
+  can be read. A calling bell sways a degree and a half, never still. Each
+  has its own note, low to high from left to right, and rings once when
+  something new arrives for it: never for the same feed twice, and never on
+  the hub coming back.
 
 ## Mode lever (R11)
 
@@ -1551,34 +1654,54 @@ Two-position lever plaque, SALON ◆ BUREAU: `role="switch"`, named for the
 wing it lights ("Bureau wing"), with the Salon/Bureau explanation as its
 description. Space or Enter toggles, a held key does not repeat, W throws it
 from anywhere in the hall. Throwing it re-lights the three metal surfaces and
-swaps the wings in place; it never touches the Ledger or ticker content.
+swaps the wings in place; it never touches the Ledger or what the bells say.
 Persisted in localStorage. On the house-lights board the live wing is shown
 by the blades lying in its jaws with the handle out past them to that side
 of the frame, and at night by the lit pilot above them.
 
 ## Settings: PREFERENCES (R4/R5)
 
-Full-screen overlay, deco clip-path sweep reveal, focus-trapped, Esc closes,
-close button top-right. The panel (v6) is Dunand black lacquer with a leaf
+Full-screen overlay, focus-trapped, Esc closes, close button top-right. It
+opens in half a second: the backdrop fades up, the sheet opens by its deco
+clip-path sweep, the wells land on it one after another (40 ms apart, in
+reading order), each one's live pilot blooms as it touches down, and one band
+of light crosses the lacquer under the wells, never over a word. Everything
+works from the first frame. Shutting it is immediate for the act (hidden,
+inert, focus back in the hall) and 220 ms for the eye: the panel's picture
+fades and sinks, held on the screen by the animation's own `display`, and
+takes no press. The panel (v6) is Dunand black lacquer with a leaf
 fillet and stepped gilt corner brackets, each preference in a shagreen well
 (by day pale shagreen with ebonised fillets). The controls are switchgear
 laid under the unchanged radios: appearance a three-way rotary with a pilot
 jewel over each legend, language a double-throw knife switch on slate,
 engraving size an interlocked push-button bank, motion a three-position bat
-toggle, REPLAY ENTRANCE a spring-return key. Roles, roving tabindex, the
-focus trap and Esc are unchanged; focus is a champagne collar round the
-legend's jewel plus a rule under its name (by day both in the rope's
-oxblood over a cream bed; the push keys, which have no jewel, take a gold
-ring laid in ink). The hardware answers the pointer: a press on the rotary
-or the bat toggle turns it to the detent nearest the press, a press on its
-boss (the knob's round cap, which it turns on) steps it one detent, and
-either half of the knife switch throws it to that side. The legend a mouse
-lights over them is the one a press there picks, and a double-click is one
-press. A press made during the theme crossfade cuts it short and lands on
-its control. The radios:
+toggle, sound a stage dimmer whose handle rides a quadrant over an engraved
+wedge that swells from nothing to full, REPLAY ENTRANCE a spring-return key.
+On a screen of 960px or less in height the six stand in three columns
+(theme, lang, motion / theme, ui / theme, sound, replay), so the sheet never
+scrolls; the order read is the order seen in both layouts. Roles, roving
+tabindex, the focus trap and Esc are unchanged; focus is a champagne collar
+round the legend's jewel plus a rule under its name (by day both in the rope's
+oxblood over a cream bed; the push keys, which have no jewel, take a gold ring
+laid in ink). The hardware answers the pointer: a press on the rotary, the bat
+toggle or the dimmer turns it to the detent nearest the press, a press on its
+boss (the knob's round cap, which it turns on) steps it one detent, and either
+half of the knife switch throws it to that side. The legend a mouse lights
+over them is the one a press there picks, and a double-click is one press. A
+press made during the theme's iris cuts it short and lands on its control.
+
+Every part settles as what it is made of (`living-prefs.css`): the knob, the
+bat, the dimmer, the push keys and the pilots on one spring at five
+stiffnesses, written as CSS `linear()` curves, so the compositor runs them.
+The knife blade falls over its hinge, the jaws throw it back once, and an arc
+jumps where it leaves and where it lands. Under a mouse the knob, bat and
+dimmer lean 6 degrees toward the detent a press there would pick. A new
+engraving size grows or shrinks the panel from the size it had. The radios:
 
 - Appearance: Onyx / Ivory / Follow system (follow-system attaches a
-  `matchMedia` change listener and applies the 400 ms crossfade live)
+  `matchMedia` change listener and applies the change live). The new hall
+  opens as an iris, 620 ms, from the jewel of the legend chosen; a change
+  that comes from the OS or another tab opens from the crown.
 - Language: English / 中文
 - Engraving size: Fine / Standard / Signboard, the reader's `--ui-user`
   correction on top of the viewport's own step. Resolved pre-paint from
@@ -1590,6 +1713,11 @@ its control. The radios:
   when the OS setting changes, and it is the only thing the stylesheet and
   the scripts read. There are no raw `prefers-reduced-motion` queries: they
   used to override a reader who chose Full.
+- Sound: Off / Effects (the default) / Full house. `data-sound` on the root
+  is the one switch (off, fx, full), resolved pre-paint from `atrium.sound`;
+  every change dispatches `atrium:soundchange`. M mutes from anywhere, this
+  panel included, and restores the setting last heard, a reload later as well
+  (`atrium.sound.heard`), and says which in the live region in reach.
 - Replay entrance (a one-shot flag, see "Entrance animation")
 
 All persisted in localStorage, and carried to other open hall tabs by a
@@ -1829,36 +1957,40 @@ the clock's date aperture.
 
 Stage gates live in fixed slots placed by `transform`, which never
 animates a slot; a throw moves them only by `translate` and opacity. The
-theme changes as one 400 ms view transition: the old hall, captured as a
-picture, fades out over the new one, and the flip underneath lands with
-every transition cut (`.theme-cut`). Per-element transitions could not do
+theme changes as one 620 ms view transition: the old hall stands as a
+picture, and the new one opens over it through a circle from the control
+pressed, with a rim of light on the circle's edge (`openIris`; gold round the
+night, sun-white round the day). The flip underneath lands with every
+transition cut (`.theme-cut`), all but the rotary's, which starts 160 ms
+ahead and is seen to finish its turn. Per-element transitions could not do
 it: the wall, floor and dado are gradients, which do not interpolate, and
 the ~1,100 colour transitions a flip started restyled the page every frame.
-The fade waits on its first millisecond until the new hall has been drawn,
-then plays in full; the cut is lifted in that wait, where its restyle of
-every element is not seen. Lifted at `ready` it stalled the fade, and lifted
-after `finished` it froze the hall again once the fade was over.
-The lever's re-leaf lands in one frame. The fixtures it changes (the clock's
-gilt, the pilasters and the aisle walls, the marquee's channel, the frieze
-panels and the cornice, the stage rule, the console's leaf) carry no colour
-or filter transition: a fill fading on them re-rastered them on every frame
-of the throw, 70 ms a frame at 3440, and a room that eased half its gilt
-changed metal in two halves. The wing's metal is set on the fixtures that
-carry it, never on `:root`, and they, the arches and the lamps are layers of
-their own. The lever moves from the key, a frame ahead of the re-leaf, and
-its drive advances by drawn frames, never by the clock. The arches start
-once the re-leaf is on screen (`afterDrawn()` waits out its heavy frame), so
-the sink is seen.
-Only the crossfade layers (the wordmark's nickel face, the crown) fade, by
-opacity. No universal `* { transition }`.
+The iris waits on its first millisecond until the new hall has been drawn,
+then opens in full. That first millisecond shows the whole new hall at an
+opacity nobody can see, because a shut circle would leave nothing to draw
+and move the wait to the opening. `atrium:theme` is said as it opens; the cut
+is lifted in that wait, where its restyle of every element is not seen. Lifted
+at `ready` it stalled the change, and lifted after `finished` it froze the
+hall again once the change was over. The lever's re-leaf lands in one frame.
+The fixtures it changes (the clock's gilt, the pilasters and the aisle walls,
+the frieze panels and the cornice, the stage rule, the
+console's leaf) carry no colour or filter transition: a fill fading on them
+re-rastered them on every frame of the throw, 70 ms a frame at 3440, and a
+room that eased half its gilt changed metal in two halves. The wing's metal is
+set on the fixtures that carry it, never on `:root`, and they, the arches and
+the lamps are layers of their own. The lever moves from the key, a frame ahead
+of the re-leaf, and its drive advances by drawn frames, never by the clock.
+The arches start once the re-leaf is on screen (`afterDrawn()` waits out its
+heavy frame), so the sink is seen. Only the crossfade layers (the wordmark's
+nickel face, the crown) fade, by opacity. No universal `* { transition }`.
 Custom properties don't interpolate; the consuming elements transition.
 Wordmark letters are spans with transforms. `prefers-reduced-motion` and the
 Motion setting collapse all of the above to fades/instant.
 
 ## Accessibility summary
 
-- Tab order (v5): masthead (Ledger hatch, Preferences) > ticker > the lit
-  wing's gates, left to right > lever. The waiting wing and the shut Ledger
+- Tab order (v5): masthead (Ledger hatch, Preferences) > the call bells, left
+  to right > the lit wing's gates, left to right > lever. The waiting wing and the shut Ledger
   are `inert`: the drawer used to sit in the tab order off screen, and since
   focus marks a dispatch read, one pass of Tab struck the whole Ledger.
   Where the aisle cases hang, the four dials come before the gates and the
@@ -1871,12 +2003,15 @@ Motion setting collapse all of the above to fades/instant.
 - Keys: arrows walk the lit gates, digits jump to one, Enter opens it, W
   throws the lever (focus lands on the gate in the same bay of the other
   wing), L opens and closes the Ledger (arrows then walk its dispatches), P
-  opens Preferences, ? shows the key plate, Esc closes the top layer. With
-  the drawer open W and P still work, and a digit shuts it on the way to its
-  gate. A key held down that opens or shuts a layer acts once. Nothing
-  fires with a modifier held, over Preferences or during the entrance.
-  On the key plate every key, Enter and Tab included, acts from where the
-  plate was called up, and putting it away hands focus back there.
+  opens Preferences, M mutes and restores the sound, ? shows the key plate,
+  Esc closes the top layer. With the drawer open W, P and M still work, and a
+  digit shuts it on the way to its gate. A key held down that opens or shuts a
+  layer acts once. Nothing fires with a modifier held or during
+  the entrance, and over Preferences only M and Esc do. On the key plate every key, Enter and Tab included,
+  acts from where the plate was called up, and putting it away hands focus
+  back there. The plate drops across the bells and swings on the line between
+  its two clips until it is still, and an engraved key goes down with the
+  reader's own.
 - The Ledger drawer lives at body level beside its scrim (inside `#hall`
   it painted under the scrim on every quiet boot). Opening it moves focus to
   its heading; while open, Tab cycles the drawer's own controls (the hatch
@@ -1891,15 +2026,16 @@ Motion setting collapse all of the above to fades/instant.
   status line, its service note, the launch card while one is pinned, and
   "opens in its own tab" whenever a press would open one.
   Service warnings are engraved on the apron above the lamp, not hidden in
-  a title. The
-  ticker is a `marquee` whose loop copy is `aria-hidden`. Day breaks are
+  a title. A call bell
+  is a link named by its service, its count and its leaf ("GROUND STATION. 3
+  UPDATES. …"), so nothing it says needs a pointer. Day breaks are
   headings. Plaques say "unread" while they are. The Almanac and Statistics
   speak their readings. English signage carries `lang="en"` in the Chinese
   hall.
 - Forced colours: every selected or lit state gets a Highlight border or
   fill; the wall and floor keep their own colours, and so does each house's
   cloth, which carries no text, so the curtain still matches its mark. The masthead's fascia and
-  the marquee's glass carry lettering, so they give way to the system's
+  the bells' plates carry lettering, so they give way to the system's
   Canvas and the words stand in CanvasText, with no backplate slabs on the
   stone; the crown, the frieze panels, the medallions and the bulbs keep
   their colours. Readers who ask for more contrast or less transparency get
@@ -1910,7 +2046,8 @@ Motion setting collapse all of the above to fades/instant.
 ## Depth pass (v3)
 
 The v3 brief was to give a flat hall depth and keep every motion it had.
-v6 keeps this section's 3D chain, pose tilt and parallax. Its slab, floor,
+v6 keeps this section's 3D chain, pose tilt and parallax; v8 takes the pose
+from the apse and the parallax to `living-gates.js`. Its slab, floor,
 reflection, entrance and ban-list bullets are superseded by "The picture
 palace (v6)" and the Entrance timeline.
 
@@ -2005,8 +2142,9 @@ keep their v3.1 meaning.
   the Greek key; bridges deco and machine. Allowed on the masthead rosette's
   outer ring, dial bezels, grip surfaces. One ring per element.
 - Machined gear: retired with the signal desk. The clock's own train is
-  the only gearing left, and it turns only when driven. No idle motion
-  anywhere: the hall at rest is silent architecture.
+  the only gearing left, and it turns only when driven. (The ban on idle
+  motion that stood here ended with v8, "The living house". It still holds
+  for machinery: a gear that drives nothing does not turn.)
 - Steam puff: retired with the signal desk. The house-lights board's one
   event is the flash of the break.
 - Pneumatic main: the Ledger spine re-read as a brass dispatch tube,
@@ -2080,11 +2218,12 @@ lectern top on a pedestal that still read as a box lying on the floor.
 - The throw: the pin is upright, so the blades turn in a level plane. Seen
   from above, the handle comes round toward the room, points straight at
   it (shortened, and larger for being nearer) and goes on to the other
-  side. The swing is a stack of 43 poses of the moving parts, each drawn at
+  side. The swing is a stack of 49 poses of the moving parts, each drawn at
   its own angle with its shadows on the marble: 1.5 degrees apart where the
-  blades seat and bounce, 5 to 8 through the swing. The drive shows the
-  pose nearest the blades' angle, by opacity. The poses lie in five sheets
-  of one SVG (the lower blade with every shadow, the lower pole's top cheek
+  blades seat and bounce, about 5 through the swing. The drive shows the
+  pose nearest the blades' angle, by opacity, and turns it the rest of the
+  way about the pin, so a hand moving the blades sees no steps. The poses
+  lie in five sheets, each its own SVG (the lower blade with every shadow, the lower pole's top cheek
   and leaves, the upper blade, the upper pole's, the crossbar and handle),
   an order that holds at every angle because whatever stands higher or
   further out is nearer the eye. They are drawn while the hall is idle.
@@ -2107,8 +2246,10 @@ lectern top on a pedestal that still read as a box lying on the floor.
   plate, pilot and jaws light that side and never the other. The hit strip
   inside `#lever` runs from the hinge past the handle's end and turns and
   shortens with the handle's projection, (-cos a, k sin a) with k = sin 32
-  degrees; it takes a click as a throw and a pull toward the other side as
-  a throw that way. The wool under the plinth takes nothing.
+  degrees; it takes a click as a throw. Pulled, the blades follow the hand
+  on a spring: the jaws hold them for the first pixels, then let go; past
+  half way they throw themselves; let go short of it they fall back. A tug
+  of 6 px let go within 300 ms is still a throw that way. The wool under the plinth takes nothing.
 - Placement: fixed, body level, centred at the foot of the runner, scaled
   by `--desk-s = min(--desk-k, --desk-room)` with `--desk-k` at
   `0.62 + 0.4 × --ui`. `fitDesk()` caps it to the floor under the stage from
@@ -2125,7 +2266,7 @@ lectern top on a pedestal that still read as a box lying on the floor.
   re-leaf list because none of it reads the leaf. The board's namespace is
   `hb-` and the moving parts' `sw-`; `.board` and `bd-` belong to the aisle
   cases.
-- Focus: a stepped marquee round the silhouette (the fan, the setbacks, the
+- Focus: a stepped string of bulbs round the silhouette (the fan, the setbacks, the
   legs and the plinth), drawn on the board behind everything and clear of
   both plates; Highlight under forced colours, where the live plate also
   keeps a Highlight border.
@@ -2169,8 +2310,8 @@ idle machinery or looping steam; no Art-Nouveau scrollwork (machine
 ornament is machined: knurl, flute, rivet, flange); no orphan pipework; no
 sepia palette coup. Steampunk arrives as geometry plus one bronze family;
 no steam-as-atmosphere; no mechanism in gate sigil/keystone zones, on
-plaque bodies, or above the ticker (masthead knurl ring excepted); no
-autoplaying audio; the lever is never a styled checkbox that snaps, but
+plaque bodies, or on the masthead (its knurl ring excepted); no
+sound before the reader's own press (v8); the lever is never a styled checkbox that snaps, but
 the ritual must not delay the actual mode switch beyond ~450 ms or break
 `role=switch` semantics.
 

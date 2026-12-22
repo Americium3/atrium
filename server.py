@@ -149,7 +149,7 @@ log = logging.getLogger("atrium")
 # --------------------------------------------------------------------------
 # Service registry — a new web UI is one entry here (adapter + custom sigil
 # are optional: without an adapter the gate is lamp-only, no dispatches).
-# `short` is the name the marquee sets in front of the gate's live figure.
+# `short` is the name engraved on the plate of the service's call bell.
 # --------------------------------------------------------------------------
 
 SERVICES = [

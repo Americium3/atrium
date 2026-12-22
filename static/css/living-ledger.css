@@ -1,0 +1,207 @@
+/* The living house (DESIGN.md v8): the Ledger. The moves are in
+   living-ledger.js; this holds what they move, and how it lies at rest. */
+
+/* A card and its holder both hang from the middle of the medal, so that is
+   the point they turn about. */
+#ledger .plaque, #ledger .plaque .pl-shadow-wrap {
+  transform-origin: calc(-31.5px * var(--ui)) calc(31px * var(--ui));
+}
+
+/* The drawer runs a little past its stop and comes back. The lacquer goes on
+   past its right edge as a shadow, so the hall never shows in the gap. The
+   rest of the list is the drawer's own (palace-cabinetry.css). */
+#ledger.open {
+  box-shadow:
+    inset 1px 0 0 var(--lq-edge),
+    inset 3px 0 0 var(--lead-2),
+    inset 4px 0 0 var(--lead-4),
+    inset 6px 0 0 var(--lead-1),
+    inset 7px 0 0 rgba(0, 0, 0, 0.6),
+    calc(16px * var(--ui)) 0 0 var(--lq),
+    -14px 0 40px var(--shadow-drop), -3px 0 8px var(--shadow-soft);
+}
+
+/* ----- The lacquer's reflection ------------------------------------------ */
+/* The two gleams printed on the drawer are taken off it and laid on a sheet
+   of their own that can slide, in the same place and of the same light. The
+   sheet is wider than the drawer by --s on each side (--g is that width
+   along the gradient's slant), so its ends never come into view. It lies
+   under everything in the drawer, so it never crosses a letter. The holder
+   sticks to the head of the drawer: the lacquer does not scroll. */
+:root[data-motion="full"] #ledger.lv-glazed {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.18)),
+    var(--lq);
+}
+.lv-hold {
+  position: sticky; top: 0; z-index: -1;
+  flex: 0 0 0; height: 0;
+  margin: calc(-22px * var(--ui)) calc(-18px * var(--ui)) calc(22px * var(--ui)) calc(-22px * var(--ui));
+  pointer-events: none;
+}
+.lv-glass { position: absolute; top: 0; left: 0; right: 0; height: 100dvh; overflow: hidden; overflow: clip; }
+.lv-sheen, .lv-drift { position: absolute; top: 0; bottom: 0; }
+.lv-sheen { left: 0; right: 0; }
+.lv-drift {
+  --s: calc(200px * var(--ui));
+  --g: calc(197px * var(--ui));
+  left: calc(-1 * var(--s)); right: calc(-1 * var(--s));
+  background:
+    linear-gradient(100deg, transparent calc(18% + 0.64 * var(--g)), var(--lq-refl) calc(30% + 0.4 * var(--g)), transparent calc(44% + 0.12 * var(--g))),
+    linear-gradient(100deg, transparent calc(52% - 0.04 * var(--g)), color-mix(in srgb, var(--lq-refl) 40%, transparent) calc(58% - 0.16 * var(--g)), transparent calc(63% - 0.26 * var(--g)));
+}
+
+/* ----- The carrier -------------------------------------------------------- */
+/* A brass capsule with a lit window, and the light it drags behind it. By
+   day the lamp in it is out: it is brass with the sun on it, and what trails
+   it is the shade it throws. The bore cuts what is drawn above the main's
+   mouth and lets the glow out at its sides. */
+.lv-bore { position: absolute; inset: 0; overflow-x: visible; overflow-y: clip; }
+.lv-car, .lv-puff { position: absolute; top: 0; left: 0; right: 0; opacity: 0; pointer-events: none; }
+.lv-car {
+  height: calc(30px * var(--ui)); margin: calc(-15px * var(--ui)) calc(-1px * var(--ui)) 0;
+  border-radius: calc(4px * var(--ui));
+  background:
+    linear-gradient(180deg, #17100a 0 11%, transparent 11% 30%, #17100a 30% 34%, #fff3cf 34% 66%, #17100a 66% 70%, transparent 70% 89%, #17100a 89%),
+    linear-gradient(90deg, var(--br-1), var(--br-5) 34%, #fff6dc 44%, var(--br-4) 64%, var(--br-1));
+}
+.lv-car::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 70%;
+  height: calc(150px * var(--ui));
+  background: linear-gradient(180deg, transparent, rgba(255, 190, 90, 0.25) 45%, rgba(255, 226, 160, 0.95));
+}
+.lv-car::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(58px * var(--ui)); height: calc(120px * var(--ui));
+  margin: calc(-74px * var(--ui)) 0 0 calc(-29px * var(--ui));
+  background: radial-gradient(closest-side, rgba(255, 200, 110, 0.6), rgba(255, 180, 80, 0.18) 50%, transparent);
+}
+/* A breath of light down the main, for the idle drawer and for the shock. */
+.lv-puff {
+  height: calc(140px * var(--ui)); margin-top: calc(-140px * var(--ui));
+  background: linear-gradient(180deg, transparent, rgba(255, 226, 160, 0.55) 70%, transparent);
+}
+:root[data-theme="ivory"] .lv-car {
+  background:
+    linear-gradient(180deg, #4a3413 0 11%, transparent 11% 30%, #4a3413 30% 34%, #8d7a55 34% 66%, #4a3413 66% 70%, transparent 70% 89%, #4a3413 89%),
+    linear-gradient(90deg, var(--br-1), var(--br-5) 34%, #ffffff 44%, var(--br-4) 64%, var(--br-1));
+}
+:root[data-theme="ivory"] .lv-car::before { background: linear-gradient(180deg, transparent, rgba(60, 36, 8, 0.42)); }
+:root[data-theme="ivory"] .lv-car::after { content: none; }
+:root[data-theme="ivory"] .lv-puff { background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.8) 70%, transparent); }
+
+/* ----- What lies over the column ------------------------------------------ */
+/* Never in the list itself: the list is dispatches and their days, and the
+   hall counts its children. */
+.lv-over { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.lv-flash, .lv-spark, .lv-ember, .lv-arm, .lv-ring { position: absolute; left: 0; top: 0; pointer-events: none; }
+.lv-flash {
+  width: calc(36px * var(--ui)); height: calc(30px * var(--ui));
+  margin: calc(-15px * var(--ui)) 0 0 calc(-18px * var(--ui));
+  background: radial-gradient(closest-side, rgba(255, 244, 210, 0.95), rgba(255, 196, 96, 0.5) 45%, transparent);
+  opacity: 0;
+}
+.lv-spark {
+  --lit: #ff9d1e;
+  width: calc(42px * var(--ui)); height: calc(42px * var(--ui));
+  margin: calc(-21px * var(--ui)) 0 0 calc(-21px * var(--ui));
+  background:
+    linear-gradient(90deg, transparent, var(--lit) 50%, transparent) 50% 50% / 100% 2px no-repeat,
+    linear-gradient(180deg, transparent, var(--lit) 50%, transparent) 50% 50% / 2px 100% no-repeat,
+    radial-gradient(closest-side, #fffbe8 14%, rgba(255, 186, 72, 0.85) 30%, rgba(255, 160, 40, 0.3) 52%, transparent 74%);
+  opacity: 0;
+}
+.lv-ember {
+  width: calc(3.4px * var(--ui)); height: calc(3.4px * var(--ui));
+  margin: calc(-1.7px * var(--ui)) 0 0 calc(-1.7px * var(--ui));
+  border-radius: 50%;
+  background: #e8850f;
+  opacity: 0;
+}
+:root[data-theme="ivory"] .lv-flash { background: radial-gradient(closest-side, #ffffff, rgba(255, 255, 255, 0.55) 40%, transparent); }
+:root[data-theme="ivory"] .lv-spark {
+  --lit: #a8761c;
+  background:
+    linear-gradient(90deg, transparent, var(--lit) 50%, transparent) 50% 50% / 100% 1.5px no-repeat,
+    linear-gradient(180deg, transparent, var(--lit) 50%, transparent) 50% 50% / 1.5px 100% no-repeat,
+    radial-gradient(closest-side, #ffffff 18%, transparent 44%);
+}
+:root[data-theme="ivory"] .lv-ember { background: #8a6320; }
+
+/* The dwell's ring: two half rings, each turning behind its own half of a
+   window, so it closes without redrawing anything. It rides an arm with no
+   size of its own that hangs from the same hook as the card. */
+.lv-arm { width: 0; height: 0; transform-origin: 0 0; }
+.lv-ring {
+  width: calc(30px * var(--ui)); height: calc(30px * var(--ui));
+  margin: calc(-15px * var(--ui)) 0 0 calc(-15px * var(--ui));
+  opacity: 0;
+}
+.lv-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.lv-half-r { right: 0; }
+.lv-half-l { left: 0; }
+.lv-half i {
+  position: absolute; top: 0; width: 200%; height: 100%;
+  border: calc(2px * var(--ui)) solid transparent; border-radius: 50%;
+  border-top-color: #c9761a; border-right-color: #c9761a;
+  rotate: -135deg;
+}
+.lv-half-r i { right: 0; }
+.lv-half-l i { left: 0; rotate: 45deg; }
+:root[data-theme="ivory"] .lv-half i { border-top-color: #7a5614; border-right-color: #7a5614; }
+
+/* A card on its way out is a copy with no link in it. */
+.lv-out { position: absolute; margin: 0; }
+#ledger .lv-out .pl-in::before {
+  content: ""; position: absolute; pointer-events: none;
+  inset: calc(4px * var(--ui));
+  border: 3px double var(--card-rule);
+}
+
+/* ----- The dater's ink ----------------------------------------------------- */
+.l-stamp { position: relative; }
+.l-stamp > .lv-ink {
+  position: absolute; left: calc(25.5px * var(--ui)); bottom: calc(10px * var(--ui));
+  width: 0; height: 0; opacity: 1;
+}
+.lv-blot, .lv-drop { position: absolute; left: 0; top: 0; background: #7d4fd0; opacity: 0; }
+.lv-blot {
+  width: calc(54px * var(--ui)); height: calc(20px * var(--ui));
+  margin: calc(-10px * var(--ui)) 0 0 calc(-27px * var(--ui));
+  background: radial-gradient(closest-side, #a57be8, #6a3cb8 52%, rgba(70, 34, 130, 0.5) 74%, transparent);
+}
+.lv-drop {
+  width: calc(4px * var(--ui)); height: calc(4px * var(--ui));
+  margin: calc(-2px * var(--ui)) 0 0 calc(-2px * var(--ui));
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+}
+:root[data-theme="ivory"] .lv-drop { background: #4b2589; }
+:root[data-theme="ivory"] .lv-blot { background: radial-gradient(closest-side, #5a2fa0, #4b2589 52%, rgba(75, 37, 137, 0.4) 74%, transparent); }
+
+/* ----- The knob ------------------------------------------------------------ */
+/* Its knurling catches the light only while a hand is on it, and it is the
+   knurling that shows it turn: a plain round knob turned looks the same. */
+.l-close { position: relative; }
+.l-close > .lv-knurl {
+  position: absolute; left: 50%; top: 2px;
+  width: calc(30px * var(--ui)); height: calc(30px * var(--ui));
+  margin-left: calc(-15px * var(--ui));
+  opacity: 0; rotate: -70deg;
+  pointer-events: none;
+  transition: rotate 0.7s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.25s;
+}
+.lv-knurl path { fill: none; stroke: var(--br-0); stroke-width: 1.1; }
+.lv-knurl .lv-slot { stroke-width: 1.8; }
+.l-close:hover > .lv-knurl, .l-close:focus-visible > .lv-knurl { opacity: 0.9; rotate: 45deg; }
+.l-close:active > .lv-knurl { rotate: 135deg; transition-duration: 0.25s; }
+
+/* ----- With motion reduced, and under forced colours ------------------------ */
+:root[data-motion="reduced"] #ledger .fx { display: none; }
+/* The jewel goes out over the length of the dwell with motion reduced too:
+   the light fades where it stands, and nothing travels. The switch that cuts
+   every animation to 0.01 ms put it out as the dwell began, so a rest that
+   was cut short had already said "read". */
+:root[data-motion="reduced"] #ledger .plaque.new.reading .pl-jewel-lit { animation-duration: 420ms !important; }
+@media (forced-colors: active) {
+  #ledger .fx { display: none; }
+}

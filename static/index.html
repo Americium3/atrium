@@ -42,6 +42,10 @@
     : motionPref;
   d.dataset.motionPref = motionPref;
   d.dataset.motion = motion;
+  // Sound: OFF, EFFECTS (the default) or FULL HOUSE. A browser gives audio
+  // only to a press, so nothing is heard before the reader's first one.
+  var sound = q.get('sound') || get('atrium.sound', 'fx');
+  d.dataset.sound = (sound === 'off' || sound === 'full') ? sound : 'fx';
   // The entrance plays on every load. It was previously gated by a 6 h
   // localStorage stamp (`atrium.entered`), which meant the hall's best moment
   // was something you saw once a morning and never again. Nothing reads or
@@ -80,9 +84,18 @@
 <link rel="stylesheet" href="/static/css/atrium.css">
 <link rel="stylesheet" href="/static/css/palace-gates.css">
 <link rel="stylesheet" href="/static/css/palace-room.css">
+<link rel="stylesheet" href="/static/css/palace-apse.css">
+<link rel="stylesheet" href="/static/css/palace-bells.css">
 <link rel="stylesheet" href="/static/css/palace-cabinetry.css">
 <link rel="stylesheet" href="/static/css/palace-desk.css">
 <link rel="stylesheet" href="/static/css/palace-entrance.css">
+<link rel="stylesheet" href="/static/css/living-room.css">
+<link rel="stylesheet" href="/static/css/living-gates.css">
+<link rel="stylesheet" href="/static/css/living-masthead.css">
+<link rel="stylesheet" href="/static/css/living-works.css">
+<link rel="stylesheet" href="/static/css/living-cases.css">
+<link rel="stylesheet" href="/static/css/living-ledger.css">
+<link rel="stylesheet" href="/static/css/living-prefs.css">
 </head>
 <body>
 
@@ -104,7 +117,7 @@
     <path class="fs3" d="M10 162 h6 v6 h6 v6 h6 M290 162 h-6 v6 h-6 v6 h-6"
           fill="none" stroke-width="1"/>
     <!-- plinth rule + center diamond (single hairline — double rules are
-         reserved for the ticker and Ledger day-breaks) -->
+         reserved for the Ledger day-breaks) -->
     <path class="fs3" d="M22 524 H278" fill="none" stroke-width="1"/>
     <rect class="fs4" x="145" y="519.5" width="10" height="10"
           transform="rotate(45 150 524.5)" fill="none" stroke-width="1"/>
@@ -185,7 +198,7 @@
   </g>
 
   <!-- Masthead monogram rosette (JS adds the outer knurl band — the one
-       machined ring allowed above the ticker) -->
+       machined ring allowed on the masthead) -->
   <g id="rosette" fill="none" stroke="currentColor" stroke-width="1.5">
     <circle cx="24" cy="24" r="20"/>
     <circle cx="24" cy="24" r="13" stroke-width="1"/>
@@ -246,18 +259,16 @@
      The reader stands on the pavement in front of the picture palace and
      walks in. Night: the canopy lights, ATRIUM letter by letter, the centre
      pair swings in as the reader comes, and the hall comes up to full light
-     as they cross, its fanlights and marquee last. Day: a cloud slides off
+     as they cross, its fanlights last. Day: a cloud slides off
      the sun, a glint runs along the gilt letters, and the low sun follows
      the reader in through the doors. static/js/entrance.js dresses the
      street in #entrance and the foyer behind the doors in #e-foyer; #e-veil
-     is how the inside looks from the street, #e-sun the day's sun in it;
-     the marquee's one chase is the hall's.
+     is how the inside looks from the street, #e-sun the day's sun in it.
 ====================================================================== -->
 <div id="e-foyer" aria-hidden="true"></div>
 <div id="e-veil" aria-hidden="true"></div>
 <div id="e-sun" aria-hidden="true"></div>
 <div id="entrance" aria-hidden="true">
-  <div class="e-marquee"><i class="e-chase e-chase-t"></i><i class="e-chase e-chase-b"></i></div>
   <div class="e-plate"></div>
 </div>
 
@@ -323,13 +334,9 @@
     </div>
   </header>
 
-  <div id="ticker" role="marquee" aria-live="off" tabindex="0" data-i18n-aria="ariaTicker">
-    <!-- The marquee: milk glass between two rows of chaser bulbs. The bulbs
-         and the chase are scenery; the track is the only thing read. -->
-    <div class="t-bulbs t-top" aria-hidden="true"><div class="t-chase"></div></div>
-    <div class="t-track" id="ticker-track"></div>
-    <div class="t-bulbs t-bot" aria-hidden="true"><div class="t-chase"></div></div>
-  </div>
+  <!-- The call bells (bells.js): one to a service, the Salon's hung on the
+       left and the Bureau's on the right, whichever wing is lit. -->
+  <nav id="bells" data-i18n-aria="ariaBells"><ul class="bl-row"></ul></nav>
 
   <!-- ====================================================================
        The concourse: left aisle · stage · right aisle, standing on one
@@ -344,12 +351,13 @@
          floor everything stands on. `left: calc(50% - 50vw)` reaches the
          screen edges because the concourse is centred in the viewport. -->
     <div id="backwall" aria-hidden="true">
-      <div class="wall-field"></div>
-      <div class="wall-cornice"></div>
-      <div class="wall-cove"></div>
-      <div class="wall-dado"></div>
-      <div class="aisle-wall wall-l"></div>
-      <div class="aisle-wall wall-r"></div>
+      <div class="wall-fold" data-fold="far"></div>
+      <div class="wall-fold" data-fold="west"></div>
+      <div class="wall-fold" data-fold="east"></div>
+      <div class="wall-foot" data-fold="west"></div>
+      <div class="wall-foot" data-fold="east"></div>
+      <div class="wall-fold near" data-fold="nw"><div class="aisle-wall wall-l"></div></div>
+      <div class="wall-fold near" data-fold="ne"><div class="aisle-wall wall-r"></div></div>
     </div>
     <div id="floorplane" aria-hidden="true">
       <!-- The inlay is a child of the plane, not a sibling: it inherits the
@@ -423,7 +431,7 @@
     </main>
 
     <!-- The east board. It was a BULLETIN — four dispatch stubs under a
-         ticker already scrolling them and beside a Ledger already listing
+         band already scrolling them and beside a Ledger already listing
          them, which made it the hall's third telling of one feed. An almanac
          says the one thing no other surface in the building can: where the
          sun is standing over this machine at this minute. Same case, same
@@ -663,8 +671,8 @@
     </div>
 
     <!-- In the order the panel shows them (appearance, language, motion,
-         engraving size, replay), which is the order Tab and a screen reader
-         take. The grid places each well by its data-control area. -->
+         engraving size, sound, replay), which is the order Tab and a screen
+         reader take. The grid places each well by its data-control area. -->
     <section class="p-group">
       <h3 class="p-label display" id="lbl-appearance" data-i18n="appearance">APPEARANCE</h3>
       <div class="p-options" role="radiogroup" aria-labelledby="lbl-appearance" data-pref="theme">
@@ -734,6 +742,21 @@
     </section>
 
     <section class="p-group">
+      <h3 class="p-label display" id="lbl-sound" data-i18n="sound">SOUND</h3>
+      <div class="p-options" role="radiogroup" aria-labelledby="lbl-sound" data-pref="sound">
+        <button class="p-plaque" role="radio" data-value="off">
+          <span class="p-name display" data-i18n="soundOff">OFF</span>
+        </button>
+        <button class="p-plaque" role="radio" data-value="fx">
+          <span class="p-name display" data-i18n="soundFx">EFFECTS</span>
+        </button>
+        <button class="p-plaque" role="radio" data-value="full">
+          <span class="p-name display" data-i18n="soundFull">FULL HOUSE</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="p-group">
       <button id="replay" class="p-plaque">
         <span class="p-name display" data-i18n="replay">REPLAY ENTRANCE</span>
         <span class="p-desc" data-i18n="replayDesc">Reloads the hall to play it once more</span>
@@ -743,13 +766,29 @@
   </div>
 </div>
 
+<script src="/static/js/motion.js"></script>
 <script src="/static/js/palace.js"></script>
 <script src="/static/js/cabinetry.js"></script>
+<script src="/static/js/apse.js"></script>
+<script src="/static/js/bells.js"></script>
 <script src="/static/js/room.js"></script>
 <script src="/static/js/clock.js"></script>
 <script src="/static/js/desk.js"></script>
 <script src="/static/js/entrance.js"></script>
 <script src="/static/js/app.js"></script>
+<!-- The living house (DESIGN.md v8). Each file answers the events app.js
+     announces and waits for whenLive; the hall stands without any of them. -->
+<script src="/static/js/light.js"></script>
+<script src="/static/js/living-room.js"></script>
+<script src="/static/js/living-apse.js"></script>
+<script src="/static/js/living-bells.js"></script>
+<script src="/static/js/living-gates.js"></script>
+<script src="/static/js/living-masthead.js"></script>
+<script src="/static/js/living-works.js"></script>
+<script src="/static/js/living-cases.js"></script>
+<script src="/static/js/living-ledger.js"></script>
+<script src="/static/js/living-prefs.js"></script>
+<script src="/static/js/sound.js"></script>
 <script>
 /* ?probe=1 - layout read-out for scripts/probe.py.
    A screenshot shows where a box ENDED UP; it cannot show how wide the box

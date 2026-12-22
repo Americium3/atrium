@@ -37,7 +37,8 @@
    The static board is painted once. The swing is a stack of poses of the
    moving parts (blades, crossbar, handle, their shadows on the marble),
    each drawn at its own angle; the drive shows the one nearest the
-   blades' angle, by opacity. The needle turns in the dial's own
+   blades' angle, by opacity, and turns it the last degree or two about
+   the pin, so the swing is continuous. The needle turns in the dial's own
    foreshortened plane; the pilots, the meter's lamp and the flash of the
    break are opacity layers.
    =========================================================================== */
@@ -942,7 +943,7 @@ function buildSwitch(q) {
   });
 }
 
-/* The focus ring: the gates' marquee at the board's scale, a stepped
+/* The focus ring: the gates' string of bulbs at the board's scale, a stepped
    outline round the silhouette, clear of both plates. Laid first, so
    everything stands in front of it. */
 function buildFocus(q) {
@@ -1041,17 +1042,19 @@ function turnedShape(g, defs, id, o, ax, up, prof, i0, i1, m, eb) {
 }
 
 var POSE_A = (function () {
-  var h = [0, 1.5, 3, 4.5, 6, 8, 10, 12.5, 15, 18, 22, 26, 31, 36, 42, 48, 54, 60, 67, 74, 82, 90];
+  var h = [0, 1.5, 3, 4.5, 6, 8, 10, 12.5, 15, 18, 22, 26, 30, 34.5, 39, 44, 49, 54, 59, 64, 69, 74, 79.5, 85, 90];
   return h.concat(h.slice(0, -1).reverse().map(function (a) { return 180 - a; }));
 })();
-/* The swing is laid in five sheets of one SVG: the lower blade with every
+/* The swing is laid in five sheets, each its own SVG: the lower blade with every
    part's shadow; the lower pole's top cheek and top leaves over it; the
    upper blade; the upper pole's cheek and leaves; the crossbar and the
    handle. Seen from above, whatever stands higher or further out is nearer
    the eye, so the order holds at every angle: the upper blade passes in
    front of the lower jaws, and the handle in front of everything. Each
-   moving sheet holds one group per pose; the fittings are drawn once. */
-var stacks = null, poses = [], shown = [];
+   moving sheet holds one group per pose; the fittings are drawn once. The
+   sheets are apart so the compositor can turn a blade under a leaf that
+   stands still. */
+var stacks = null, sheets = [], poses = [], shown = [], turned2 = '';
 
 function poseGroup(k, i) {
   var g = E('g', { style: 'opacity:0;visibility:hidden' }, 'sw-pose');
@@ -1164,16 +1167,24 @@ function layer(fx, cls) {
   return s;
 }
 function buildSwing(sw) {
-  var s = layer(sw, 'sw-poses');
+  // a sheet turns about the pin, at the height of what is drawn on it
+  function moving(y, cls) {
+    var s = layer(sw, 'sw-poses ' + cls), o = proj([0, y, ZB]);
+    s.style.transformOrigin = n2(o[0]) + 'px ' + n2(o[1]) + 'px';
+    sheets.push(s);
+    return s;
+  }
+  var s = moving(PL, 'sw-blade');
   var d = add(s, 'defs');
   add(add(d, 'filter', { id: 'sw-soft', x: '-20%', y: '-40%', width: '140%', height: '180%' }), 'feGaussianBlur', { stdDeviation: 1.5 });
   grad(d, 'sw-rivet', true, { cx: 0.36, cy: 0.3, r: 0.8 }, [[0, 'var(--kc-5)'], [0.45, 'var(--kc-3)'], [1, 'var(--kc-0)']]);
   stacks = [];
   [PL, PU, null].forEach(function (yp) {
+    if (yp !== PL) s = yp ? moving(PU, 'sw-blade') : moving(HY, 'sw-grip');
     stacks.push(add(s, 'g', null, 'sw-stack'));
     if (yp === null) return;
     // the pole's fittings that stand over its blade, drawn once
-    var over = add(s, 'g', null, 'sw-over'), fc = new Faces();
+    var over = add(layer(sw, 'sw-overs'), 'g', null, 'sw-over'), fc = new Faces();
     [-JX, JX].forEach(function (jx) { jawLeaf(fc, jx, yp, true); fc.flush(over); });
     cheek(fc, yp, true);
     fc.flush(over);
@@ -1184,15 +1195,28 @@ function showPose(i, on) {
   buildPose(i).forEach(function (g) { g.style.opacity = on ? '1' : '0'; g.style.visibility = on ? 'visible' : 'hidden'; });
 }
 /* The drive: 0 = the blades in the Salon's jaws, 1 = in the Bureau's. It
-   shows the pose nearest the blades' angle, whole. The poses are 1.5
-   degrees apart where the blades seat and bounce and 5 to 8 through the
-   swing, which a frame of the throw crosses faster than that; a crossfade
-   between two poses showed two handles in any frame caught between them. */
+   shows the pose nearest the blades' angle, whole; a crossfade between two
+   poses showed two handles in any frame caught between them. The poses are
+   1.5 degrees apart where the blades seat and bounce and about 5 through
+   the swing. A throw crossed that in a frame, but a hand holding the lever
+   does not, and the handle's end stepped 15 to 28 px at a time under it. So
+   the pose is turned the rest of the way in the floor's own plane, which
+   the eye sees shortened by SP: exact for whatever lies at the pin's
+   height, and within a unit and a half at the ends of the crossbar. */
+var driveAt = 0;
 function drivePoses(v) {
+  driveAt = v;
   if (!stacks) return;
   var phi = clamp01(v) * 180, i = 0;
   while (i < POSE_A.length - 2 && POSE_A[i + 1] <= phi) i++;
   if (phi - POSE_A[i] > POSE_A[i + 1] - phi) i++;
+  var r = (phi - POSE_A[i]) * DEG, c = Math.cos(r), k = Math.sin(r);
+  // the pin turns the blades from nine o'clock through six to three
+  var m = Math.abs(r) < 1e-4 ? '' : 'matrix(' + [c, -k * SP, k / SP, c, 0, 0].map(function (n) { return n.toFixed(5); }).join() + ')';
+  if (m !== turned2) {
+    turned2 = m;
+    sheets.forEach(function (s) { s.style.transform = m; });
+  }
   if (shown.length === 1 && shown[0] === i) return;
   showPose(i, 1);
   shown.forEach(function (k) { if (k !== i) showPose(k, 0); });
@@ -1319,6 +1343,37 @@ window.Desk = {
     st.setProperty('--sw-plate-l', n2(pl[0]) + 'px');
     st.setProperty('--sw-plate-r', n2(pr[0]) + 'px');
   },
-  drive: drivePoses
+  drive: drivePoses,
+  /* For whatever plays round the board (living-works.js): the camera, the
+     blades' angle now, and where the parts stand, in board units. */
+  proj: proj,
+  now: function () { return driveAt; },
+  /* a point r out along a blade at drive v, on the upper pole or the lower */
+  blade: function (v, upper, r) {
+    return at(bladeFrame(clamp01(v) * 180, upper ? PU : PL), r, 0, 0);
+  },
+  mouth: function (side, upper) { return [side === 'bureau' ? JX - 9 : 9 - JX, upper ? PU : PL, ZB]; },
+  PLINTH: { x: PLX, y: PLY, z0: PLZ0, z1: PLZ1 },
+  /* The marble that shows, for a light laid on the stone: the slab's face
+     less every fitting and all its lettering. Even-odd. */
+  marble: function () {
+    var d = slabPath(0);
+    function box(x0, x1, y0, y1, z) {
+      d += path3([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]]);
+    }
+    function disc(x, y, rx, ry, z) {
+      var pts = [];
+      for (var k = 0; k < 28; k++) pts.push([x + Math.cos(k / 14 * Math.PI) * rx, y + Math.sin(k / 14 * Math.PI) * ry, z]);
+      d += path3(pts);
+    }
+    disc(0, MY, MR + 5, MR + 5, 3);
+    disc(0, 74, 17, 7.6, 1);
+    [-1, 1].forEach(function (s) {
+      disc(s * JWX, JWY, 11.2, 11.2, 3);
+      [PL, PU].forEach(function (y) { box(s * JX - 15, s * JX + 15, y - 13, y + 13, 5.5); });
+    });
+    [PL, PU].forEach(function (y) { box(-17, 17, y - 13.5, y + 13.5, 5.5); });
+    return d;
+  }
 };
 })();

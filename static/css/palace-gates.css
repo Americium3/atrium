@@ -253,7 +253,7 @@
   filter: blur(3px);
   background:
     linear-gradient(180deg, var(--cm-sill-c) 0, var(--cm-sill-c) calc(var(--cm-sill) - 3px), var(--sb-3) calc(var(--cm-sill) - 3px), var(--sb-1) var(--cm-sill), transparent var(--cm-sill)),
-    radial-gradient(circle calc(var(--dial) * 0.43) at 50% calc(var(--sill) + var(--dial) * 0.5), var(--cm-dial) 0 84%, color-mix(in srgb, var(--cm-dial) 45%, var(--sb-2)) 92%, transparent 99%),
+    radial-gradient(circle calc(var(--dial) * 0.43) at 50% calc(var(--sill) + var(--box) * 0.5), var(--cm-dial) 0 84%, color-mix(in srgb, var(--cm-dial) 45%, var(--sb-2)) 92%, transparent 99%),
     linear-gradient(90deg, var(--nf-l) 0 calc(var(--st) * 3), var(--cm-back) calc(var(--st) * 3) calc(100% - var(--st) * 3), var(--nf-r) calc(100% - var(--st) * 3));
   -webkit-mask-image:
     linear-gradient(180deg, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.6) 20%, rgba(0, 0, 0, 0.3) 50%, transparent 76%),
@@ -285,7 +285,7 @@
   opacity: calc(var(--mirror-a) * 1.5);
   background:
     linear-gradient(180deg, transparent calc(var(--cm-sill) - 3px), var(--lead-3) calc(var(--cm-sill) - 3px), var(--lead-1) var(--cm-sill), transparent var(--cm-sill)),
-    radial-gradient(circle calc(var(--dial) * 0.43) at 50% calc(var(--sill) + var(--dial) * 0.5), var(--cm-dial) 0 84%, color-mix(in srgb, var(--cm-dial) 45%, var(--lead-2)) 92%, transparent 99%),
+    radial-gradient(circle calc(var(--dial) * 0.43) at 50% calc(var(--sill) + var(--box) * 0.5), var(--cm-dial) 0 84%, color-mix(in srgb, var(--cm-dial) 45%, var(--lead-2)) 92%, transparent 99%),
     linear-gradient(90deg, transparent calc(var(--st) * 2.2), var(--lead-2) calc(var(--st) * 2.2) calc(var(--st) * 2.65), transparent calc(var(--st) * 2.65) calc(100% - var(--st) * 2.65), var(--lead-2) calc(100% - var(--st) * 2.65) calc(100% - var(--st) * 2.2), transparent calc(100% - var(--st) * 2.2));
 }
 
@@ -730,7 +730,7 @@ html[lang="zh"] .g-lamp { letter-spacing: 0.2em; }
    ==========================================================================
    Keyboard focus traces the outer arch, five units out from the arris: a
    dark bed, a lit core over it and, at night, a string of bulbs riding the
-   core like the marquee's. By day a cream bed and an oxblood core, the
+   core like a street marquee's. By day a cream bed and an oxblood core, the
    rope's colour, which stands off both the gilt and the cream wall. Thick
    enough to see from across the room in both themes. */
 :root[data-theme="onyx"] .gate { --focus-bed: rgba(6, 4, 2, 0.82); --focus-core: #ffdf9a; --focus-bulb: #fffbf0; }
@@ -992,9 +992,9 @@ html[lang="zh"] .g-lamp { letter-spacing: 0.2em; }
 .gate.active.arriving .face > .g-house,
 .gate.active.arriving .face > .g-apron { animation: gate-arrive 0.12s linear var(--slot-delay, 0ms) backwards; }
 
-/* The feet stay on the floor line whatever the bay's tilt: the vanishing
-   point sits on the plinth's foot, not half way up the arch. */
-.gate { perspective-origin: 50% 100%; }
+/* Every arch is seen by the one eye that sees the wall it stands in
+   (apse.js), so its vanishing point is the hall's and not its own. */
+.gate { perspective-origin: calc(50% - var(--slot-x, 0px)) calc(100% - var(--eye, 0px) * var(--slot-k, 1)); }
 .g-pose { transform-origin: 50% 100%; }
 
 /* A DARK line's launch notice: a printed card pinned on the closed curtain,
@@ -1011,8 +1011,8 @@ html[lang="zh"] .g-lamp { letter-spacing: 0.2em; }
    the day card's: the tilted bay resamples the raster, and the regular cut
    in a brown ink painted at 2.2 to 3.6:1 (10px at 1280 needs the weight).
    By night the card is paper in a house with its lights out. It was the
-   day's cream, relative luminance 0.78, as bright as the marquee's milk
-   glass and brighter than the clock's dial: the one light box in a dark
+   day's cream, relative luminance 0.78, brighter
+   than the clock's dial: the one light box in a dark
    gate. At night the stock is a warm grey that takes only a faint cold
    bounce at its head, near half that luminance, the tacks' brass is
    dulled with it and the red is deepened; the ink still stands at 7:1

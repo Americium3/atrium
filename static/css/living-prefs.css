@@ -1,0 +1,151 @@
+/* The living house (DESIGN.md v8): Preferences, the key plate and the change of theme. */
+
+/* ----- The iris ---------------------------------------------------------
+   The rim of light on the opening's edge. It stands in the page only while
+   .iris is on the root (openIris, app.js), as a picture of its own that the
+   view transition scales: gold round the night, the white of the sun round
+   the day. */
+.iris-rim {
+  position: fixed; left: 0; top: 0;
+  width: 400px; height: 400px;
+  display: none;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, transparent 70%, rgba(255, 206, 120, 0.16) 75%,
+    rgba(255, 232, 178, 0.95) 80%, rgba(244, 178, 82, 0.4) 84%, transparent 97%);
+}
+:root[data-theme="ivory"] .iris-rim {
+  background: radial-gradient(closest-side, transparent 70%, rgba(255, 253, 244, 0.3) 75%,
+    #fffdf4 80%, rgba(255, 240, 204, 0.5) 85%, transparent 99%);
+}
+.iris .iris-rim { display: block; view-transition-name: iris-rim; }
+::view-transition-group(iris-rim) { animation: none; transform-origin: 50% 50%; }
+::view-transition-new(iris-rim) { animation: none; mix-blend-mode: normal; }
+/* The rotary keeps turning through the cut: it is what the reader's hand is
+   on, and nothing about it changes colour. */
+:root[data-motion="full"].theme-cut .p-knob { transition: transform 0.3s cubic-bezier(0.3, 1.45, 0.5, 1) !important; }
+
+/* ----- The switchgear's weight --------------------------------------------
+   Each part settles as what it is made of. The curves are the step response
+   of one spring (Motion.spring's equation) at five stiffnesses: the bakelite
+   knob, the sprung bat, the dimmer held by its own friction, the push keys,
+   and the pilot's filament coming up. The knife blade is no spring: it falls
+   over its hinge, the jaws throw it back once, and it falls in and stays. A
+   browser without linear() keeps the plain curves of palace-cabinetry.css. */
+@supports (transition-timing-function: linear(0, 1)) {
+  #prefs {
+    --sp-knob: linear(0, 0.083 4%, 0.270 8%, 0.491 12%, 0.698 15%, 0.867 19%, 0.988 23%,
+    1.062 27%, 1.096 31%, 1.102 35%, 1.090 38%, 1.010 54%, 0.993 62%, 1);
+    --sp-bat: linear(0, 0.131 4%, 0.414 8%, 0.719 12%, 0.967 15%, 1.122 19%, 1.185 23%,
+    1.180 27%, 1.135 31%, 1.024 38%, 0.987 42%, 0.968 46%, 0.964 50%, 1.005
+    69%, 1);
+    --sp-arm: linear(0, 0.068 4%, 0.222 8%, 0.592 15%, 0.748 19%, 0.871 23%, 0.958 27%,
+    1.015 31%, 1.046 35%, 1.059 38%, 1.052 46%, 1.005 65%, 1);
+    --sp-key: linear(0, 0.102 4%, 0.345 8%, 0.622 12%, 0.875 15%, 1.069 19%, 1.180 23%,
+    1.219 27%, 1.204 31%, 1.154 35%, 1.037 42%, 0.991 46%, 0.964 50%, 0.953
+    54%, 0.954 58%, 1.007 77%, 1);
+    --sp-jewel: linear(0, 0.089 4%, 0.297 8%, 0.550 12%, 0.793 15%, 0.989 19%, 1.122 23%,
+    1.191 27%, 1.206 31%, 1.183 35%, 1.036 46%, 0.997 50%, 0.972 54%, 0.959
+    58%, 0.963 65%, 1.006 85%, 1);
+    --sp-blade: linear(0, 0.035 10%, 0.14 20%, 0.33 30%, 0.62 40%, 1 50%,
+    0.965 58%, 0.952 65%, 0.968 72%, 1 80%, 0.991 87%, 1);
+  }
+  :root[data-motion="full"] .p-knob { transition: transform 0.56s var(--sp-knob), rotate 0.42s var(--sp-key), scale 0.42s var(--sp-key); }
+  :root[data-motion="full"].theme-cut .p-knob { transition: transform 0.56s var(--sp-knob) !important; }
+  :root[data-motion="full"] .p-lever { transition: transform 0.48s var(--sp-bat), rotate 0.42s var(--sp-key); }
+  :root[data-motion="full"] .p-fader-arm { transition: transform 0.6s var(--sp-arm), rotate 0.42s var(--sp-key); }
+  :root[data-motion="full"] .kn-blade { transition: transform 0.48s var(--sp-blade); }
+  :root[data-motion="full"] [data-pref="ui"] .p-plaque { transition: transform 0.42s var(--sp-key), box-shadow 0.12s, color 0.2s; }
+  :root[data-motion="full"] .p-jewel-lit { transition: opacity 0.18s, scale 0.52s var(--sp-jewel); }
+  :root[data-motion="full"] #prefs-close::before { transition: scale 0.42s var(--sp-key); }
+}
+/* Lit from the filament outward. */
+:root[data-motion="full"] [aria-checked="false"] > .p-jewel .p-jewel-lit { scale: 0.3; }
+/* A press is felt before it is let go. */
+:root[data-motion="full"] [data-pref="ui"] .p-plaque:active { transform: translateY(calc(4.6px * var(--ui))); transition-duration: 0.07s; }
+:root[data-motion="full"] [data-pref="theme"]:active .p-knob { scale: 0.965; transition-duration: 0.56s, 0.42s, 0.07s; }
+:root[data-motion="full"] #prefs-close:active::before { scale: 0.86; transition-duration: 0.07s; }
+/* Under a mouse the hardware leans a few degrees toward the detent a press
+   there would pick (data-aim, app.js), as it does under a thumb. The three
+   radios stand left to right in the order of the throw. */
+:root[data-motion="full"] .p-options:is(
+    :has(> button:nth-of-type(3)[data-aim][aria-checked="false"]),
+    :has(> button:nth-of-type(2)[data-aim]):has(> button:nth-of-type(1)[aria-checked="true"])
+  ) :is(.p-knob, .p-lever, .p-fader-arm) { rotate: 6deg; }
+:root[data-motion="full"] .p-options:is(
+    :has(> button:nth-of-type(1)[data-aim][aria-checked="false"]),
+    :has(> button:nth-of-type(2)[data-aim]):has(> button:nth-of-type(3)[aria-checked="true"])
+  ) :is(.p-knob, .p-lever, .p-fader-arm) { rotate: -6deg; }
+
+/* The pilot's bloom, one for the panel, hung on the jewel that has just
+   come on. It lies under the lettering: a plaque is a stacking context, so
+   -1 is its floor. By day the pilot throws no light; the glass catches the
+   sun instead. */
+.p-bloom {
+  position: absolute; inset: 0; z-index: -1;
+  border-radius: 50%; opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 214, 140, 0.9), rgba(255, 168, 60, 0.42) 45%, transparent);
+}
+:root[data-theme="ivory"] .p-bloom {
+  background: radial-gradient(closest-side, transparent 52%, rgba(255, 253, 246, 0.95) 70%, transparent);
+}
+
+/* The arc at the knife's jaws: a core and seven sparks, thrown when the
+   blade leaves one pair and when it lands in the other. The halo is the
+   night's; by day only the arc itself shows, as on the hall's own switch. */
+.kn-spark {
+  position: absolute; z-index: 3;
+  bottom: calc(27px * var(--ui)); width: 0; height: 0;
+  pointer-events: none;
+}
+.kn-spark-l { left: calc(13% + 12px * var(--ui)); }
+.kn-spark-r { right: calc(13% + 12px * var(--ui)); }
+.kn-spark b, .kn-spark s { position: absolute; opacity: 0; }
+.kn-spark b {
+  width: calc(34px * var(--ui)); height: calc(34px * var(--ui));
+  margin: calc(-17px * var(--ui));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0 14%, rgba(198, 224, 255, 0.85) 24%, rgba(120, 170, 255, 0.28) 52%, transparent);
+}
+:root[data-theme="ivory"] .kn-spark b {
+  background: radial-gradient(closest-side, #fff 0 14%, rgba(198, 224, 255, 0.7) 24%, transparent 40%);
+}
+.kn-spark s {
+  width: calc(1.2px * var(--ui)); height: calc(8px * var(--ui));
+  margin: calc(-4px * var(--ui)) calc(-0.6px * var(--ui));
+  background: linear-gradient(180deg, #fff, #ffd08a 45%, rgba(255, 150, 60, 0));
+}
+
+/* The light on the lacquer: the band that crosses it once as the panel
+   opens, and the soft reflection that follows the pointer. Both lie on the
+   sheet and under the wells, which carry every word of it (z-index 1). */
+.p-gloss {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.p-gloss > b {
+  position: absolute; left: 0; top: -10%; bottom: -10%; width: 36%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 226, 170, 0.1) 34%, rgba(255, 242, 214, 0.34) 50%, rgba(255, 226, 170, 0.1) 66%, transparent);
+}
+:root[data-theme="ivory"] .p-gloss > b {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4) 34%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 255, 255, 0.4) 66%, transparent);
+}
+.p-gloss > s {
+  position: absolute; left: 0; top: 0;
+  width: calc(460px * var(--ui)); height: calc(460px * var(--ui));
+  margin: calc(-230px * var(--ui));
+  opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 224, 168, 0.2), rgba(255, 214, 150, 0.07) 50%, transparent);
+}
+:root[data-theme="ivory"] .p-gloss > s {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.25) 50%, transparent);
+}
+@media (forced-colors: active) { .p-gloss, .p-bloom, .kn-spark { display: none; } }
+
+/* ----- The key plate -------------------------------------------------------
+   A key goes down with the reader's own and comes back on its spring. */
+:root[data-motion="full"] .kp-key { transition: translate 0.34s cubic-bezier(0.3, 1.9, 0.5, 1), scale 0.34s cubic-bezier(0.3, 1.9, 0.5, 1); }
+:root[data-motion="full"] .kp-key.kp-down { translate: 0 calc(2.4px * var(--ui)); scale: 0.93; transition-duration: 0.05s; transition-timing-function: ease-out; }

@@ -1,0 +1,137 @@
+/* The living house (DESIGN.md v8): the masthead.
+   What living-masthead.js moves is drawn here, each part in its resting
+   state, which is out of sight: a part whose animation never runs shows
+   nothing. */
+
+.fx.lm { position: absolute; pointer-events: none; }
+/* Nothing here has a still counterpart: with motion reduced, or in the
+   system's own colours, the masthead is the one that was drawn. */
+:root[data-motion="reduced"] .fx.lm { display: none; }
+@media (forced-colors: active) { .fx.lm { display: none; } }
+
+/* ==========================================================================
+   THE FASCIA
+   ========================================================================== */
+/* The lantern's light on the stone behind it, and the beams that turn in it.
+   Both hang on the lantern's own centre: --sill is its height over the
+   masthead's foot. */
+.mf-halo {
+  left: 50%; bottom: calc(1px + var(--sill, 30px) - 80px * var(--ui));
+  width: calc(400px * var(--ui)); height: calc(160px * var(--ui));
+  margin-left: calc(-200px * var(--ui));
+  background: radial-gradient(closest-side, rgba(255, 184, 98, 0.42), rgba(255, 164, 78, 0.20) 45%, rgba(255, 150, 66, 0.06) 75%, rgba(255, 150, 66, 0));
+  opacity: 0;
+}
+:root[data-theme="ivory"] .mf-halo {
+  background: radial-gradient(closest-side, rgba(255, 254, 248, 0.95), rgba(255, 252, 240, 0.5) 50%, rgba(255, 252, 240, 0));
+}
+.mf-beams {
+  left: 50%; bottom: calc(1px + var(--sill, 30px));
+  width: 0; height: 0;
+  opacity: 0.5;
+}
+/* White light on white stone needs most of its strength to be seen at all. */
+:root[data-theme="ivory"] .mf-beams { opacity: 0.85; }
+.mb-arm { left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.mb {
+  left: 0; top: calc(var(--reach, 0px) * -0.105);
+  width: var(--reach, 0px); height: calc(var(--reach, 0px) * 0.21);
+  background: var(--beam) 0 0 / 100% 100% no-repeat;
+  transform-origin: 0 50%;
+}
+#masthead:has(.m-crown.stowed) :is(.mf-halo, .mf-beams) { display: none; }
+
+/* ----- The bright point along the two mouldings ---------------------------
+   A highlight and not a glow: it lies on the bead and never leaves the
+   moulding's own height. It is the leaf's own metal, whichever wing's. */
+.mf-gleam, .mu-gleam {
+  top: 0; left: 0; width: calc(360px * var(--ui)); height: calc(7px * var(--ui));
+  opacity: 0;
+  background:
+    radial-gradient(12% 34% at 50% 28%, #fff 0 30%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(50% 52% at 50% 32%, color-mix(in srgb, var(--lead-5) 45%, #fff) 0 10%, transparent 100%);
+}
+.mu-slot { inset: 0; overflow: hidden; }
+.mu-gleam {
+  background:
+    radial-gradient(12% 30% at 50% 34%, #fff 0 30%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(50% 40% at 50% 36%, color-mix(in srgb, var(--lead-5) 45%, #fff) 0 10%, transparent 100%);
+}
+
+/* ==========================================================================
+   THE CROWN
+   ========================================================================== */
+/* Laid over what shows of the fanlight: 37.5 units either side of the axis,
+   and from the soffit of the front arch at 55 down to 92, in the crown's 220
+   by 116 drawing. Above that the arches stand in front of the glass, and
+   gilt does not glow. */
+.mc-lit { inset: 0; }
+.mc-core, .mc-pane {
+  left: 33%; right: 33%; top: 51%; bottom: 17.2%;
+  border-radius: 50% 50% 0 0 / 9% 9% 0 0;
+}
+.mc-core {
+  background: radial-gradient(64% 92% at 50% 48%, rgba(255, 250, 232, 0.92), rgba(255, 228, 168, 0.60) 50%, rgba(255, 190, 100, 0.16) 100%);
+  opacity: 0;
+}
+.mc-hot {
+  left: 8%; right: 8%; top: -14%; bottom: -12%;
+  background: radial-gradient(closest-side, rgba(255, 252, 240, 0.95), rgba(255, 232, 178, 0.62) 30%, rgba(255, 190, 104, 0.24) 60%, rgba(255, 170, 84, 0));
+  transform-origin: 50% 60%;
+  opacity: 0;
+}
+.mc-pane { overflow: hidden; }
+:root[data-theme="onyx"] .mc-pane { display: none; }
+.mc-shine {
+  inset: 0;
+  background: linear-gradient(108deg, rgba(255, 255, 255, 0) 24%, rgba(255, 255, 255, 0.62) 42%, rgba(255, 255, 255, 0.30) 52%, rgba(255, 255, 255, 0.50) 58%, rgba(255, 255, 255, 0) 74%);
+  translate: -130% 0;
+}
+
+/* ==========================================================================
+   THE WORD
+   ==========================================================================
+   The same word as the drawn faces, in the same place and cut to one
+   letter: the face as it is when a lamp is on it. It stands over both
+   faces, so it needs an order of its own; the nickel one comes last. */
+.wm-face {
+  left: 0; top: 0; z-index: 1;
+  white-space: nowrap;
+  transform: translateY(-0.045em);
+  clip-path: inset(-0.3em calc(100% - var(--cr, 0em)) -0.3em var(--cl, 0em));
+  color: transparent;
+  text-shadow: none;
+  -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(180deg, #ffdf8e 6%, #fff1c6 34%, #fffdf4 62%, #fff 82%, #ffe7ae 100%);
+  opacity: 0;
+}
+.wm-face::before { content: "ATRIUM" / ""; }
+:root[data-wing="bureau"] .wm-face { background-image: linear-gradient(180deg, #d9dde0 6%, #f3f4f3 34%, #fff 62% 84%, #e6e6e2 100%); }
+/* By day it is the sun on the leaf, and the metal keeps its colour: a white
+   letter on white marble would go out instead of lighting. */
+:root[data-theme="ivory"] .wm-face { background-image: linear-gradient(180deg, #fff0bd 6%, #f7cf6c 32%, #e2a63a 60%, #f0be58 82%, #b87a1e 100%); }
+:root[data-theme="ivory"][data-wing="bureau"] .wm-face { background-image: linear-gradient(180deg, #fff 6%, #dfe2e2 32%, #a9adae 60%, #cfd2d2 82%, #82868a 100%); }
+
+/* ==========================================================================
+   THE MEDALLIONS
+   ========================================================================== */
+/* The parts the script turns, all about the medallion's own centre. */
+.hatch-knurl, .hatch-housing, #prefs-btn .md-bezel, #monogram .md-guilloche, #monogram .md-glint {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+}
+/* The jewel's answer to a dispatch: a flash in the stone and one ring. */
+.lj-flash {
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0 22%, rgba(255, 226, 158, 0.85) 38%, rgba(255, 168, 66, 0.35) 64%, rgba(255, 150, 50, 0));
+  opacity: 0;
+}
+.lj-ring {
+  inset: calc(-1px * var(--ui));
+  border-radius: 50%;
+  border: calc(1.1px * var(--ui)) solid #ffcf86;
+  opacity: 0;
+}
+:root[data-theme="ivory"] .lj-flash { background: radial-gradient(closest-side, #fff 0 34%, rgba(255, 250, 232, 0.7) 52%, rgba(255, 250, 232, 0)); }
+:root[data-theme="ivory"] .lj-ring { border-color: #b4641a; }

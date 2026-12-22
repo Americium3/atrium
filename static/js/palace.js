@@ -36,6 +36,10 @@ var CX = 150, R0 = 140, Y0 = 162, X0 = 10, BOT = 536, DJ = 22, DC = 56;
 var FAN_R = 113;                               // fanlight glass radius
 var YS = Y0 + DC - DJ;                         // 196: the shared transom line
 var MARK_Y = 146;                              // cartouche centre
+/* The portal in depth, in the same units: how far it stands off the wall and
+   in how many courses, how far its innermost arch is set back behind its
+   outermost, and how far the glass is set back behind that. */
+var PROUD = 40, FLANK = 12, SETBACK = 26, GLAZED = 26;
 
 function fnv1a(s) {
   var h = 0x811c9dc5;
@@ -357,10 +361,25 @@ function portal(gid, id) {
   for (k = 0; k <= n; k++) bd.push(bnd(k, n));
   var inner = bd[n];
 
+  // The portal stands proud of the wall, so the eye on the clock's axis sees
+  // along its outer flank. The flank is the portal's own outline, set back a
+  // course at a time (.pf in palace-apse.css); the last stands on the wall.
+  var flank = '';
+  for (k = FLANK; k > 0; k--) {
+    var back = '" style="--at:' + f2(k * PROUD / FLANK) + '" d="';
+    flank += '<path class="pf pf-' + (k % 4) + back + archD(bd[0]) + ' Z"/>' +
+      '<path class="pf pf-foot' + back + 'M4 560 V' + BOT + ' H296 V560 Z"/>' +
+      '<path class="pf pf-nose' + back + 'M4 ' + BOT + ' H296 v2.6 H4 Z"/>';
+  }
+  body += '<g class="p-flank">' + flank + '</g>';
+
   // Plinth and the wall's own reveal behind the jambs.
   body += '<path class="p-reveal" d="' + archD(bd[0]) + ' Z"/>';
 
-  for (b = 0; b < n; b++) {
+  // Laid from the deepest course out, each set back behind the one before it
+  // (--at), so on the far side of the arch the risers between them show and
+  // on the near side each covers the edge of the next.
+  for (b = n - 1; b >= 0; b--) {
     var o = bd[b], i = bd[b + 1], metal = id.metals[b];
     var gA = gid + '-a' + b, gL = gid + '-l' + b, gR = gid + '-r' + b, cp = gid + '-c' + b;
     defs += '<radialGradient id="' + gA + '" gradientUnits="userSpaceOnUse" cx="' + CX + '" cy="' +
@@ -375,7 +394,7 @@ function portal(gid, id) {
     var archPart = 'M' + f2(o.x) + ' ' + f2(i.ys) + ' V' + f2(o.ys) + ' A' + f2(o.r) + ' ' + f2(o.r) +
       ' 0 0 1 ' + f2(300 - o.x) + ' ' + f2(o.ys) + ' V' + f2(i.ys) + ' H' + f2(300 - i.x) +
       ' A' + f2(i.r) + ' ' + f2(i.r) + ' 0 0 0 ' + f2(i.x) + ' ' + f2(i.ys) + ' Z';
-    body += '<g class="band m-' + metal + '">' +
+    body += '<g class="band m-' + metal + ' set" style="--at:' + f2(b * SETBACK / Math.max(1, n - 1)) + '">' +
       '<path class="b-face" fill="url(#' + gA + ')" d="' + archPart + '"/>' +
       '<rect class="b-face" fill="url(#' + gL + ')" x="' + f2(o.x) + '" y="' + f2(i.ys) +
         '" width="' + f2(i.x - o.x + 0.2) + '" height="' + f2(BOT - i.ys) + '"/>' +
@@ -403,10 +422,10 @@ function portal(gid, id) {
     // The cove: a lamp trough hidden behind band b-1's lip, washing band b
     // from its outer edge inward. Radio City's proscenium, one arc at a time.
     if (b > 0) {
-      lights += '<g class="lit cove" clip-path="url(#' + cp + ')">' +
+      lights += '<g class="set" style="--at:' + f2(b * SETBACK / Math.max(1, n - 1)) + '"><g class="lit cove" clip-path="url(#' + cp + ')">' +
         '<path class="cv3" d="' + archD(bnd(b + 0.34, n)) + '"/>' +
         '<path class="cv2" d="' + archD(bnd(b + 0.16, n)) + '"/>' +
-        '<path class="cv1" d="' + archD(bnd(b + 0.04, n)) + '"/></g>';
+        '<path class="cv1" d="' + archD(bnd(b + 0.04, n)) + '"/></g></g>';
     }
   }
   // The key light across the whole portal: the stack is one solid object
@@ -429,9 +448,16 @@ function portal(gid, id) {
   // Fanlight: unlit glass, the lit layer (night), etching, bars, hub, frame.
   var glassD = 'M' + (CX - FAN_R) + ' ' + YS + ' A' + FAN_R + ' ' + FAN_R + ' 0 0 1 ' +
     (CX + FAN_R) + ' ' + YS + ' Z';
-  var fan = '<g class="fanlight">' +
-    '<path class="fg-well" d="M' + f2(inner.x) + ' ' + YS + ' V' + f2(inner.ys) + ' ' +
-      archOnlyD(inner).replace(/^M[^A]+/, '') + ' V' + YS + ' Z"/>' +
+  var well = 'M' + f2(inner.x) + ' ' + YS + ' V' + f2(inner.ys) + ' ' + archOnlyD(inner).replace(/^M[^A]+/, '') + ' V' + YS + ' Z';
+  defs += '<clipPath id="' + gid + '-well"><path d="' + well + '"/></clipPath>' +
+    '<linearGradient id="' + gid + '-jamb" gradientUnits="userSpaceOnUse" x1="' + f2(inner.x) + '" y1="0" x2="' + f2(300 - inner.x) + '" y2="0">' +
+    '<stop offset="0" class="pj s0"/><stop offset=".02" class="pj s1"/><stop offset=".13" class="pj s2"/>' +
+    '<stop offset=".87" class="pj s2"/><stop offset=".98" class="pj s1"/><stop offset="1" class="pj s0"/></linearGradient>';
+  // The glass is glazed at the back of the opening: the jamb shows beside it
+  // on the side toward the clock, and the near jamb covers its other edge.
+  var fan = '<g class="set" style="--at:' + SETBACK + '"><g clip-path="url(#' + gid + '-well)">' +
+    '<path class="fg-well" d="' + well + '"/><path fill="url(#' + gid + '-jamb)" d="' + well + '"/>' +
+    '<g class="fanlight set" style="--at:' + GLAZED + '">' +
     '<path class="fg-base" d="' + glassD + '"/>' +
     '<path class="lit fg-lit" fill="url(#fl-' + id.glass + ')" d="' + glassD + '"/>' +
     '<path class="fg-etch" d="' + glassD + '"/>' +
@@ -450,17 +476,17 @@ function portal(gid, id) {
     '<path class="hub-lt" d="M' + (CX - 17) + ' ' + (YS - 1) + ' A17 17 0 0 1 ' + (CX + 17) + ' ' + (YS - 1) + '"/>' +
     '<path class="rim" d="M' + (CX - FAN_R) + ' ' + YS + ' A' + FAN_R + ' ' + FAN_R + ' 0 0 1 ' + (CX + FAN_R) + ' ' + YS + '"/>' +
     '<path class="rim-lt" d="M' + (CX - FAN_R + 2.2) + ' ' + (YS - 0.5) + ' A' + (FAN_R - 2.2) + ' ' + (FAN_R - 2.2) + ' 0 0 1 ' + (CX + FAN_R - 2.2) + ' ' + (YS - 0.5) + '"/>' +
-    '</g>';
+    '</g></g></g>';
 
   // Transom bar: the gilt lintel the sign hangs from.
   var tx0 = inner.x, tx1 = 300 - inner.x;
-  var transom = '<g class="transom">' +
+  var transom = '<g class="transom set" style="--at:' + SETBACK + '">' +
     '<rect class="tr-body" x="' + f2(tx0) + '" y="' + YS + '" width="' + f2(tx1 - tx0) + '" height="8"/>' +
     '<rect class="tr-lt" x="' + f2(tx0) + '" y="' + YS + '" width="' + f2(tx1 - tx0) + '" height="1.3"/>' +
     '<rect class="tr-sh" x="' + f2(tx0) + '" y="' + (YS + 6.6) + '" width="' + f2(tx1 - tx0) + '" height="1.4"/>' +
     '</g>';
 
-  var cart = cartouche(id);
+  var cart = '<g class="set" style="--at:' + SETBACK + '">' + cartouche(id) + '</g>';
 
   var cr = crest(id.crest);
   var crestG = cr ? '<g class="crest"><path class="cr-sh" transform="translate(0.6 0.9)" d="' + cr +
@@ -492,7 +518,7 @@ function portal(gid, id) {
   // travels across the archivolts only, never the glass or the sign.
   defs += '<clipPath id="' + gid + '-gilt"><path d="' + ringD(bd[0], inner) + '"/></clipPath>';
   var sheen = '<g clip-path="url(#' + gid + '-gilt)"><rect class="p-sheen" x="-120" y="0" width="70" height="570"/></g>';
-  // Keyboard focus: the arch's own marquee comes up. A dark bed and a lit
+  // Keyboard focus: the arch's own string of bulbs comes up. A dark bed and a lit
   // core trace the outer arris five units out, and at night a string of
   // bulbs rides the core. It lies under the crest, so the crest still
   // stands on the crown.

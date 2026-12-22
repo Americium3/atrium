@@ -557,24 +557,27 @@ function dialMoving() {
     rotor('m', 500, 500, '<g class="ck-hsh ck-sh-m">' + hand('', 396, 96, 11, 24, 338, false) + '</g>', SHADOW.m) +
     rotor('h', 500, 500, hand('ck-h', 288, 80, 20, 36, 228, true)) +
     rotor('m', 500, 500, hand('ck-m', 396, 96, 11, 24, 338, false)) +
-    sheet(bossAndCrystal());
+    sheet('<circle class="ck-boss" cx="500" cy="500" r="31"/>' +
+      '<circle class="ck-bosshair" cx="500" cy="500" r="20"/>' +
+      '<circle class="ck-boss-lt" cx="492" cy="492" r="9"/>') +
+    crystal();
 }
-function bossAndCrystal() {
-  return '<circle class="ck-boss" cx="500" cy="500" r="31"/>' +
-    '<circle class="ck-bosshair" cx="500" cy="500" r="20"/>' +
-    '<circle class="ck-boss-lt" cx="492" cy="492" r="9"/>' +
-    // The crystal: a domed glass over all of it. One long soft reflection of
-    // the room's brightest source, one short sharp one, and the lit edge.
-    // The sharp one lies in the field inside the numerals: laid on the
-    // chapter ring it ran straight through XI and took it to 3.7:1, and no
-    // light crosses lettering.
-    '<g class="ck-crystal">' +
+function crystal() {
+  // The crystal: a domed glass over all of it. One long soft reflection of
+  // the room's brightest source, one short sharp one, and the lit edge.
+  // The sharp one lies in the field inside the numerals: laid on the
+  // chapter ring it ran straight through XI and took it to 3.7:1, and no
+  // light crosses lettering. The two are a sheet of their own, which
+  // living-works.js turns a degree or two about the arbor as the reader
+  // moves: a reflection that keeps its radius keeps off the numerals.
+  return '<div class="dh-sheet dh-glass">' + layer('<g class="ck-crystal">' +
       '<ellipse class="ck-dome" cx="400" cy="300" rx="330" ry="210" transform="rotate(-32 400 300)"/>' +
       '<path class="ck-glint" d="M' + pts([pt(295, 312)]) + ' A312 312 0 0 1 ' + pts([pt(340, 312)]) +
-        ' A330 330 0 0 0 ' + pts([pt(297, 290)]) + ' Z"/>' +
+        ' A330 330 0 0 0 ' + pts([pt(297, 290)]) + ' Z"/></g>') + '</div>' +
+    sheet('<g class="ck-crystal">' +
       '<circle class="ck-crys-edge" cx="500" cy="500" r="466"/>' +
       '<path class="ck-crys-lo" d="M150 700 A400 400 0 0 0 850 700"/>' +
-    '</g>';
+    '</g>');
 }
 
 /* The octagon's bevel is eight flat planes, each lit by its angle to the
@@ -715,7 +718,11 @@ function niche() {
   // Three stepped frames, each cut as four mitred facets (top lit, bottom in
   // shade), round a back of gold smalti; a lamp trough at the head washes the
   // mosaic at night; a black marble sill with a gilt nosing carries the case.
-  return '<div class="n-mosaic"></div><div class="n-cove"></div>' +
+  // The recess is a room: four sides of the same smalti run back from the
+  // frame to the wall the case hangs on, and the case throws its shadow there.
+  return '<div class="n-mosaic"></div>' +
+    '<div class="n-well"><i class="nw-l"></i><i class="nw-r"></i><i class="nw-t"></i><i class="nw-b"></i></div>' +
+    '<div class="n-cast"><i></i></div><div class="n-cove"></div>' +
     '<div class="n-step n-s1"></div><div class="n-step n-s2"></div><div class="n-step n-s3"></div>' +
     // Corner blocks where the frame's mitres meet: a cast bronze square with
     // a turned boss, the boss's crown the only leaf on it.
@@ -850,6 +857,11 @@ function build(host) {
   function slow(now) {
     var minute = now.getHours() * 60 + now.getMinutes();
     if (minute !== lastMinute) {
+      // The hour is struck only by a clock that saw the minute before it: a
+      // load, a wake or a tab coming back at ten past does not strike.
+      if (now.getMinutes() === 0 && lastMinute === (minute + 1439) % 1440) {
+        window.Motion.say('hour', { h: now.getHours() });
+      }
       lastMinute = minute;
       var pad = function (n) { return n < 10 ? '0' + n : String(n); };
       reader.dateTime = pad(now.getHours()) + ':' + pad(now.getMinutes());

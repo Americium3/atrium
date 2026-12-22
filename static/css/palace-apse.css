@@ -1,0 +1,168 @@
+/* ==========================================================================
+   THE APSE: THE WALL IS FIVE WALLS, SEEN BY ONE EYE
+   ==========================================================================
+   The plan is solved in apse.js and laid by app.js and room.js; this sheet
+   only stands the walls up. Lengths written on #concourse: --hinge and
+   --edge, how far out from the axis the canted walls begin and end on the
+   screen; --run, how long each is; --depth, how far off the eye stands;
+   --eye, how high above the floor line; --near, how much larger things are
+   drawn at the near walls than at the clock. */
+#concourse { --wall-h: calc(var(--air) + var(--pad-top) + var(--stage-h)); --ui0: var(--ui); }
+#backwall {
+  z-index: 1;          /* the near walls' feet stand in front of the floor */
+  perspective: var(--depth, none);
+  perspective-origin: var(--axis, 50%) calc(100% - var(--eye, 0px));
+  /* The near courses rise behind the canopy and are not seen over it. */
+  clip-path: inset(0 0 -50vh);
+  overflow-x: clip;    /* nor do the near walls' ends widen the page */
+}
+.wall-fold { position: absolute; top: 0; bottom: 0; }
+.wall-fold[data-fold="far"] { left: calc(var(--axis, 50%) - var(--hinge, 0px)); width: calc(var(--hinge, 0px) * 2); }
+.wall-fold[data-fold="west"], .wall-foot[data-fold="west"] {
+  right: calc(100% - var(--axis, 50%) + var(--hinge, 0px)); width: var(--run, 0px);
+  transform-origin: 100% 0; transform: rotateY(var(--turn, 0deg));
+}
+.wall-fold[data-fold="east"], .wall-foot[data-fold="east"] {
+  left: calc(var(--axis, 50%) + var(--hinge, 0px)); width: var(--run, 0px);
+  transform-origin: 0 0; transform: rotateY(calc(var(--turn, 0deg) * -1));
+}
+/* A near wall is square to the eye, so it needs no projection: it is only
+   larger, about the eye's own level, and its courses with it. */
+.wall-fold.near {
+  --ui: calc(var(--ui0) * var(--near, 1));
+  --gh-fit: calc(var(--gate-w) * var(--fit, 1) * 1.9 * var(--near, 1));
+  --skirt-h: calc(var(--gh-fit) * 34 / 570);
+  --dado-h: calc(var(--gh-fit) * 0.19);
+  --frieze-h: calc(36px * var(--ui));
+  --cornice-h: calc(var(--frieze-h) + 24px * var(--ui));
+  top: calc((var(--wall-h) - var(--eye, 0px)) * (1 - var(--near, 1)));
+  bottom: calc(var(--eye, 0px) * (1 - var(--near, 1)));
+  /* It runs on past the screen's edge by as much as the eye can lean
+     (living-apse.js), so no lean ever shows where it ends. */
+  --bleed: calc(20px * var(--ui0));
+  width: calc(var(--axis, 50%) - var(--edge, 0px) + var(--bleed));
+}
+.wall-fold[data-fold="nw"] { left: calc(var(--bleed) * -1); }
+.wall-fold[data-fold="ne"] { right: calc(var(--bleed) * -1); width: calc(100% - var(--axis, 50%) - var(--edge, 0px) + var(--bleed)); }
+.near .wall-l { left: var(--bleed); }
+.near .wall-r { right: var(--bleed); }
+
+/* The turn of the wall, in light. By night the lamps are out on the near
+   walls and between the arches, so the corner by the clock is the darkest
+   place in the hall. By day the skylight falls from the west: the east wall
+   faces it and the west wall has its back to it. */
+.fold-shade { position: absolute; inset: 0; pointer-events: none; }
+:root[data-theme="onyx"] [data-fold="west"] .fold-shade,
+:root[data-theme="onyx"] [data-fold="east"] .fold-shade { --s: 8, 2, 2; --s0: 0.86; --s1: 0.5; --s2: 0.16; }
+:root[data-theme="ivory"] [data-fold="west"] .fold-shade { --s: 74, 52, 24; --s0: 0.62; --s1: 0.42; --s2: 0.26; }
+:root[data-theme="ivory"] [data-fold="east"] .fold-shade { --s: 74, 52, 24; --s0: 0.46; --s1: 0.16; --s2: 0; }
+[data-fold="west"] .fold-shade { background: linear-gradient(270deg, rgba(var(--s), var(--s0)) 0, rgba(var(--s), var(--s1)) 14%, rgba(var(--s), var(--s2)) 62%, rgba(var(--s), 0) 100%); }
+[data-fold="east"] .fold-shade { background: linear-gradient(90deg, rgba(var(--s), var(--s0)) 0, rgba(var(--s), var(--s1)) 14%, rgba(var(--s), var(--s2)) 62%, rgba(var(--s), 0) 100%); }
+[data-fold="far"] .fold-shade { background: rgba(8, 2, 2, 0.5); }
+:root[data-theme="ivory"] [data-fold="far"] .fold-shade { background: rgba(74, 52, 24, 0.34); }
+
+/* What lies on the floor along a canted wall: the wall's own shadow, and a
+   border course in the wall's line, so the floor turns the corner with it. */
+.wall-foot {
+  position: absolute; top: 100%; height: calc(92px * var(--ui));
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.18) 34%, transparent 70%);
+}
+.wall-foot[data-fold="west"] { transform: rotateY(var(--turn, 0deg)) rotateX(90deg); }
+.wall-foot[data-fold="east"] { transform: rotateY(calc(var(--turn, 0deg) * -1)) rotateX(90deg); }
+:root[data-theme="ivory"] .wall-foot {
+  background: linear-gradient(180deg, rgba(70, 50, 24, 0.5), rgba(70, 50, 24, 0.14) 34%, transparent 70%);
+}
+.near::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(26px * var(--ui));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--shade) 120%, transparent), transparent);
+}
+/* and the floor's own shadow only along the far wall */
+#floorplane::after { left: calc(50% - var(--hinge, 50%)); right: calc(50% - var(--hinge, 50%)); }
+
+/* ==========================================================================
+   THE ARCHES IN DEPTH
+   ==========================================================================
+   An arch in a canted wall is not seen square, so what stands behind its face
+   is seen past the edge of what stands in front. --lean (apse.js) is how far
+   a thing slides toward the near side for each unit it is set back, signed
+   for the side of the hall; --at is how far back it is, in the portal's own
+   300 x 570 units (palace.js). The arch keeps its drawing: only the courses
+   it was always drawn in now stand at their own depths. */
+.portal .set, .gl-arcs .set { transform: translateX(calc(var(--lean, 0) * var(--at) * -1px)); }
+.portal .pf { transform: translateX(calc(var(--lean, 0) * var(--at) * -1px)); }
+/* The flank is stepped in threes: a reeded return, dark in each joint. */
+.pf { fill: color-mix(in srgb, var(--lead-1) calc(100% - var(--at) * 1.7%), var(--lead-0)); }
+.pf-0 { fill: color-mix(in srgb, var(--lead-0) 70%, #000); }
+.pf-1 { fill: color-mix(in srgb, var(--lead-2) calc(100% - var(--at) * 1.4%), var(--lead-0)); }
+/* the plinth's flank is its own black marble, under the same gilt nosing */
+.portal .pf-foot { fill: color-mix(in srgb, var(--plinth) calc(100% - var(--at) * 1.2%), #000); }
+.portal .pf-nose { fill: color-mix(in srgb, var(--lead-2) calc(100% - var(--at) * 1.6%), var(--lead-0)); }
+.pj.s0 { stop-color: var(--lead-5); } .pj.s1 { stop-color: var(--lead-2); } .pj.s2 { stop-color: var(--lead-0); }
+
+/* The face stands where the innermost arch does, and the house behind it is
+   a room with a side wall: the jamb, lacquered, gilt along its front edge. */
+.face { translate: calc(var(--lean, 0) * -26cqw / 3) 0; }
+.g-house {
+  --jamb: calc(max(var(--lean, 0), var(--lean, 0) * -1) * 15cqw);
+  --jamb-to: 90deg;
+  border: 0 solid transparent;
+  background:
+    linear-gradient(var(--jamb-to), rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 45%, transparent 80%, rgba(0, 0, 0, 0.5) 92%, transparent 93%) var(--jamb-at) 0 / var(--jamb) 100% no-repeat border-box,
+    linear-gradient(180deg, transparent 30%, var(--footlight, transparent)) var(--jamb-at) 0 / var(--jamb) 100% no-repeat border-box,
+    linear-gradient(var(--jamb-to), var(--lead-0), var(--lead-1) 60%, var(--lead-2) 90%, var(--lead-4) 94%, var(--lead-5) 97%, var(--lead-1)) var(--jamb-at) 0 / var(--jamb) 100% no-repeat border-box,
+    var(--house-deep) border-box;
+}
+.gate.west .g-house { border-right-width: var(--jamb); --jamb-at: 100%; }
+.gate.east .g-house { border-left-width: var(--jamb); --jamb-at: 0; --jamb-to: 270deg; }
+/* and the arch's shadow falls as far as the arch stands off the wall */
+.g-back::before { transform: translate(calc(5% - var(--lean, 0) * 13%), 2.6%); }
+.g-back { filter: blur(2cqw); }
+
+/* ==========================================================================
+   THE CLOCK IN DEPTH
+   ==========================================================================
+   The niche's four sides, each a quarter of its opening cut on the mitre
+   down to the back wall. The eye stands above the dial's middle, so more of
+   the ledge shows than of the soffit. By night the trough lamp at the head
+   lights the ledge and rakes the sides; the soffit it hangs from is dark. */
+.n-well, .n-cast { position: absolute; left: calc(var(--st) * 2.65); right: calc(var(--st) * 2.65); top: calc(var(--st) * 2.65); bottom: calc(var(--sill) - var(--st) * 0.35); pointer-events: none; }
+.n-well {
+  --a: calc(var(--in-x) + var(--gh) * 0.012 - var(--st) * 2.65);
+  --t: calc(var(--in-y) + var(--gh) * 0.006 - var(--st) * 2.65);
+  --b: calc(var(--well) * 1.2 + var(--gh) * 0.02 + var(--st) * 0.3);
+  overflow: hidden;
+}
+.n-well i {
+  position: absolute; inset: 0;
+  background: var(--nw), url('/static/assets/tex/mosaic-gold.webp') 0 0 / calc(var(--gh) * 0.2) auto;
+}
+.nw-l { clip-path: polygon(0 0, var(--a) var(--t), var(--a) calc(100% - var(--b)), 0 100%); }
+.nw-r { clip-path: polygon(100% 0, calc(100% - var(--a)) var(--t), calc(100% - var(--a)) calc(100% - var(--b)), 100% 100%); }
+.nw-t { clip-path: polygon(0 0, 100% 0, calc(100% - var(--a)) var(--t), var(--a) var(--t)); }
+.nw-b { clip-path: polygon(0 100%, var(--a) calc(100% - var(--b)), calc(100% - var(--a)) calc(100% - var(--b)), 100% 100%); }
+:root[data-theme="onyx"] :is(.n-well, .n-cast) {
+  --nw-l: linear-gradient(90deg, rgba(20, 11, 3, 0.35), rgba(12, 6, 2, 0.82) calc(var(--a) * 1.1)), linear-gradient(180deg, transparent, rgba(6, 3, 1, 0.6));
+  --nw-r: linear-gradient(270deg, rgba(20, 11, 3, 0.2), rgba(12, 6, 2, 0.7) calc(var(--a) * 1.1)), linear-gradient(180deg, transparent, rgba(6, 3, 1, 0.6));
+  --nw-t: linear-gradient(180deg, rgba(8, 4, 1, 0.6), rgba(6, 3, 1, 0.92) calc(var(--t) * 1.1));
+  --nw-b: linear-gradient(0deg, rgba(255, 190, 100, 0.12), rgba(12, 6, 2, 0.55) calc(var(--b) * 1.1));
+  --cast: rgba(3, 1, 0, 0.85);
+}
+:root[data-theme="ivory"] :is(.n-well, .n-cast) {
+  --nw-l: linear-gradient(90deg, rgba(52, 34, 10, 0.4), rgba(40, 26, 8, 0.74) calc(var(--a) * 1.1));
+  --nw-r: linear-gradient(270deg, rgba(255, 244, 214, 0.1), rgba(50, 32, 10, 0.42) calc(var(--a) * 1.1));
+  --nw-t: linear-gradient(180deg, rgba(44, 28, 8, 0.6), rgba(34, 22, 6, 0.84) calc(var(--t) * 1.1));
+  --nw-b: linear-gradient(0deg, rgba(255, 246, 220, 0.2), rgba(60, 40, 12, 0.36) calc(var(--b) * 1.1));
+  --cast: rgba(28, 16, 4, 0.7);
+}
+.nw-l { --nw: var(--nw-l); } .nw-r { --nw: var(--nw-r); } .nw-t { --nw: var(--nw-t); } .nw-b { --nw: var(--nw-b); }
+/* A hard arris where each side leaves the frame, and the case's shadow on
+   the wall behind it, down and to the right of the key. */
+.n-well::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 calc(var(--st) * 1.2) calc(var(--st) * 2.2) rgba(0, 0, 0, 0.55); }
+.n-cast { filter: blur(calc(var(--gh) * 0.012)); overflow: visible; }
+.n-cast i {
+  position: absolute; background: var(--cast);
+  left: calc(var(--in-x) - var(--st) * 2.65 + var(--gh) * 0.014); top: calc(var(--in-y) - var(--st) * 2.65 + var(--gh) * 0.022);
+  width: var(--dial); height: var(--dial);
+  clip-path: polygon(21% 0, 79% 0, 100% 21%, 100% 79%, 79% 100%, 21% 100%, 0 79%, 0 21%);
+}

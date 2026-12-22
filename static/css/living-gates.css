@@ -1,0 +1,93 @@
+/* The living house (DESIGN.md v8): the arches. */
+
+/* The curtain hangs from its rail, so it turns about its top corners. No
+   pose of today's moves by it: a gather is a scale along x and the contour
+   lift a slide, and neither reads the origin's height. */
+.g-tab-l { transform-origin: 0 0; }
+.g-tab-r { transform-origin: 100% 0; }
+.g-valance { transform-origin: 50% 0; }
+
+/* The parts that slide in the turn stand as layers from the landing on, so
+   a turn only moves them and never paints the arch again. */
+:root.is-live:not([data-motion="reduced"]) .gate:not(.vacant)
+  :is(.g-tab, .g-valance, .g-name, .sigil, .g-crystal, .g-desc) { will-change: transform; }
+
+/* The breath: the folds gather and give by a few pixels, each house on its
+   own phase (--gl-phase, living-gates.js). Tied back by day the cloth is a
+   fifth as wide and takes a larger share of it. */
+@keyframes gl-breath { from { scale: 1 1; } to { scale: var(--gl-give, 1.018) 1; } }
+@keyframes gl-hem { from { scale: 1 1; } to { scale: 1 1.03; } }
+@keyframes gl-card { from { rotate: -0.16deg; } to { rotate: 0.16deg; } }
+:root[data-theme="ivory"] .gate[data-state="open"] { --gl-give: 1.07; }
+:root.is-live:not([data-motion="reduced"]) .gate.active:not(.vacant) .g-tab {
+  animation: gl-breath 8s ease-in-out var(--gl-phase, 0s) infinite alternate;
+}
+:root.is-live:not([data-motion="reduced"]) .gate.active:not(.vacant) .g-tab-r { animation-duration: 9.5s; }
+:root.is-live:not([data-motion="reduced"]) .gate.active:not(.vacant) .g-valance {
+  animation: gl-hem 7s ease-in-out var(--gl-phase, 0s) infinite alternate;
+}
+/* By day the description is a card hung in the house, and it hangs. By
+   night it is light on the cloth and stays where the projector points. */
+:root.is-live[data-theme="ivory"]:not([data-motion="reduced"]) .gate.active[data-state="open"] .g-desc {
+  transform-origin: 50% 0;
+  animation: gl-card 8.5s ease-in-out var(--gl-phase, 0s) infinite alternate;
+}
+#gates.gl-hush :is(.g-tab, .g-valance, .g-desc) { animation-play-state: paused !important; }
+
+/* Opening: the rail whips the tabs apart, past their place and back, and
+   when the reader returns they fall shut again at their own weight. */
+:root:not([data-motion="reduced"]) .gate.opening .g-tab {
+  transition: transform 0.4s cubic-bezier(0.25, 1.5, 0.45, 1);
+}
+/* The other houses go down while one is up: a shade cut to the portal's own
+   outline, over the whole face, for as long as the open one holds. */
+.g-veil {
+  display: block;
+  position: absolute; inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: #060304;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 570' preserveAspectRatio='none'%3E%3Cpath d='M4 560V536H10V162A140 140 0 0 1 290 162V536H296V560Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 570' preserveAspectRatio='none'%3E%3Cpath d='M4 560V536H10V162A140 140 0 0 1 290 162V536H296V560Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  transition: opacity 0.9s ease;
+}
+:root[data-theme="ivory"] .g-veil { background: #2a1f12; }
+#gates.gl-dim .gate:not(.opening) .g-veil { opacity: 0.55; transition-duration: 0.28s; }
+:root[data-theme="ivory"] #gates.gl-dim .gate:not(.opening) .g-veil { opacity: 0.34; }
+
+/* A chase down the cove lamps by night: the light each trough throws over
+   its own band, clipped to it, for as long as the run takes. */
+.gl-arcs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gl-arc { opacity: 0; will-change: opacity; }
+.gl-arc path { fill: none; stroke: #ffd596; }
+.gl-arc .cv1 { stroke-width: 2; stroke: #fff0cf; opacity: 0.95; }
+.gl-arc .cv2 { stroke-width: 7; opacity: 0.42; }
+.gl-arc .cv3 { stroke-width: 18; opacity: 0.26; }
+
+/* The sun crossing the gilding by day (living-gates.js puts it in for one
+   pass and takes it out). It stops above the black plinth, which is
+   polished stone and took the pass as a smear. */
+.gl-sheen {
+  position: absolute; left: 3.33%; right: 3.33%; top: 3.86%; bottom: 6.5%;
+  border-radius: 50% 50% 0 0 / 27% 27% 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gl-sheen i {
+  position: absolute; left: 0; top: -4%; bottom: -4%; width: 44%;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 240, 0.5) 45%, rgba(255, 252, 240, 0.62) 55%, transparent);
+}
+
+/* The DARK card swings from its head, where the tacks are. */
+.g-notice { transform-origin: 50% 0; }
+
+/* A hovered arch is a little easier to stay on than to come on to. It turns
+   and settles past its place, and a pointer resting on the arris would drop
+   in and out of it for as long as that took. It also keeps a press at the
+   crown inside the arch while the arch gives under it. */
+.g-hit { transform-origin: 50% 100%; }
+@media (hover: hover) {
+  .gate:not(.vacant):hover .g-hit { scale: 1.035 1.022; }
+}
+
+@media (forced-colors: active) { .g-veil, .gl-sheen, .gl-arcs { display: none; } }
