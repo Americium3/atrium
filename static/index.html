@@ -673,8 +673,8 @@
     </div>
 
     <!-- In the order the panel shows them (appearance, language, motion,
-         engraving size, replay), which is the order Tab and a screen reader
-         take. The grid places each well by its data-control area. -->
+         engraving size, sound, replay), which is the order Tab and a screen
+         reader take. The grid places each well by its data-control area. -->
     <section class="p-group">
       <h3 class="p-label display" id="lbl-appearance" data-i18n="appearance">APPEARANCE</h3>
       <div class="p-options" role="radiogroup" aria-labelledby="lbl-appearance" data-pref="theme">
@@ -739,6 +739,21 @@
         <button class="p-plaque" role="radio" data-value="l">
           <span class="p-name display" data-i18n="uiLarge">SIGNBOARD</span>
           <span class="p-desc" data-i18n="uiLargeDesc">Legible from across the room</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="p-group">
+      <h3 class="p-label display" id="lbl-sound" data-i18n="sound">SOUND</h3>
+      <div class="p-options" role="radiogroup" aria-labelledby="lbl-sound" data-pref="sound">
+        <button class="p-plaque" role="radio" data-value="off">
+          <span class="p-name display" data-i18n="soundOff">OFF</span>
+        </button>
+        <button class="p-plaque" role="radio" data-value="fx">
+          <span class="p-name display" data-i18n="soundFx">EFFECTS</span>
+        </button>
+        <button class="p-plaque" role="radio" data-value="full">
+          <span class="p-name display" data-i18n="soundFull">FULL HOUSE</span>
         </button>
       </div>
     </section>

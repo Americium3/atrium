@@ -196,7 +196,8 @@ shadow and every lit edge.
 All modes live in one settings panel (the nickel keyhole escutcheon, top
 right), a black lacquer panel of switchgear: a rotary for the appearance, a
 knife switch for the language, a push-button bank for the engraving size, a
-bat toggle for motion and a spring-return key to replay the entrance.
+bat toggle for motion, a dimmer lever for sound and a spring-return key to
+replay the entrance.
 Nothing is exposed in the main chrome:
 
 - Appearance: Onyx (black & gold) / Ivory (platinum & gold) / Follow
@@ -228,6 +229,7 @@ Tab walks everything. On top of that:
 | L | Open or close the Ledger |
 | ↑ ↓ | Walk the dispatches while the Ledger is open |
 | P | Open Preferences |
+| M | Sound off, and back to the setting it had (works with the Ledger open too) |
 | ? | Show or hide the key plate |
 | Esc | Close the top layer |
 
