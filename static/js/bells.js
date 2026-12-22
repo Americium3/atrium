@@ -121,10 +121,14 @@ function lay(g) {
   });
   nav.classList.toggle('tight', room < ROOM * u);
   var up = wr.bottom - eye - nr.top, h = (up - DROP * u) / kMax;
+  // What hangs over the clock clears it: the odd bell its crest, and a pair
+  // near enough to reach the case with a plate, the case.
   var crest = document.querySelector('.n-crest'), over = crest ? crest.getBoundingClientRect().top - nr.top : Infinity;
+  var box = document.getElementById('clock'), cr = box && box.getBoundingClientRect();
   spots.forEach(function (s) {
     var top = up - h * s.k;
-    if (!s.way) top = Math.max(DROP * u, Math.min(top, over - (DEEP + 6) * u));
+    var under = !s.way ? over : cr && s.x - ROOM / 2 * u * s.k < cr.width / 2 ? cr.top - nr.top : Infinity;
+    top = Math.max(DROP * u, Math.min(top, under - (DEEP + 6) * u * s.k));
     s.el.style.left = (axis + s.way * s.x).toFixed(2) + 'px';
     s.el.style.top = top.toFixed(2) + 'px';
     s.el.style.setProperty('--k', s.k.toFixed(4));

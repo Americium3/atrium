@@ -6,8 +6,8 @@
    glass sign on the transom, a velvet house curtain and a lacquered apron.
    The fixtures are identical on all six (sign, transom, cartouche, apron,
    lamp); the art is each gate's own, and all of it comes off a fixed hash of
-   the service id, walked in registry order so a newly registered hall never
-   repaints the ones already standing:
+   the service id, walked in the order the halls joined, so neither a new
+   hall nor a new order repaints the ones already standing:
 
      archivolt count   3..6, unique within a wing
      metal chord       the wing's leaf leads, then bronze and the other leaf
@@ -75,11 +75,13 @@ var STOCKS = ['cream', 'bone', 'buff'];            // and the card it is printed
 var LOUD = ['ray', 'chevron', 'dentil', 'step', 'scallop'];
 var QUIET = ['bead', 'reed', 'flute', 'plain'];
 
-/* Walk the registry in order: the (glass, fanlight) of a gate is its own
-   unless a gate ahead of it in the registry already took it. */
+/* Walk the registry in the order the services joined it: the (glass,
+   fanlight) of a gate is its own unless a gate that joined before it already
+   took it. Never in the order they stand, or moving one arch would glaze
+   the others afresh. */
 function identities(list) {
   var out = {}, tg = {}, tf = {}, tn = {}, tc = {}, tk = {}, ts = {}, ti = {}, tp = {};
-  list.forEach(function (svc) {
+  list.slice().sort(function (a, b) { return (a.joined || 0) - (b.joined || 0); }).forEach(function (svc) {
     if (svc.vacant) { out[svc.id] = vacant(svc); return; }
     var h = fnv1a(svc.id);
     var wingN = tn[svc.wing] || (tn[svc.wing] = {});

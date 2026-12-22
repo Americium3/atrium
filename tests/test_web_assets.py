@@ -11,6 +11,7 @@ on the PATH; every other check is plain Python and always runs.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import shutil
@@ -823,6 +824,31 @@ def test_a_gate_hangs_its_own_marks_cloth():
     script = known + "\n" + fn + "\nconsole.log(JSON.stringify(%s.map(velvetFor)));" % json.dumps(cases)
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == list(hue) + ["house", "iron"], out
+
+
+def test_the_salons_arches_stand_in_the_owners_order():
+    """Left to right, as asked for on 2026-12-22. And moving an arch leaves
+    every gate its own glass, fanlight and crest: they are drawn in the order
+    the services joined, not the order they stand in."""
+    import server
+    served = json.loads(asyncio.run(server.api_services()).body)["services"]
+    assert [s["id"] for s in served if s["wing"] == "salon"] == [
+        "groundstation", "arsenal", "autopilot", "tauceti"]
+    assert [s["id"] for s in served if s["wing"] == "bureau"] == [
+        "outreach", "pressroom", "bourse"]
+    node = shutil.which("node")
+    if not node:
+        print("  (node is not on the PATH; identities not run)")
+        return
+    js = (STATIC / "js" / "palace.js").read_text(encoding="utf-8")
+    out = subprocess.run([node, "-e", """
+        const window = globalThis; const document = {};
+        %s
+        const list = %s, back = list.slice().reverse();
+        const a = Palace.identities(list), b = Palace.identities(back);
+        console.log(JSON.stringify(list.map(s => JSON.stringify(a[s.id]) === JSON.stringify(b[s.id]))));
+        """ % (js, json.dumps(served))], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [True] * len(served), out
 
 
 def test_every_day_card_takes_its_marks_ink():

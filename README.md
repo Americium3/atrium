@@ -8,9 +8,9 @@ Atrium serves `http://127.0.0.1:8769` and currently fronts:
 
 | Gate | Wing | Destination |
 |---|---|---|
-| Anime Autopilot | Salon (play) | `127.0.0.1:8767` · anime RSS automation panel |
 | Ground Station | Salon (play) | `127.0.0.1:8768` · Paradox workshop mod tracker |
 | Arsenal | Salon (play) | `127.0.0.1:8770` · game utility tool bench |
+| Anime Autopilot | Salon (play) | `127.0.0.1:8767` · anime RSS automation panel |
 | Tau Ceti HIIT | Salon (play) | `127.0.0.1:8769/tauceti/` · home interval training, served by Atrium itself |
 | Outreach Desk | Bureau (work) | `127.0.0.1:8802` · LinkedIn outreach console |
 | The Press Room | Bureau (work) | `127.0.0.1:8765` · overnight news digest |
@@ -545,8 +545,10 @@ python tests/test_tauceti.py      # the training log: merging, the bell, the rou
 
 ## Adding a future web UI
 
-Add one entry to `SERVICES` in `server.py` (id, name, short, wing, url,
-addr, sigil, desc_key, launch_hint, order). Add `"bell": True` to hang a call
+Add one entry at the end of `SERVICES` in `server.py` (id, name, short, wing,
+url, addr, sigil, desc_key, launch_hint, order). `order` is where its arch
+stands in the wing, left to right. Its place in the list is what its glass and
+crest are drawn from, so leave the entries before it where they are. Add `"bell": True` to hang a call
 bell for it; `short` is the name on the bell's plate. The gate renders immediately with the
 fallback sigil and a status lamp, and a hall already open picks it up on
 its next poll once the hub has restarted. A service taken out of

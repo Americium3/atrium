@@ -9,7 +9,7 @@ finding is folded in below. This document is the implementation contract.
 Atrium is a grand Art-Deco entrance hall. Every destination web UI is a
 Gate: a tall arched portal opening off the hall. Two wings:
 
-- Salon (play): Anime Autopilot, Ground Station, Arsenal
+- Salon (play): Ground Station, Arsenal, Anime Autopilot, Tau Ceti HIIT
 - Bureau (work): Outreach Desk, The Press Room, Bourse
 
 A brass mode lever re-lights the hall toward one wing. A gilded dispatch
@@ -155,8 +155,9 @@ both themes; only the hour changes.
 8. Siblings are a family, never twins. A gate's archivolt count, metal
    chord, relief programme, fanlight glass and glazing, the velvet's fold
    pitch, valance swags, crest and day card come from an FNV-1a hash of its
-   service id, walked in registry order so a new service never repaints the
-   ones already standing (`palace.js`). The velvet's colour and the ink of
+   service id, walked in the order the services joined the registry
+   (`joined`), never the order they stand in, so neither a new service nor a
+   new order repaints the ones already standing (`palace.js`). The velvet's colour and the ink of
    the day card are not hashed: each gate takes them from its own mark (see
    "App marks (v7)"). Dials, pier lights, damask bays,
    dado slabs, console blocks, Ledger cards and desk panels vary the same
@@ -1787,8 +1788,9 @@ Endpoints:
 
 - `GET /`: static frontend
 - `GET /api/services`: the registry, drives gate rendering: `[{id, name,
-  short, wing, url, addr, sigil, desc_key, launch_hint, order}]`. `short` is
-  the name the band sets before the gate's figure. Registry entry
+  short, wing, url, addr, sigil, desc_key, launch_hint, order, joined}]`.
+  `order` is the arch's place in its wing, `joined` its place in `SERVICES`.
+  `short` is the name the band sets before the gate's figure. Registry entry
   mandatory per service; adapter and custom sigil optional (no adapter =
   lamp-only gate, no dispatches).
 - `GET /api/status`: served **from adapter caches** (no on-demand probing):
