@@ -347,115 +347,37 @@ The one app with no server of its own. The hub serves its page at
 `/tauceti/` and keeps its training log (`tauceti.py`), so it is up whenever
 the hall is.
 
-The same page lives in two homes: here, and as the owner's private Claude
-artifact, which is what a phone uses. `static/tauceti/index.html` is the
-source of both; `HOME` near the top of its script says which home it is in.
-After changing it, publish the file to the artifact as well, under the same
-link, or the two drift apart.
+It is written in a repository of its own,
+[tau-ceti-hiit](https://github.com/Americium3/tau-ceti-hiit), which also says
+how the page works, how its sounds, music and figure are made, and how the
+owner carries the log between the PC and the phone. Atrium holds a copy of two
+of its files, `static/tauceti/index.html` and `tauceti.py`:
 
-Each home keeps a whole copy of the log, and copies are only ever merged:
-sessions, opened caches and feats are unions, a counter keeps its larger
-value, and what is worn comes from the side that changed last. The rules are
-the page's `psClean` and `psMerge`, ported in `tauceti.py`, and
-`tests/test_tauceti.py` runs both over the same logs. No route replaces the
-log or takes anything out of it.
+```
+python scripts/tauceti_pull.py              # from GitHub
+python scripts/tauceti_pull.py <checkout>   # from a folder
+```
 
-- `state/tauceti/state.json` is the log. Each day's first state is kept in
+The script notes in `static/tauceti/source.json` which commit the copies came
+from. Do not edit them here. `tests/test_tauceti.py` compares them with the
+note. A new `tauceti.py` needs the hub started again; a new page needs a
+reload.
+
+What the hub adds, and what stays here:
+
+- The routes (`/tauceti/` and `/api/tauceti/*` in `server.py`). They merge into
+  the log and never replace it, and they answer only the hub's own page.
+- `state/tauceti/state.json`, the log. Each day's first state is kept in
   `state/tauceti/backup/` for 60 days, and a log that does not parse is set
   aside and the newest backup read.
-- The page keeps a copy in the browser too, so a hub that is down costs
-  nothing: it merges when the hub is back.
-- The saved keys in the browser (`qhiit.*`) carry the app's first name, Quiet
-  HIIT. Renaming them would orphan what a browser already holds.
-- Its typefaces come from Google Fonts, as in the artifact, so this page
-  (never the hall) asks the internet for them, and falls back to the system's
-  without it.
+- `state/tauceti/phone-link.txt`, one line: the address of the owner's private
+  artifact (`https://claude.ai/artifact/...`), the app's other home. Without it
+  the app has no Sync button.
+- The arch and the call bell, which `tauceti.reading` answers. Until the owner
+  syncs, the bell knows only about the sessions done or brought in here.
 
-The hub cannot reach the artifact: it is private to the owner's Claude
-account, and no key to that account is kept in Atrium. The artifact's frame
-cannot reach this PC either. So the owner carries the log across with the
-app's Sync button, and nothing runs in between:
-
-1. Sync, in the app on the PC, opens the artifact in a new tab. When this PC
-   has something the phone lacks, its log is also put on the clipboard and
-   the artifact asks for one Ctrl+V.
-2. The artifact merges, saves, and shows one link, "Send to Atrium". It
-   opens the app here again with the phone's log in the address, and the hub
-   merges that.
-
-The link carries a code made for that one Sync, so no other page can bring
-sessions in, and a hash of everything the phone holds, so "in step" is
-checked and never assumed. Until the owner syncs, the bell knows only about
-the sessions done or brought in here.
-
-The button needs the artifact's address, one line in
-`state/tauceti/phone-link.txt` (`https://claude.ai/artifact/...`). It is the
-owner's own, so it is not in the repository; without it there is no button.
-A scheduled Claude task did this job for one evening. It opened a session
+A scheduled Claude task did the syncing for one evening. It opened a session
 every hour, and the owner had it removed: do not bring it back.
-
-Its ten sounds are made in the page, and there is no recording among them. The
-block between `foley:begin` and `foley:end` in the page's script works out a
-bar of metal or wood under a soft mallet, and `THINGS` in it lists the ten:
-which notes, how long they ring, how loud. Why there are so few is in
-DESIGN.md. `SND`, just below, says which one marks which moment.
-
-That block touches no DOM and no WebAudio, so it can be run and measured
-without a browser:
-
-```
-FOLEY.make('go')                // two channels: [Float32Array, Float32Array]
-FOLEY.make('rest', 'sp03')      // the same under a sound pack
-```
-
-On an iPhone, sound that a page makes with WebAudio counts as ringer sound:
-Silent Mode mutes it, while the spoken voice goes its own way and is heard.
-So the page plays a second of silence in a loop through an audio element,
-which makes everything it plays count as media (`MEDIA`, above `SND`).
-`navigator.audioSession` would do it in one line, but WebKit ignores that in
-the frame the phone version runs in. Media stops music from other apps, so
-Settings has a switch for it, on iPhones only. A cue asked for while the sound
-is still starting waits up to a second, and when sound does not start at all
-the page says so, with a button to try again.
-
-The music of a workout is made in the page as well. Between `score:begin` and
-`score:end` stand five tracks, written out as notes, and the instruments that
-play them: four for the work, each at its own tempo, and a slow one without
-drums for the cool-down. `render` turns one track into five loops (drums, bass,
-arpeggio, pads, lead) with an OfflineAudioContext. It works through one track in
-a few seconds, off the main thread, and starts when the workout's first screen
-opens. `MUS`, right after it, plays the loops: `sync` looks at where the run
-stands and changes what has to change, so pausing, skipping and taking up a run
-again need no code of their own. Two or three tracks are kept in memory at a
-time, and a phone makes them at 32 kHz to save space. Music has its own switch
-and its own volume in Settings, a button on the workout screen, and the M key.
-
-    score().render('vector', 'D', 44100)   // in a browser: the drums of one track
-
-Which muscles an exercise trains is one table, `MOF`: the main ones, then the
-ones that help, as numbers into `MNAME`. The same table paints the figure, the
-small body beside each exercise and the map after the run. The shapes of the
-muscles are drawn by the figure's shader (`MUSG`), measured on the body at rest,
-so they follow the skin as it moves.
-
-The figure is a human body, drawn live in WebGL2. Everything about it stands
-between `figure:begin` and `figure:end`: `BODY` is the mesh, its bones and how
-each point follows them; `MOVE` holds the key poses of every exercise and
-victory pose; `GLB` is the one drawing surface that all figures on the page
-share. A pose names places and angles. A foot or hand that is given a place
-stays there while the rest of the body moves, and the knee or elbow follows
-from that. The body is made from MakeHuman's base mesh, which is in the public
-domain (CC0); `scripts/tauceti_body.py` builds it and says where its files
-come from. Two tests watch over it: one compares its proportions with a man's,
-the other plays every movement and looks for slipping feet, joints past their
-limits, jumps, and knees that do not bend. Without WebGL2 the older flat
-drawing stands in, on the same bones.
-
-The film at the start uses that same body. `shell:begin` to `shell:end` holds
-the shaders, `inkDraw` the printed marks, `REEL` the film's own poses, and
-`SHOW` its three shots and their timing, which `intro` in `THINGS` is cut to:
-change one and change the other (a test checks the cuts). Without WebGL2 a
-still opening plays.
 
 ### Surviving a restart
 
@@ -483,7 +405,7 @@ scripts/contrast.py    # relative-luminance ratio between two tokens
 scripts/dial.py        # measures the almanac's dial against the sun it draws
 scripts/dumpdom.py     # dump the live DOM; summarises the desk's node counts
 scripts/sound/         # renders the hall's sounds in node and measures them beside real ones
-scripts/tauceti_body.py # builds the body of Tau Ceti HIIT's figure into its page
+scripts/tauceti_pull.py # brings Tau Ceti HIIT over from its own repository
 ```
 
 `shot.py` and `probe.py` are the visual-check pair: a screenshot shows where a
@@ -626,7 +548,7 @@ python tests/test_feed.py         # adapters, dispatch ids, the Outreach privacy
 python tests/test_almanac.py      # the forecast, its cache and the place override
 python tests/test_web_assets.py   # scripts parse; every id, file and texture exists
 python tests/test_sound.py        # every sound of the hall, made in node and played to a stand-in page
-python tests/test_tauceti.py      # the training log: merging, the bell, the routes, the Sync button; the app's sounds and how they start
+python tests/test_tauceti.py      # Tau Ceti HIIT: the copies are its repository's, the routes, the bell
 ```
 
 ## Adding a future web UI

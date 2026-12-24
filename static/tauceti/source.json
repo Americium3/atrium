@@ -1,0 +1,8 @@
+{
+ "repository": "https://github.com/Americium3/tau-ceti-hiit",
+ "commit": "b6b47c4ab051a857b652f3245c5ae82394cf84bf",
+ "sha256": {
+  "static/tauceti/index.html": "67cfb781686e72823bbccc1a1f6c45e3fb71c255b08d0930c4423c96bbe99ec2",
+  "tauceti.py": "7befc3148cb7b7c3f48826ca59e533dddd1848f366402d850fe3268fc70e9b11"
+ }
+}
