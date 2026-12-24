@@ -2190,7 +2190,7 @@ let NEWHERE=false;try{NEWHERE=!localStorage.getItem(K)}catch(e){}
 let S={lv:3,voice:true};
 try{const s=JSON.parse(localStorage.getItem(K));if(s&&typeof s==='object')S=Object.assign(S,s)}catch(e){}
 delete S.log;if(!(S.lv>=1&&S.lv<=5))S.lv=3;
-S.snd=Object.assign({vol:.8,ui:true,fx:true,mus:true,mvol:.6,pace:false,sil:true,voice:S.voice!==false},S.snd&&typeof S.snd==='object'?S.snd:{});
+S.snd=Object.assign({vol:.8,ui:true,fx:true,mus:true,mvol:.7,pace:false,sil:true,voice:S.voice!==false},S.snd&&typeof S.snd==='object'?S.snd:{});
 // the few plain sounds came on 2026-12-22: until then the beat was on for everybody, and there was a hum behind it all
 if(S.snd.few!==1){S.snd.few=1;S.snd.pace=false;delete S.snd.amb}
 if(HOME.hub&&!S.lang)try{const l=localStorage.getItem('atrium.lang');if(l==='zh'||l==='en')S.lang=l}catch(e){}
@@ -2483,7 +2483,7 @@ const lp=(f,sr)=>{const k=1-exp(-TAU*f/sr);let y=0;return x=>y+=k*(x-y)},hp=(f,s
 // one hit of each drum, worked out sample by sample. [left, right] or [both]
 const HITS={
  kick(sr){const n=sr*.34|0,o=new Float32Array(n),R=seeded(3),l=lp(5200,sr);let p=0;for(let i=0;i<n;i++){const t=i/sr;p+=TAU*(47+118*exp(-t/.021)+420*exp(-t/.0032))/sr;o[i]=tanh((sin(p)*exp(-t/.125)*1.9+l(R()*2-1)*exp(-t/.0016)*.7)*min(1,t/.0004))*min(1,(n-i)/(sr*.05))}return[o]},
- kick2(sr){const n=sr*.42|0,o=new Float32Array(n),R=seeded(4),l=lp(3800,sr);let p=0;for(let i=0;i<n;i++){const t=i/sr;p+=TAU*(43+96*exp(-t/.03)+300*exp(-t/.004))/sr;const s=sin(p+.35*sin(p*2)*exp(-t/.05));o[i]=tanh((s*exp(-t/.125)*2.3+l(R()*2-1)*exp(-t/.002)*.8)*min(1,t/.0004))*.95*min(1,(n-i)/(sr*.05))}return[o]},
+ kick2(sr){const n=sr*.42|0,o=new Float32Array(n),R=seeded(4),l=lp(3800,sr);let p=0;for(let i=0;i<n;i++){const t=i/sr;p+=TAU*(49+92*exp(-t/.03)+300*exp(-t/.004))/sr;const s=sin(p+.35*sin(p*2)*exp(-t/.05));o[i]=tanh((s*exp(-t/.125)*2.3+l(R()*2-1)*exp(-t/.002)*.8)*min(1,t/.0004))*.95*min(1,(n-i)/(sr*.05))}return[o]},
  snare(sr){const n=sr*.3|0,a=new Float32Array(n),b=new Float32Array(n),R=seeded(5),h=[hp(900,sr),hp(900,sr)],l=[lp(9800,sr),lp(9800,sr)];let p=0,q=0;for(let i=0;i<n;i++){const t=i/sr;p+=TAU*(182+90*exp(-t/.012))/sr;q+=TAU*(331+60*exp(-t/.01))/sr;const b0=sin(p)*exp(-t/.075)*.95+sin(q)*exp(-t/.045)*.5,e=exp(-t/.085)*.85+exp(-t/.008)*.6;a[i]=tanh(1.5*(b0+l[0](h[0](R()*2-1))*e));b[i]=tanh(1.5*(b0+l[1](h[1](R()*2-1))*e))}return[a,b]},
  clap(sr){const n=sr*.28|0,o=[0,1].map(c=>{const R=seeded(9+c),h=hp(750,sr),h2=hp(750,sr),l=lp(6200,sr),x=new Float32Array(n);for(let i=0;i<n;i++){const t=i/sr;let e=0;for(const[d,g]of[[0,.7],[.0105+c*.0009,.8],[.0215,.9],[.031+c*.0012,1]])if(t>=d)e=max(e,g*exp(-(t-d)/(d>.03?.075:.0045)));x[i]=tanh(2*l(h2(h(R()*2-1)))*e)}return x});return o},
  hat(sr,d=.028,k=7){const n=sr*min(.5,d*7)|0,R=seeded(k),h=hp(7600,sr),h2=hp(6000,sr),F=[2.05,3.04,4.15,5.43,6.79,8.21].map(x=>x*1100),o=new Float32Array(n);for(let i=0;i<n;i++){const t=i/sr;let s=0;for(const f of F)s+=(t*f%1)<.5?1:-1;o[i]=h2(h(s*.16+(R()*2-1)*.5))*exp(-t/d)*min(1,t/.0003)}return[o]},
