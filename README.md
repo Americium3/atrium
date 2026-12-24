@@ -418,6 +418,26 @@ Settings has a switch for it, on iPhones only. A cue asked for while the sound
 is still starting waits up to a second, and when sound does not start at all
 the page says so, with a button to try again.
 
+The music of a workout is made in the page as well. Between `score:begin` and
+`score:end` stand five tracks, written out as notes, and the instruments that
+play them: four for the work, each at its own tempo, and a slow one without
+drums for the cool-down. `render` turns one track into five loops (drums, bass,
+arpeggio, pads, lead) with an OfflineAudioContext. It works through one track in
+a few seconds, off the main thread, and starts when the workout's first screen
+opens. `MUS`, right after it, plays the loops: `sync` looks at where the run
+stands and changes what has to change, so pausing, skipping and taking up a run
+again need no code of their own. Two or three tracks are kept in memory at a
+time, and a phone makes them at 32 kHz to save space. Music has its own switch
+and its own volume in Settings, a button on the workout screen, and the M key.
+
+    score().render('vector', 'D', 44100)   // in a browser: the drums of one track
+
+Which muscles an exercise trains is one table, `MOF`: the main ones, then the
+ones that help, as numbers into `MNAME`. The same table paints the figure, the
+small body beside each exercise and the map after the run. The shapes of the
+muscles are drawn by the figure's shader (`MUSG`), measured on the body at rest,
+so they follow the skin as it moves.
+
 The figure is a human body, drawn live in WebGL2. Everything about it stands
 between `figure:begin` and `figure:end`: `BODY` is the mesh, its bones and how
 each point follows them; `MOVE` holds the key poses of every exercise and

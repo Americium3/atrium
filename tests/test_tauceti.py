@@ -1,6 +1,6 @@
 """Tau Ceti HIIT: the hub's copy of the training log (tauceti.py), its routes,
-that the page and the hub merge two copies the same way, the page's sounds, and
-how its figure is built and moves.
+that the page and the hub merge two copies the same way, the page's sounds and
+music, and how its figure is built, moves and shows its muscles.
 
     python tests/test_tauceti.py
 """
@@ -321,8 +321,11 @@ def test_no_recording_ships_with_the_page():
     kept = [f.name for f in PAGE.parent.rglob("*") if f.is_file()]
     assert not [f for f in kept if re.search(r"\.(wav|mp3|ogg|opus|m4a|aac|flac|webm)$", f, re.I)]
     page = PAGE.read_text(encoding="utf-8")
-    for word in ("data:audio", "decodeAudioData", "createOscillator", "new Audio("):
+    for word in ("data:audio", "decodeAudioData", "new Audio("):
         assert word not in page, f"{word} is back in the page"
+    # the music is played by oscillators; a cue never is
+    cues = page[:page.index("/* score:begin */")] + page[page.index("/* score:end */"):]
+    assert "createOscillator" not in cues
 
 
 def test_high_starts_and_low_stops():
@@ -422,6 +425,81 @@ def test_the_page_says_when_sound_does_not_start():
 """, IPHONE)
     assert got == {"early": True, "shown": "Sound has not started. Tap here.", "silent": "",
                    "then": [2, "closed", "go", True]}
+
+
+def _music(js: str):
+    """The page's music (score, the tracks, and MUS, what plays when) under node
+    with a context that only takes notes of what it is told."""
+    page = PAGE.read_text(encoding="utf-8")
+    i = page.index("/* score:begin */")
+    block = page[i:page.index("\nconst RW=[", i)]
+    out = subprocess.run(["node", "-"], input="""
+const PHONE=false,S={snd:{mus:true,mvol:.6}},window={},els={},$=i=>els[i]=els[i]||{hidden:i==='pdone'};let P=null;
+const SND={m:{}};SND.c={currentTime:0};
+const par=()=>({value:0,log:[],setTargetAtTime(x,t,k){this.log.push([x,t,k])},cancelScheduledValues(){this.log=[]}});
+const node=()=>({gain:par(),frequency:par(),Q:{},connect(n){return n},disconnect(){}});
+for(const k of['createGain','createBiquadFilter'])SND.c[k]=node;
+const started=[];SND.c.createBufferSource=()=>Object.assign(node(),{start(t,o){started.push([this.loop?'loop':'once',t,o||0])},stop(){}});
+class AudioBuffer{constructor(o){Object.assign(this,o)}copyToChannel(){}}
+""" + block + js, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert out.returncode == 0, out.stderr[-2000:]
+    return json.loads(out.stdout)
+
+
+def test_the_tracks_are_written_cleanly():
+    """Every row of a track is sixteen steps, every bar has a chord, and no long
+    note of a lead rubs a half step above the chord it stands on."""
+    assert _music("""
+const {TRACKS,STEMS,LEVEL}=score(),bad=[],Q={m:[0,3,7],m9:[0,3,7,10,14],M7:[0,4,7,11],M:[0,4,7],a9:[0,4,7,14],s4:[0,5,7],s7:[0,5,7,10],l:[0,4,6,11],m7:[0,3,7,10]};
+for(const[k,T]of Object.entries(TRACKS)){
+ for(const r of['kick','snare','clap','hat','shk','ride','bass','stab'])if(T[r]&&T[r].length!==16)bad.push([k,r]);
+ for(const[b,row]of T.chop||[])if(row.length!==16||b>=T.ch.length)bad.push([k,'chop',b]);
+ for(const s in LEVEL[k])if(!STEMS.includes(s))bad.push([k,s]);
+ for(const[b,s,n,m]of T.lead){const[r,q]=T.ch[b].split(':'),d=Q[q].map(v=>(m-r-v+144)%12);if(n>=4&&!d.includes(0)&&d.includes(1))bad.push([k,b,s,m])}}
+console.log(JSON.stringify(bad))""") == []
+
+
+def test_the_music_follows_the_run():
+    """Pads before the start, parts joining in the warm-up, everything on GO from
+    a loop's first beat, no drums or bass at rest, silence in a pause, a slow
+    piece at the end. Each round has its own track."""
+    got = _music("""
+const real=score;score=()=>({...real(),render:async()=>[new Float32Array(8)],rise:()=>[new Float32Array(8)],fall:()=>[new Float32Array(8)]});
+const st=(ph,L,r,i,o)=>({ph,id:ph==='rest'||ph==='prep'?null:'x',d:30,bk:L?{L,r,i,...o}:undefined,...o}),T=[st('prep','W',1,0),...[0,1,2].map(i=>st('warm','W',1,i))];
+for(const[L,n]of[['A',3],['FIN',2]])for(let r=1;r<=n;r++){T.push(st('work',L,r,0,L==='FIN'?{tab:1}:{}));T.push(r<n?st('rest',L,r+1,0):{ph:'rest',d:60})}
+T.push(st('cool','Z',1,0),st('cool','Z',1,1));
+const tr=MUS.plan(T,1),o={tr,steps:[]},wait=()=>new Promise(r=>setTimeout(r,30));
+const at=async(i,left,more)=>{P={s:T,tr,i,dur:30,end:Date.now()+left*1000,lastW:T.map(s=>s.ph).lastIndexOf('work'),paused:false,...more};SND.c.currentTime+=5;MUS.sync();for(let k=0;k<90&&!MUS.ready(tr[i]);k++)await wait();await wait();MUS.sync();
+ const s=MUS.set;return[T[i].ph,s&&s.key===tr[i],s?Object.entries(s.st).filter(([k,x])=>x.x>0).map(([k])=>k).sort().join(''):'']};
+(async()=>{
+ for(const[i,left]of[[0,9],[1,29],[2,29],[3,29],[4,29]])o.steps.push(await at(i,left));
+ const on=MUS.set,n=started.length;o.steps.push(await at(4,14));o.sameLoops=MUS.set===on&&started.length===n;
+ o.steps.push(await at(5,20));o.rise=started.filter(x=>x[0]==='once').length;await at(5,3);o.rise=started.filter(x=>x[0]==='once').length-o.rise;
+ o.steps.push(await at(6,29));const go=started.filter(x=>x[0]==='loop').slice(-5),bar=240/score().TRACKS[tr[6]].bpm;o.onTheBar=go.every(x=>Math.abs(x[2]/bar-8)<1e-6||x[2]===0)&&new Set(go.map(x=>x[1])).size===1;
+ P.paused=true;MUS.sync();o.pause=MUS.G.run.log.at(-1)[0];P.paused=false;MUS.sync();o.resume=MUS.G.run.log.at(-1)[0];
+ const c=MUS.G.duck;SND.soft('go');o.steps_back=c.log[0][0]<1&&c.log.at(-1)[0]===1;SND.soft('tap');o.kept=MUS.shelf.size<=3;
+ o.steps.push(await at(T.length-1,29));S.snd.mus=false;MUS.sync();o.off=MUS.set;console.log(JSON.stringify(o));process.exit()})();""")
+    assert got["steps"] == [["prep", True, "P"], ["warm", True, "AP"], ["warm", True, "ABP"], ["warm", True, "ABDP"],
+                            ["work", True, "ABDP"], ["work", True, "ABDLP"], ["rest", True, "AP"], ["work", True, "ABDP"],
+                            ["cool", True, "ALP"]]
+    tr = got["tr"]
+    assert len({tr[4], tr[6], tr[8]}) == 3 and tr[5] == tr[6] and tr[10] == tr[12] == "overclock" and tr[-1] == "drift"
+    assert got["sameLoops"] is True and got["rise"] == 1 and got["onTheBar"] is True
+    assert got["pause"] == 0 and got["resume"] == 1 and got["steps_back"] is True
+    assert got["kept"] is True and got["off"] is None
+
+
+def test_every_exercise_says_what_it_trains():
+    """What is lit during an exercise, and counted after a run."""
+    page = PAGE.read_text(encoding="utf-8")
+    got = _figure("""
+const bad=[],IDS=Object.keys(EX).filter(id=>!/^v(_|ictory)/.test(id));for(const id of IDS){const m=musOf(id,false);if(!m.a.length||m.a.length>3)bad.push([id,'main',m.a]);if([...m.a,...m.b].some(i=>!MNAME[i])||m.a.some(i=>m.b.includes(i)))bad.push([id,'names',m])}
+for(const id of COOL)if(!musOf(id,false).st)bad.push([id,'is a stretch']);
+console.log(JSON.stringify({bad,names:MNAME,n:IDS.length}))
+""")
+    assert got["bad"] == [] and got["n"] >= 56 and len(set(got["names"])) == 16
+    for name in got["names"]:
+        assert f"'{name}':'" in page, f"{name} has no Chinese name"
 
 
 def _figure(js: str):
