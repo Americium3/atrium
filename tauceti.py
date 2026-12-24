@@ -1,10 +1,12 @@
-"""Tau Ceti HIIT: the training log the hub keeps.
+"""Tau Ceti HIIT: the training log on the PC.
 
-The app is one page (`static/tauceti/index.html`) that lives in two places:
-here, served by the hub, and as a private Claude artifact the owner trains
-from on a phone. Each place keeps a whole copy of the log. This module is
-this machine's copy: it cleans what it is handed, merges it, writes it down,
-and reads from it what the arch and the call bell say.
+The app is one page (`index.html`) that lives in two places: on the PC, served
+by Atrium's hub, and as a private Claude artifact the owner trains from on a
+phone. Each place keeps a whole copy of the log. This module is the PC's copy.
+The hub runs it: it cleans what it is handed, merges it, writes it down, and
+reads from it what Atrium's arch and call bell say. It is written in the
+repository tau-ceti-hiit, beside the page it has to agree with; Atrium carries
+a copy.
 
 Two copies are only ever MERGED, never one written over the other. The rules
 are the page's own (`psClean` and `psMerge` there), ported line for line, and
