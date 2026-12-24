@@ -1775,8 +1775,8 @@ cannot tell which sound is which" (2026-12-22). Now there are ten.
   moves from ear to ear.
 - One instrument: a bar of metal or wood under a soft mallet. No chords, no
   voices, no tune, nothing that asks to be liked.
-- Quiet is the background. No hum, no sound under the pointer, none for a
-  menu that opens. A press gives one small tap. The beat (a soft knock for
+- Quiet is the background, except for the music of a workout (below). No hum,
+  no sound under the pointer, none for a menu that opens. A press gives one small tap. The beat (a soft knock for
   each rep) is there for whoever switches it on.
 - What is won is told once. Several things earned together ring one time.
 - A phone has no bass. The low bell carries its octave, which a phone can
@@ -1785,6 +1785,42 @@ cannot tell which sound is which" (2026-12-22). Now there are ten.
 - A workout is steered by ear, so silence is a fault. The cues play in an
   iPhone's Silent Mode as the voice does. If sound cannot start, one violet
   button above the controls says so, and a press on it tries again.
+
+## Tau Ceti HIIT: the music
+
+The owner asked for "synthwave, upbeat, gym music" during a run, and for it to
+be "futuristic", "advanced", "sci-fi", as the original game is (2026-12-23).
+Upbeat is the music's job. The cues stay few and plain.
+
+- The music follows the workout, so it can be followed by ear. The warm-up adds
+  one part at a time. A rise leads into GO, and the drums and bass land exactly
+  on it. The lead joins halfway through an interval. At rest the drums stop and
+  a filter shuts, and what is left is already the next track's harmony. The
+  cool-down is a slow piece without drums.
+- A new track every round, the fastest one for the finisher, another order
+  every day.
+- The cues win. The music steps back for each of the ten, and for the voice.
+  All tracks are in keys that hold the notes of the bells.
+- Synthwave is the frame: rolling bass, arpeggio, gated snare. The future is in
+  the details: a voice cut to pieces on the grid, a bass that growls, machine
+  chatter, slices that catch and repeat.
+- It has its own switch and volume. Whoever trains to their own music turns it
+  off with one press, on the workout screen itself.
+- Nothing is recorded, nothing is sampled, and no tune is taken from the game.
+
+## Tau Ceti HIIT: the muscles
+
+- One colour means one thing. Orange-red is muscle at work, on the figure, on
+  the small body and in the list. Green is a stretch. An instruction's mark
+  stays violet.
+- Solid is what the exercise is for, hatched is what helps. The difference is in
+  the pattern as well as in the shade, so it does not hang on seeing colour.
+- Names are the plain ones, "Front thighs" and not "Quadriceps", and there are
+  at most three main ones.
+- The figure moves and turns, so half its muscles are out of sight. Beside it
+  stands the same body, still, from the front and from the back.
+- After the run a map shows the whole session. It counts the seconds that were
+  trained, not the ones that were planned: a skipped exercise lights nothing.
 
 ## Tau Ceti HIIT: the figure
 
