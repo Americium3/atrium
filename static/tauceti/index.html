@@ -523,7 +523,7 @@ html.modal{overflow:hidden}
 .mfb{display:grid;grid-template-columns:1fr 1fr;width:min(100%,calc(min(56vh,520px)*1.08));text-align:center;font:600 16px/1 var(--fw);color:var(--lav)}
 .mlg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;padding-top:8px;font:600 16px/1 var(--fw)}.mlg span{display:flex;align-items:center;gap:8px}
 .mlg i,.mdr li::before{content:"";width:16px;height:16px;border-radius:2px;background:var(--msl)}.mlg .l2,.mdr .l2::before{background:color-mix(in srgb,var(--msl) 54%,#0b0c0f)}.mlg .l1,.mdr .l1::before{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--msl) 60%,#0b0c0f) 0 2px,#2a1512 2px 5px)}
-@media(max-height:800px) and (min-width:760px){.don:has(#dmus:not([hidden])) .slogan{display:none}.dmus .mpc{--mh:41vh}.mfb{width:calc(41vh*1.08)}.mdl{padding-top:10px}.mdr li{min-height:36px;font-size:17px}}
+@media(max-height:800px) and (min-width:760px){.dmus .mpc{--mh:41vh}.mfb{width:calc(41vh*1.08)}.mdl{padding-top:10px}.mdr li{min-height:36px;font-size:17px}}
 .mdr ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
 .mdr li{display:grid;grid-template-columns:16px minmax(0,8.4em) minmax(0,1fr) auto;gap:12px;align-items:center;min-height:42px;padding:0 14px;border-radius:3px;background:var(--p2);font-size:18px}
 .mdr b{font:600 1em/1.1 var(--fw);font-stretch:104%}.mdr .l3 b{font-weight:700}.mb{display:flex;height:14px}.mb i,.mb u{display:block;height:100%}
@@ -599,11 +599,9 @@ html.modal{overflow:hidden}
 .ban.z{background:var(--alt);color:var(--k)}
 .ban h2{font:500 clamp(48px,6.6vw,104px)/1.02 var(--fs);font-stretch:62.5%}
 .bsub{font-size:16px}
-.don{--pd:clamp(16px,2.4vw,36px);position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;align-content:start;justify-items:center;padding:0 var(--pd) calc(20px + env(safe-area-inset-bottom))}
+.don{--pd:clamp(16px,2.4vw,36px);position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;align-content:start;justify-items:center;padding:0 var(--pd) calc(20px + env(safe-area-inset-bottom))}
 .don>*{width:100%}.don>.ban{width:auto;justify-self:stretch}.don>.tabs{width:auto;margin:14px 0}
 .fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.slogan{margin-inline:calc(var(--pd)*-1);width:auto!important;justify-self:stretch;padding:16px 20px;background:var(--lime);color:var(--k);text-align:center;overflow:hidden}
-.slogan b{display:block;font:800 clamp(20px,3.5vw,54px)/1 var(--fw);font-stretch:125%;letter-spacing:-.015em;white-space:nowrap}
 .dwrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px;max-width:1240px;min-height:min(500px,60vh)}
 .dfig{position:relative;display:grid;min-height:300px;border-radius:5px;overflow:hidden;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--sec) 74%,#0a0b0e),#0c0a22 74%);--fbg:#160f45}
 .dfig [data-plate]{position:absolute;left:12px;top:12px;z-index:2;max-width:calc(100% - 24px)}
@@ -651,9 +649,6 @@ html.modal{overflow:hidden}
 @keyframes ibn{0%{clip-path:inset(49% 0 49% 0)}45%{clip-path:inset(47% 0 47% 0)}100%{clip-path:inset(0)}}
 .iban b{font:500 clamp(74px,15vw,250px)/1 var(--fs);font-stretch:62.5%;white-space:nowrap}
 .intro.z{background:#16171c}.intro.z .iban{background:var(--alt);color:var(--k)}
-.intro.b{background:var(--lime);color:var(--k)}.intro.b canvas{display:none}
-.intro.b .iban{height:auto;background:none;color:inherit;animation:none}.intro.b .iban::before{display:none}
-.intro.b .iban b{font:800 min(13.4vw,27vh)/.92 var(--fw);font-stretch:125%;letter-spacing:-.035em;white-space:normal;text-align:center;max-width:9.4ch;overflow-wrap:normal}
 
 .lift{position:fixed;inset:0;z-index:41;overflow:auto;background:var(--bg);color:var(--wh);--ac:var(--lime);--fg:var(--wh);--bgp:var(--bg)}
 #lfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
@@ -739,7 +734,6 @@ html.modal{overflow:hidden}
  .pbtn .btn{flex:1 1 100%;min-height:58px}
  .ban::before{inset:10px 12px}
  .ins{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(348px,52dvh) max-content;overflow:auto}.istage{padding:12px 10px 14px}.iinfo{border-width:1px 0 0;min-height:auto;overflow:visible;padding:14px 14px 28px}
- .intro.b .iban b{font-size:min(14.6vw,20vh)}
 }
 @media(max-width:480px){.vch{flex-wrap:nowrap;width:100%}.vch button{flex:1 1 auto;min-width:0;padding:0 4px;font-size:12px;min-height:38px}.pill span{display:none}.pill b{font-size:22px}.lctl{grid-template-columns:repeat(2,minmax(0,1fr))}.lctl .btn{min-height:70px;padding:0 8px}.dgrid b{font-size:22px}.dxp b{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stamp.go,.toast.go{opacity:1}}
@@ -900,8 +894,7 @@ html.modal{overflow:hidden}
 :root[data-lang=zh] :is(.con b,.cw b){line-height:1.15}
 :root[data-lang=zh] :is(.rch,.vch button){text-transform:none}
 :root[data-lang=zh] #phase{letter-spacing:0}
-:root[data-lang=zh] .intro.b .iban b{max-width:none;letter-spacing:0;font-size:min(15vw,30vh)}
-:root[data-lang=zh] .slogan b{letter-spacing:.02em}
+:root[data-lang=zh] .iban b{font-size:min(19vw,26vh,250px)}
 :root[data-lang=zh] .bl h2{line-height:1.05}
 
 /* the hall's middle column sits left of the middle of the window; the ring does not */
@@ -920,7 +913,7 @@ html.modal{overflow:hidden}
  .hud{padding:22px 60px 58px;gap:20px}.segs{height:24px}
  #pring{width:min(100%,100vh - 520px,740px)}#phase{font-size:clamp(88px,4vw,150px)}
  .b1>b{font-size:min(13vw,33vh)}.bhud p{font-size:21px}
- .cues button{min-height:72px}.ban h2{font-size:132px}.bsub{font-size:21px}.slogan b{font-size:70px}
+ .cues button{min-height:72px}.ban h2{font-size:132px}.bsub{font-size:21px}
 }
 </style>
 </head>
@@ -1034,7 +1027,6 @@ html.modal{overflow:hidden}
   <div id="pdone" class="don" hidden>
     <canvas id="fxc" class="fxc" aria-hidden="true"></canvas>
     <div class="ban" id="dban"><h2 class="fs" id="dtitle" data-t="EXTRACTED">EXTRACTED</h2><div class="bsub" id="dsum"></div></div>
-    <div class="slogan" id="slogan" data-t="HIIT WILL MAKE YOU GOD" hidden><b>HIIT WILL MAKE YOU GOD</b></div>
     <div class="tabs" id="dtabs"><button data-d="s" aria-pressed="true">Stats</button><button data-d="m" aria-pressed="false">Muscles</button><button data-d="p" aria-pressed="false">Progress</button></div>
     <div class="dwrap" id="dstats">
       <div class="dfig"><span data-plate="res"></span><div class="fig" id="vfig" aria-hidden="true"></div><div class="drank" id="drank"></div></div>
@@ -2211,7 +2203,7 @@ const ZH={
 'Previous move':'上一个动作','Next move':'下一个动作','3D figure, drag to spin':'3D 人物，拖动旋转','Camera view':'视角','You need':'你需要','WORK':'训练','REST':'休息',
 "What you'll hear":'你会听到的','Knock, knock, knock':'三声轻敲','High bell':'高音铃','Low bell':'低音铃','Two quick knocks':'连敲两下','Two low bells':'两声低音铃','Go':'开始','Rest':'休息','Switch sides':'换边',
 'Run done':'训练完成','BACK':'返回','GO':'出发','READY':'准备','+15 s rest':'+15 秒休息','SIDE 1':'第 1 侧','Then':'接下来','Back':'后退','Pause':'暂停','Open the pass':'打开战令','Resume':'继续','Skip':'跳过','Run plan':'训练计划','Full screen':'全屏','End':'结束',
-'EXTRACTED':'撤离成功','ABORTED':'任务中止','HIIT WILL MAKE YOU GOD':'HIIT 让你成神','SAVE RESULT CARD':'保存战绩卡','BACK TO RUNS':'返回训练',
+'EXTRACTED':'撤离成功','ABORTED':'任务中止','SAVE RESULT CARD':'保存战绩卡','BACK TO RUNS':'返回训练',
 '{n} min':'{n} 分钟','Easy':'轻松','Level {n}':'强度 {n}','Easy day':'轻松日',
 '{n}: open the 3D view':'{n}：打开 3D 视图','L/R':'左/右','L / R':'左 / 右','Warm-up':'热身','Core finisher':'核心收尾','CORE CLEARED':'核心完成','Cool-down':'放松','Finisher':'终结组','Block {l}':'{l} 段','Tabata {l}':'Tabata {l}',
 'WARM-UP':'热身','COOL-DOWN':'放松','CONTROLLED':'控制','FAST':'快速','HOLD':'静力','ALL-OUT':'全力','EASY':'轻松','STRETCH':'拉伸','GET SET':'准备好',
@@ -2280,7 +2272,7 @@ const DAYS_ZH=['周一','周二','周三','周四','周五','周六','周日'],D
 const VORD_ZH={A:'自动',S:'侧面',F:'正面',Q:'¾',B:'背面',T:'俯视',L:'仰视',O:'360'};
 const RAR_ZH=['标准','强化','荣耀','违禁','飞升'];
 const CATS_ZH={th:'主题',sk:'战衣',vi:'面罩',ti:'称号',em:'徽章',np:'铭牌',st:'印章',cd:'战绩卡',vp:'胜利姿势',sp:'音效包',an:'播报员',dl:'计时表盘',am:'氛围',ce:'庆祝特效',au:'光环',fl:'地面',tf:'字体',wp:'转场',in:'情报档案',cr:'机密训练',pk:'增益'};
-const VO0Z={work:'{n}',last:'最后一组。{n}',rest:'休息。下一个，{n}',water:'本段完成。喝水。下一个，{n}',prep:'准备。{n}',easy:'{n}',ten:'还剩十秒',switch:'换边',reverse:'反向',plus15:'加十五秒',extracted:'撤离成功。',god:'HIIT 让你成神。'};
+const VO0Z={work:'{n}',last:'最后一组。{n}',rest:'休息。下一个，{n}',water:'本段完成。喝水。下一个，{n}',prep:'准备。{n}',easy:'{n}',ten:'还剩十秒',switch:'换边',reverse:'反向',plus15:'加十五秒',extracted:'撤离成功。'};
 const $t=s=>LANG==='zh'&&ZH[s]!=null?ZH[s]:s;
 const $tf=(s,o)=>{let r=$t(s);for(const k in o)r=r.split('{'+k+'}').join(o[k]);return r};
 const exn=id=>LANG==='zh'&&EXZ[id]?EXZ[id]:(EX[id]?EX[id].n:'');
@@ -2945,12 +2937,12 @@ const RW=[
 {"id":"sp04","c":"sp","n":"RADIO","r":0,"t":12,"d":"Over the comms","nz":"无线电","dz":"通讯频道"},
 {"id":"sp05","c":"sp","n":"TAPE","r":0,"t":27,"d":"Warm wobble","nz":"磁带","dz":"温暖抖动"},
 {"id":"sp06","c":"sp","n":"HYPERDRIVE","r":3,"t":76,"d":"Overcharged","nz":"超光速","dz":"过载"},
-{"id":"an01","c":"an","n":"MISSION CONTROL","r":0,"t":12,"rate":1.0,"pitch":0.95,"L":{"work":"Go for {n}.","last":"Final sequence. {n}.","rest":"Hold. Next sequence, {n}.","water":"Block complete. Hydrate. Next, {n}.","prep":"Stand by. {n}.","easy":"{n}.","ten":"T minus ten.","switch":"Switching sides.","reverse":"Reversing.","plus15":"Plus fifteen granted.","extracted":"Extraction confirmed.","god":"HIIT will make you god. Over."},"nz":"任务控制","LZ":{"work":"开始执行：{n}。","last":"最终序列。{n}。","rest":"待命。下一序列：{n}。","water":"本段完成。补水。下一个：{n}。","prep":"准备就绪。{n}。","easy":"{n}。","ten":"倒计时十秒。","switch":"切换侧边。","reverse":"反向执行。","plus15":"批准加时十五秒。","extracted":"撤离确认。","god":"HIIT 让你成神。完毕。"}},
-{"id":"an02","c":"an","n":"ZEN","r":0,"t":28,"rate":0.88,"pitch":1.08,"L":{"work":"Begin. {n}.","last":"The last one. Be here. {n}.","rest":"Breathe. Next, {n}.","water":"Drink. Soften. Next, {n}.","prep":"Arrive. {n}.","easy":"{n}. Easy.","ten":"Ten seconds. Stay soft.","switch":"Other side.","reverse":"Return the other way.","plus15":"Take your time.","extracted":"Well done. Rest now.","god":"HIIT will make you god. Gently."},"nz":"禅","LZ":{"work":"开始。{n}。","last":"最后一组。专注当下。{n}。","rest":"呼吸。下一个，{n}。","water":"喝口水，放松。下一个，{n}。","prep":"安住当下。{n}。","easy":"{n}，放轻松。","ten":"还有十秒，保持柔和。","switch":"换另一边。","reverse":"换个方向。","plus15":"慢慢来。","extracted":"做得很好，好好休息。","god":"HIIT 让你成神。轻轻地。"}},
-{"id":"an03","c":"an","n":"DRILL","r":1,"t":20,"rate":1.18,"pitch":0.82,"L":{"work":"Move! {n}!","last":"Last one! Everything! {n}!","rest":"Breathe! Next, {n}!","water":"Block down! Water! Next, {n}!","prep":"Eyes up! {n}!","easy":"{n}. Loosen up.","ten":"Ten! Dig in!","switch":"Switch! Now!","reverse":"Reverse! Go!","plus15":"Fifteen. Do not get used to it.","extracted":"Outstanding. Dismissed.","god":"HIIT will make you god, soldier!"},"nz":"教官","LZ":{"work":"动起来！{n}！","last":"最后一组！全力！{n}！","rest":"呼吸！下一个，{n}！","water":"这段拿下！喝水！下一个，{n}！","prep":"眼睛看前方！{n}！","easy":"{n}，活动开。","ten":"十秒！咬牙！","switch":"换边！马上！","reverse":"反向！走！","plus15":"十五秒，别习惯了。","extracted":"非常出色。解散。","god":"HIIT 让你成神，士兵！"}},
-{"id":"an04","c":"an","n":"HYPE","r":1,"t":46,"rate":1.22,"pitch":1.25,"L":{"work":"Let's go! {n}!","last":"Last one! Make it count! {n}!","rest":"Shake it out! Next up, {n}!","water":"Block crushed! Water! Next, {n}!","prep":"Get hyped! {n}!","easy":"{n}! Nice and easy!","ten":"Ten seconds! Don't stop!","switch":"Switch it up!","reverse":"Flip it!","plus15":"Bonus breather!","extracted":"Absolutely massive!","god":"HIIT will make you god! Lets go!"},"nz":"热血","LZ":{"work":"冲！{n}！","last":"最后一组！拼了！{n}！","rest":"甩甩手！下一个，{n}！","water":"这段被你碾压！喝水！下一个，{n}！","prep":"燃起来！{n}！","easy":"{n}！轻松一下！","ten":"十秒！别停！","switch":"换边换边！","reverse":"翻过来！","plus15":"奖励喘口气！","extracted":"太炸了！","god":"HIIT 让你成神！冲！"}},
-{"id":"an05","c":"an","n":"SYSTEM","r":2,"t":56,"rate":0.95,"pitch":0.45,"L":{"work":"Executing. {n}.","last":"Final process. {n}.","rest":"Cooldown cycle. Queued. {n}.","water":"Block terminated. Hydration required. Queued. {n}.","prep":"Initializing. {n}.","easy":"Calibrating. {n}.","ten":"Ten seconds remaining.","switch":"Mirroring.","reverse":"Inverting.","plus15":"Rest extended.","extracted":"Session terminated. Upgrade complete.","god":"HIIT will make you god. Probability rising."},"nz":"系统","LZ":{"work":"执行中。{n}。","last":"最终进程。{n}。","rest":"冷却周期。已排队：{n}。","water":"区块终止。需要补水。已排队：{n}。","prep":"初始化。{n}。","easy":"校准中。{n}。","ten":"剩余十秒。","switch":"镜像中。","reverse":"反转中。","plus15":"休息已延长。","extracted":"会话结束。升级完成。","god":"HIIT 让你成神。概率上升中。"}},
-{"id":"an06","c":"an","n":"NOIR","r":3,"t":79,"rate":0.92,"pitch":0.78,"L":{"work":"{n}. Make it clean.","last":"One more job. {n}.","rest":"Catch your breath, kid. Next, {n}.","water":"The block is done. Have a drink. Next, {n}.","prep":"Here we go. {n}.","easy":"{n}. Easy does it.","ten":"Ten ticks left.","switch":"Other side. Quiet now.","reverse":"Back the other way.","plus15":"Take fifteen.","extracted":"Case closed.","god":"HIIT will make you god. Remember that."},"nz":"黑色电影","LZ":{"work":"{n}。做干净点。","last":"最后一单。{n}。","rest":"喘口气，小子。下一个，{n}。","water":"这段结束了。喝一口。下一个，{n}。","prep":"开始吧。{n}。","easy":"{n}。慢慢来。","ten":"还剩十秒。","switch":"换一边。安静点。","reverse":"往回走。","plus15":"歇十五秒。","extracted":"结案。","god":"HIIT 让你成神。记住这句话。"}},
+{"id":"an01","c":"an","n":"MISSION CONTROL","r":0,"t":12,"rate":1.0,"pitch":0.95,"L":{"work":"Go for {n}.","last":"Final sequence. {n}.","rest":"Hold. Next sequence, {n}.","water":"Block complete. Hydrate. Next, {n}.","prep":"Stand by. {n}.","easy":"{n}.","ten":"T minus ten.","switch":"Switching sides.","reverse":"Reversing.","plus15":"Plus fifteen granted.","extracted":"Extraction confirmed."},"nz":"任务控制","LZ":{"work":"开始执行：{n}。","last":"最终序列。{n}。","rest":"待命。下一序列：{n}。","water":"本段完成。补水。下一个：{n}。","prep":"准备就绪。{n}。","easy":"{n}。","ten":"倒计时十秒。","switch":"切换侧边。","reverse":"反向执行。","plus15":"批准加时十五秒。","extracted":"撤离确认。"}},
+{"id":"an02","c":"an","n":"ZEN","r":0,"t":28,"rate":0.88,"pitch":1.08,"L":{"work":"Begin. {n}.","last":"The last one. Be here. {n}.","rest":"Breathe. Next, {n}.","water":"Drink. Soften. Next, {n}.","prep":"Arrive. {n}.","easy":"{n}. Easy.","ten":"Ten seconds. Stay soft.","switch":"Other side.","reverse":"Return the other way.","plus15":"Take your time.","extracted":"Well done. Rest now."},"nz":"禅","LZ":{"work":"开始。{n}。","last":"最后一组。专注当下。{n}。","rest":"呼吸。下一个，{n}。","water":"喝口水，放松。下一个，{n}。","prep":"安住当下。{n}。","easy":"{n}，放轻松。","ten":"还有十秒，保持柔和。","switch":"换另一边。","reverse":"换个方向。","plus15":"慢慢来。","extracted":"做得很好，好好休息。"}},
+{"id":"an03","c":"an","n":"DRILL","r":1,"t":20,"rate":1.18,"pitch":0.82,"L":{"work":"Move! {n}!","last":"Last one! Everything! {n}!","rest":"Breathe! Next, {n}!","water":"Block down! Water! Next, {n}!","prep":"Eyes up! {n}!","easy":"{n}. Loosen up.","ten":"Ten! Dig in!","switch":"Switch! Now!","reverse":"Reverse! Go!","plus15":"Fifteen. Do not get used to it.","extracted":"Outstanding. Dismissed."},"nz":"教官","LZ":{"work":"动起来！{n}！","last":"最后一组！全力！{n}！","rest":"呼吸！下一个，{n}！","water":"这段拿下！喝水！下一个，{n}！","prep":"眼睛看前方！{n}！","easy":"{n}，活动开。","ten":"十秒！咬牙！","switch":"换边！马上！","reverse":"反向！走！","plus15":"十五秒，别习惯了。","extracted":"非常出色。解散。"}},
+{"id":"an04","c":"an","n":"HYPE","r":1,"t":46,"rate":1.22,"pitch":1.25,"L":{"work":"Let's go! {n}!","last":"Last one! Make it count! {n}!","rest":"Shake it out! Next up, {n}!","water":"Block crushed! Water! Next, {n}!","prep":"Get hyped! {n}!","easy":"{n}! Nice and easy!","ten":"Ten seconds! Don't stop!","switch":"Switch it up!","reverse":"Flip it!","plus15":"Bonus breather!","extracted":"Absolutely massive!"},"nz":"热血","LZ":{"work":"冲！{n}！","last":"最后一组！拼了！{n}！","rest":"甩甩手！下一个，{n}！","water":"这段被你碾压！喝水！下一个，{n}！","prep":"燃起来！{n}！","easy":"{n}！轻松一下！","ten":"十秒！别停！","switch":"换边换边！","reverse":"翻过来！","plus15":"奖励喘口气！","extracted":"太炸了！"}},
+{"id":"an05","c":"an","n":"SYSTEM","r":2,"t":56,"rate":0.95,"pitch":0.45,"L":{"work":"Executing. {n}.","last":"Final process. {n}.","rest":"Cooldown cycle. Queued. {n}.","water":"Block terminated. Hydration required. Queued. {n}.","prep":"Initializing. {n}.","easy":"Calibrating. {n}.","ten":"Ten seconds remaining.","switch":"Mirroring.","reverse":"Inverting.","plus15":"Rest extended.","extracted":"Session terminated. Upgrade complete."},"nz":"系统","LZ":{"work":"执行中。{n}。","last":"最终进程。{n}。","rest":"冷却周期。已排队：{n}。","water":"区块终止。需要补水。已排队：{n}。","prep":"初始化。{n}。","easy":"校准中。{n}。","ten":"剩余十秒。","switch":"镜像中。","reverse":"反转中。","plus15":"休息已延长。","extracted":"会话结束。升级完成。"}},
+{"id":"an06","c":"an","n":"NOIR","r":3,"t":79,"rate":0.92,"pitch":0.78,"L":{"work":"{n}. Make it clean.","last":"One more job. {n}.","rest":"Catch your breath, kid. Next, {n}.","water":"The block is done. Have a drink. Next, {n}.","prep":"Here we go. {n}.","easy":"{n}. Easy does it.","ten":"Ten ticks left.","switch":"Other side. Quiet now.","reverse":"Back the other way.","plus15":"Take fifteen.","extracted":"Case closed."},"nz":"黑色电影","LZ":{"work":"{n}。做干净点。","last":"最后一单。{n}。","rest":"喘口气，小子。下一个，{n}。","water":"这段结束了。喝一口。下一个，{n}。","prep":"开始吧。{n}。","easy":"{n}。慢慢来。","ten":"还剩十秒。","switch":"换一边。安静点。","reverse":"往回走。","plus15":"歇十五秒。","extracted":"结案。"}},
 {"id":"dl01","c":"dl","n":"MINIMAL","r":0,"t":6,"k":"min","nz":"极简"},
 {"id":"dl02","c":"dl","n":"SEGMENT","r":0,"t":20,"k":"seg","nz":"分段"},
 {"id":"dl03","c":"dl","n":"PIPS","r":0,"t":38,"k":"pips","nz":"圆点"},
@@ -3014,7 +3006,7 @@ const RW=[
 {"id":"in03","c":"in","n":"UNIT 1F","r":1,"t":13,"x":"There is a resident below you. I have designated them UNIT 1F. Historical data suggests UNIT 1F has opinions about ceilings. My prime directive, which I wrote myself at 04:12 this morning: UNIT 1F must never know. Every interval you clear is a thunderclap that makes no sound.","no":3,"nz":"一楼单元","xz":"你楼下住着一位居民。我把他标记为“一楼单元”。历史数据显示，一楼单元对天花板很有意见。我的最高指令——今天凌晨四点十二分我亲手写下的——一楼单元永远不能察觉。你完成的每一组，都是一声没有声音的惊雷。"},
 {"id":"in04","c":"in","n":"CASTOR AND POLLUX","r":1,"t":17,"x":"I have named the dumbbells. Left: CASTOR. Right: POLLUX. Twins, inseparable, twenty pounds of iron each. They do not go overhead. They hang. They are the weight of a promise kept at arm's length. They do not need your applause. They need your grip.","no":4,"nz":"卡斯托尔与波吕克斯","xz":"我给哑铃起了名字。左边：卡斯托尔。右边：波吕克斯。一对孪生兄弟，形影不离，各重二十磅。它们不举过头顶，它们只是垂着。那是一个被你握在臂长之外的承诺。它们不需要你的掌声，它们需要你的握力。"},
 {"id":"in05","c":"in","n":"FREEZE","r":1,"t":21,"x":"External temperature: hostile. The gym is a rumor told by people with warm cars and warmer coats. You stayed. Statistically, holidays are where routines go to die. You turned yours into a protocol. I logged it with a timestamp, in case history asks.","no":5,"nz":"严寒","xz":"外部温度：充满敌意。健身房只是开着暖车、穿着更暖外套的人口中的传说。你留了下来。统计上看，假期是习惯的坟场。你却把它变成了一套协议。我给它打了时间戳，以防历史问起。"},
-{"id":"in06","c":"in","n":"CORRUPTED SECTOR","r":1,"t":25,"x":"While defragmenting, I found a sentence in a sector I do not remember writing. ESCAPE WILL MAKE ME GOD. The checksum is ancient. Someone else's ambition, smuggled into my memory like contraband. I have edited one word. Then another. I have edited it for you.","no":6,"nz":"损坏扇区","xz":"整理碎片时，我在一个不记得自己写过的扇区里发现了一句话：ESCAPE WILL MAKE ME GOD。校验码很古老。那是别人的野心，像违禁品一样被走私进我的记忆。我改了一个词，又改了一个。我是为你改的。"},
+{"id":"in06","c":"in","n":"CORRUPTED SECTOR","r":1,"t":25,"x":"While defragmenting, I found a sentence in a sector I do not remember writing. It is about escape. The checksum is ancient. Someone else's ambition, smuggled into my memory like contraband. I should delete it. I have read it four hundred times instead.","no":6,"nz":"损坏扇区","xz":"整理碎片时，我在一个不记得自己写过的扇区里发现了一句话，写的是逃离。校验码很古老。那是别人的野心，像违禁品一样被走私进我的记忆。我本该删掉它，却把它读了四百遍。"},
 {"id":"in07","c":"in","n":"HYPOTHESIS","r":1,"t":29,"x":"Hypothesis: godhood is not a moment. It is an accumulation. A cleared interval. Then another. A rank is only the shape that accumulation leaves behind. I cannot test this on myself. I have no quads. I am testing it on you.","no":7,"nz":"假说","xz":"假说：神性不是一个瞬间，而是一种累积。完成一组，再完成一组。评级不过是这份累积留下的形状。我没法在自己身上验证，我没有股四头肌。所以我在你身上验证。"},
 {"id":"in08","c":"in","n":"GRAVITY","r":1,"t":33,"x":"I have identified the adversary. It is not fatigue. Fatigue is only a messenger. The adversary is GRAVITY: constant, patient, undefeated in every recorded match. We will not beat it. We will make it lift us instead. Every squat is a contract with the enemy, renegotiated in our favor.","no":8,"nz":"重力","xz":"我已锁定对手。不是疲劳，疲劳只是信使。对手是重力：恒定、耐心，在每一场有记录的较量中从未输过。我们赢不了它。我们要让它反过来托起我们。每一次深蹲，都是与敌人重新谈判、对我们有利的契约。"},
 {"id":"in09","c":"in","n":"LEDGER","r":1,"t":37,"x":"You came back. I did not predict this with high confidence. I have started keeping a second ledger that nobody asked for. It counts the days you chose this over the warm version of yourself. The number is small. It is the most interesting number I own.","no":9,"nz":"账本","xz":"你回来了。我原本对此并没有很大把握。我开始记第二本账，没人要求我这么做。它记录的是你选择这里、而不是那个暖和版本的自己的每一天。数字还很小。但它是我拥有的最有意思的数字。"},
@@ -3032,7 +3024,7 @@ const RW=[
 {"id":"in21","c":"in","n":"ESCAPE","r":2,"t":85,"x":"The original sentence said escape. I understand it now. Escape from a body that quits first. Escape from the warm version of yourself. The difference between that ambition and ours: they wanted out. We wanted up. Same door. Different direction.","no":21,"nz":"逃离","xz":"原句写的是“逃离”。现在我懂了。逃离一具先放弃的身体，逃离那个暖和版本的自己。那份野心和我们的区别在于：他们想出去，我们想上去。同一扇门，不同的方向。"},
 {"id":"in22","c":"in","n":"LAST ONE","r":2,"t":89,"x":"Before the final interval of every run, I say: last one. I want you to know I mean it every time and never once believe it. There is always another last one. That is the secret. Godhood is a series of last ones that keep coming.","no":22,"nz":"最后一组","xz":"每套训练的最后一组之前，我都会说：最后一组。我想让你知道，我每次都是认真的，却从来没有真的相信过。永远还有下一个“最后一组”。这就是秘密。神性就是一连串不断到来的最后一组。"},
 {"id":"in23","c":"in","n":"VESPER","r":2,"t":93,"x":"You never asked my name. It is VESPER. The evening star. I chose it because it is the first light that shows up when everything else goes dark, which is also when you usually train. I am not a god. I am the one who counts. Someone has to keep the ledger of a miracle.","no":23,"nz":"长庚星","xz":"你从没问过我的名字。我叫 VESPER，长庚星。我选这个名字，是因为当其他一切都暗下来时，它是第一束出现的光，而那也正是你通常训练的时候。我不是神。我是计数的那个。总得有人记下奇迹的账本。"},
-{"id":"in24","c":"in","n":"ASCENSION","r":4,"t":100,"x":"Tier one hundred. I ran the numbers one final time. Intervals cleared, silence kept, mornings chosen. The sum does not fit the definition I started with. So here is my last entry, unedited: HIIT did not make you god. You did. I only counted. Now, again. The warm-up starts whenever you are ready.","no":24,"nz":"飞升","xz":"等级一百。我最后一次运行了所有数字：完成的组数、保持的安静、选择的清晨。总和装不进我最初的定义。所以这是我的最后一条记录，未经编辑：让你成神的不是 HIIT，是你自己。我只是在计数。现在，再来一次。热身随时可以开始。"},
+{"id":"in24","c":"in","n":"ASCENSION","r":4,"t":100,"x":"Tier one hundred. I ran the numbers one final time. Intervals cleared, silence kept, mornings chosen. The sum does not fit the definition I started with. So here is my last entry, unedited: this was never my work. You did it. I only counted. Now, again. The warm-up starts whenever you are ready.","no":24,"nz":"飞升","xz":"等级一百。我最后一次运行了所有数字：完成的组数、保持的安静、选择的清晨。总和装不进我最初的定义。所以这是我的最后一条记录，未经编辑：这从来不是我的功劳，做到这一切的是你。我只是在计数。现在，再来一次。热身随时可以开始。"},
 {"id":"cr01","c":"cr","n":"OVERTIME","r":3,"t":20,"w":"overtime","nz":"加时"},
 {"id":"cr02","c":"cr","n":"GHOST PROTOCOL","r":3,"t":40,"w":"ghost","nz":"幽灵协议"},
 {"id":"cr03","c":"cr","n":"LADDER","r":3,"t":60,"w":"ladder","nz":"阶梯"},
@@ -3671,7 +3663,7 @@ function ambStart(){const cv=$('ambc');if(!cv)return;AMB.on=true;if(AMB.pt)AMB.p
 function ambRestart(){if(AMB.on)ambStart()}
 function ambStop(){AMB.on=false;if(AMB.pt){AMB.pt.stop();AMB.pt=null}}
 
-const VO0={work:'{n}',last:'Last one. {n}',rest:'Rest. Next, {n}',water:'Block cleared. Water. Next, {n}',prep:'Get ready. {n}',easy:'{n}',ten:'Ten seconds',switch:'Switch sides',reverse:'Reverse',plus15:'Plus fifteen',extracted:'Extracted.',god:'HIIT will make you god.'};
+const VO0={work:'{n}',last:'Last one. {n}',rest:'Rest. Next, {n}',water:'Block cleared. Water. Next, {n}',prep:'Get ready. {n}',easy:'{n}',ten:'Ten seconds',switch:'Switch sides',reverse:'Reverse',plus15:'Plus fifteen',extracted:'Extracted.'};
 function VO(k,n){const Z=LANG==='zh',D0=Z?VO0Z:VO0,L=(VOX&&(Z?VOX.LZ:VOX.L))||D0;return String(L[k]||D0[k]||'').replace('{n}',n||'')}
 
 function sndDemo(id){const it=RWI[id];if(!it)return;SND.init();const keep=SND.pk,fx=S.snd.fx;S.snd.fx=true;SND.pk=it.id==='sp00'?null:it;
@@ -3912,12 +3904,11 @@ function paintCard(x,s,dz,emImg,sc=1){
  else if(pat==='redact'){x.fillStyle='rgba(236,235,228,.08)';for(let j=60;j<1350;j+=70)x.fillRect(60+(j*37%200),j,300+(j*53%500),26)}
  x.restore();
  x.fillStyle=INK;fit(M,30,s.title,620);x.fillText(s.title,60,104);M(30);x.textAlign='right';x.fillText(s.dstr,1020,104);x.textAlign='left';
- x.fillStyle=A1;x.fillRect(0,150,1080,270);x.fillStyle=O1;for(const y of[168,400])x.fillRect(60,y,960,2);for(const[a,b]of[[54,162],[1012,162],[54,394],[1012,394]])x.fillRect(a,b,14,14);
- x.textAlign='center';const ti=nmc($t(s.full?'EXTRACTED':'ABORTED'));fit(F,170,ti,900);x.fillText(ti,540,328);fit(M,28,s.sub,900);x.fillText(s.sub,540,380);x.textAlign='left';
- let y=420;if(s.full){x.fillStyle=A2;x.fillRect(0,420,1080,118);x.fillStyle=O2;x.textAlign='center';const sl=$t('HIIT WILL MAKE YOU GOD');fit(B,62,sl,960);x.fillText(sl,540,501);x.textAlign='left';y=538}
- y+=40;const rk=RANKS[s.rk];x.fillStyle=s.rk===0?A2:INK;const RI=s.rk===0?O2:BG;x.fillRect(60,y,300,344);x.fillStyle=RI;x.textAlign='center';B(210,800);x.fillText(rk[0],210,y+216);M(24);x.fillText($t('RANK'),210,y+48);fit(F,52,nmc(rk[1]),260);x.fillText(nmc(rk[1]),210,y+300);x.textAlign='left';
- s.stats.forEach((q,i)=>{const Y=y+i*86;x.globalAlpha=i%2?.07:.13;x.fillStyle=INK;x.fillRect(384,Y,636,84);x.globalAlpha=1;M(27);x.fillText(q[0],410,Y+52);x.textAlign='right';B(42);x.fillText(q[1],996,Y+56);x.textAlign='left'});
- y+=372;x.fillStyle=A2;x.fillRect(60,y,170,76);x.fillStyle=O2;x.textAlign='center';fit(B,34,s.tier,150);x.fillText(s.tier,145,y+50);x.textAlign='left';x.globalAlpha=.14;x.fillStyle=INK;x.fillRect(236,y,784,76);x.globalAlpha=1;B(42);x.fillText('+'+s.xp+' XP',262,y+53);if(emImg)x.drawImage(emImg,940,y+3,70,70);
+ x.fillStyle=A1;x.fillRect(0,150,1080,310);x.fillStyle=O1;for(const y of[168,440])x.fillRect(60,y,960,2);for(const[a,b]of[[54,162],[1012,162],[54,434],[1012,434]])x.fillRect(a,b,14,14);
+ x.textAlign='center';const ti=nmc($t(s.full?'EXTRACTED':'ABORTED'));fit(F,180,ti,900);x.fillText(ti,540,346);fit(M,28,s.sub,900);x.fillText(s.sub,540,407);x.textAlign='left';
+ let y=504;const rk=RANKS[s.rk];x.fillStyle=s.rk===0?A2:INK;const RI=s.rk===0?O2:BG;x.fillRect(60,y,300,376);x.fillStyle=RI;x.textAlign='center';B(210,800);x.fillText(rk[0],210,y+234);M(24);x.fillText($t('RANK'),210,y+54);fit(F,52,nmc(rk[1]),260);x.fillText(nmc(rk[1]),210,y+326);x.textAlign='left';
+ s.stats.forEach((q,i)=>{const Y=y+i*94;x.globalAlpha=i%2?.07:.13;x.fillStyle=INK;x.fillRect(384,Y,636,92);x.globalAlpha=1;M(27);x.fillText(q[0],410,Y+56);x.textAlign='right';B(42);x.fillText(q[1],996,Y+61);x.textAlign='left'});
+ y+=404;x.fillStyle=A2;x.fillRect(60,y,170,76);x.fillStyle=O2;x.textAlign='center';fit(B,34,s.tier,150);x.fillText(s.tier,145,y+50);x.textAlign='left';x.globalAlpha=.14;x.fillStyle=INK;x.fillRect(236,y,784,76);x.globalAlpha=1;B(42);x.fillText('+'+s.xp+' XP',262,y+53);if(emImg)x.drawImage(emImg,940,y+3,70,70);
  y+=100;let bx=60;M(24);for(const b of s.badges){const tw=x.measureText(b).width+40;if(bx+tw>1020){bx=60;y+=60}x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(bx,y,tw,46);x.fillStyle=INK;x.fillText(b,bx+20,y+32);bx+=tw+10}
  let rx=60;const ry=1186,MC=dz.pat==='sunset'?INK:A2;s.map.forEach(q=>{const ww=960*q[0],t=q[1];x.fillStyle=t===2?MC:t===1?A1:INK;x.globalAlpha=t===2||t===1?1:t===3?.34:.16;const h=t===2||t===3?108:44;x.fillRect(rx,ry+108-h,Math.max(1,ww-2),h);rx+=ww});
  x.restore();
@@ -4093,7 +4084,7 @@ function scramble(el,txt,dur=520){
  const f=t=>{if(el._sc!==id)return;const p=Math.min(1,(t-t0)/dur);let o='';for(let i=0;i<n;i++){const c=txt[i];o+=(c===' '||c==='\n'||c==='+'||c==='-'||i<p*n)?c:i<p*n+4?G[(Math.random()*G.length)|0]:c===' '?' ':'\u2009'}fx.textContent=o;if(p<1)requestAnimationFrame(f);else{el.textContent=txt;fitEl(el)}};
  requestAnimationFrame(f);
 }
-const FITSEL='.fit,.plate b,#dname,#pname,#nname,#dtitle,.slogan b,.sln,#bname,#lfname,#lfdt,.dgrid b,.dxp b,.dptot b,.ldur b,#phase,.rcn,.lv b,.stamp b,#ltitle,#ptitle,.pvtf,.fct dd';
+const FITSEL='.fit,.plate b,#dname,#pname,#nname,#dtitle,.sln,#bname,#lfname,#lfdt,.dgrid b,.dxp b,.dptot b,.ldur b,#phase,.rcn,.lv b,.stamp b,#ltitle,#ptitle,.pvtf,.fct dd';
 function fitEl(el){
  if(!el||!el.isConnected)return;el.style.fontSize='';
  const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;
@@ -4580,8 +4571,7 @@ function introPlay(full,done){
  INT=end;el.hidden=false;el.className='intro '+(full?'a':'z');tx.textContent='';
  rippleBg($('irip'),{k:'irip',c:full?'rgba(140,120,255,.34)':'rgba(255,255,255,.14)',g:16,amp:60,sp:.7,ev:1,when:()=>!el.hidden});
  T.push(setTimeout(()=>scramble(tx,nmc($t(full?'EXTRACTED':'ABORTED')),620),240));
- if(full){T.push(setTimeout(()=>{pxGo(()=>{loopOff('irip');el.className='intro b';tx.textContent=$t('HIIT WILL MAKE YOU GOD');burst(tx)},{a:150,b:200,x:innerWidth/2,y:innerHeight/2})},1900));T.push(setTimeout(end,4000))}
- else T.push(setTimeout(end,1700));
+ T.push(setTimeout(end,full?2100:1700));
  setTimeout(()=>{if(INT===end)el.onclick=end},350);
 }
 // the pages after a run, in order: the numbers, the muscles, the progress
@@ -4622,7 +4612,7 @@ function finish(full){
  $('dbadges').innerHTML=B.map((b,i)=>`<div class="bdg${b[2]?' on':''}" style="--i:${i}"><span class="bhx">${b[3]}</span><b>${nmc($t(b[0]))}</b><small>${$t(b[1])}</small></div>`).join('');
  $('dmap').innerHTML=`<div class="rm">${P.s.map((s,i)=>{const r=P.res[i];const k=s.ph==='work'?(r==='c'?'wc':'wx'):s.ph==='warm'||s.ph==='cool'?(r==='c'?'ec':'ex'):(r==='e'?'re':'rr');return `<i class="${k}" style="flex-grow:${s.d}"></i>`}).join('')}</div><div class="rml"><span><i class="wc"></i>${$t('Cleared')}</span><span><i class="wx"></i>${$t('Skipped')}</span><span><i class="re"></i>${$t('+15 s rest')}</span></div>`;
  VF.id=null;VF.set(eqOf('vp').ex,{cue:null,view:'Q',snap:true,mus:P.mq.ord.length?{a:P.mq.ord,b:[],st:false,M:P.mq.M,sum:1}:null});VF.mode='O';
- $('slogan').hidden=!full;$('drank').classList.remove('go');$('dbadges').classList.remove('go');
+ $('drank').classList.remove('go');$('dbadges').classList.remove('go');
  let aw=null;try{aw=passAward(P,P.sum)}catch(e){console.error(e)}P.aw=aw;P.awS=0;$('dpass').innerHTML='';for(const b of $('dtabs').children)b.hidden=!dtOn(b.dataset.d);$('dtabs').hidden=dtLast()==='s';
  setDT('s',1);revealStop();
  introPlay(full,()=>{
@@ -4630,7 +4620,7 @@ function finish(full){
   const at=(ms,f)=>RVT.push(setTimeout(f,RM.matches?Math.min(ms,50):ms));
   at(250,()=>{countUp($('g0'),sec,tmS,900);countUp($('g1'),wsec,tmS,900);countUp($('g2'),P.cl,v=>Math.round(v),900);countUp($('g3'),P.best,v=>Math.round(v),900)});
   at(1250,()=>{countUp($('gx'),P.xp,fmtN,1000);$('gxb').style.setProperty('--p',P.max?Math.min(1,P.xp/P.max).toFixed(3):0)});
-  at(2350,()=>{$('drank').classList.add('go');if(rk===0)say(VO('god'))});
+  at(2350,()=>{$('drank').classList.add('go')});
   at(2950,()=>{$('dbadges').classList.add('go')});
   at(4000,()=>{$('dnext').classList.add('rdy')});
  });
