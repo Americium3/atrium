@@ -152,11 +152,10 @@ OUTREACH_DIR = Path(r"X:\A-Code\Github\linkedin-networking")
 # count keys. Names, draft text and per-person URLs never leave this process.
 OUTREACH_PARAM_ALLOW = {"n", "target", "done", "total", "ready", "invited"}
 
-# The owner's rule (2026-12-22): nobody who sees the hall, in English or in
-# Chinese, may be able to tell what Autopilot looks after. The hall calls it
-# Syzygy, the id and the folder keep the old name. So no title, group,
-# episode or season leaves this process, and the page's own words for it say
-# nothing of the kind either (tests hold both).
+# The hall calls Autopilot by its name, Anime Autopilot (the owner,
+# 2026-12-26), and says no more than the name does: no title, group, episode
+# or season leaves this process, and the page's own words for it stay neutral
+# in both languages (tests hold both).
 
 log = logging.getLogger("atrium")
 
@@ -176,15 +175,15 @@ log = logging.getLogger("atrium")
 SERVICES = [
     {
         "id": "autopilot",
-        "name": "SYZYGY",
-        "short": "SYZYGY",
+        "name": "ANIME AUTOPILOT",
+        "short": "ANIME AUTOPILOT",
         "wing": "salon",
         "url": AUTOPILOT_URL + "/",
         "addr": "127.0.0.1:8767",
         "sigil": "autopilot",
         "desc_key": "autopilot",
-        # Not its own launcher: the gate prints this, and the folder's name
-        # tells. The concierge starts whatever is not answering.
+        # Not its own launcher: the concierge starts whatever is not
+        # answering, both of its processes included.
         "launch_hint": "schtasks /run /tn AtriumConcierge",
         "bell": True,
         "order": 3,

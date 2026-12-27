@@ -4433,7 +4433,7 @@ function headline(d) {
   var k = d.kind, p = d.params || {};
   switch (k) {
     // Autopilot's say that something came and never what (server.py keeps the
-    // titles): nobody who sees the hall may tell what it looks after.
+    // titles): the hall gives its name and no more.
     case 'anime.premiere':
       return { head: t('k.anime.premiere.head'), detail: t(p.promoted ? 'k.anime.premiere.promoted' : 'k.anime.premiere') };
     case 'anime.completed':
@@ -5185,7 +5185,7 @@ function callOf(svc) {
   var st = statuses[svc.id], s = stats[svc.id] || {};
   if (!st || st.state === 'checking') return { state: 'checking', leaf: t('lampChecking') };
   if (st.state === 'dark') return { state: 'dark', call: t('bellDark'), leaf: t('bellDarkMore') };
-  // Syzygy's is what it has ready and its owner has not been through yet, and
+  // Autopilot's is what it has ready and its owner has not been through yet, and
   // nothing else: no notice of it rings here, and a press takes none off.
   if (svc.id === 'autopilot') {
     if (s.waiting > 0) return { state: 'calling', n: s.waiting, call: t('bell.ready', { n: s.waiting }), leaf: t('bell.ready.leaf', { n: s.waiting }), url: svc.url };

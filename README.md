@@ -10,7 +10,7 @@ Atrium serves `http://127.0.0.1:8769` and currently fronts:
 |---|---|---|
 | Ground Station | Salon (play) | `127.0.0.1:8768` · Paradox workshop mod tracker |
 | Arsenal | Salon (play) | `127.0.0.1:8770` · game utility tool bench |
-| Syzygy | Salon (play) | `127.0.0.1:8767` · the panel in `anime-rss-auto`, id `autopilot` |
+| Anime Autopilot | Salon (play) | `127.0.0.1:8767` · the panel in `anime-rss-auto`, id `autopilot` |
 | Tau Ceti HIIT | Salon (play) | `127.0.0.1:8769/tauceti/` · home interval training, served by Atrium itself |
 | Outreach Desk | Bureau (work) | `127.0.0.1:8802` · LinkedIn outreach console |
 | The Press Room | Bureau (work) | `127.0.0.1:8765` · overnight news digest |
@@ -147,11 +147,11 @@ the hatch all close it.
 
 ### The call bells
 
-Four brass bells hang from the canopy, whichever wing is lit: Syzygy,
-Tau Ceti HIIT, the Press Room and Bourse. A quiet bell is brass and a name. When
+Four brass bells hang from the canopy, whichever wing is lit: Anime
+Autopilot, Tau Ceti HIIT, the Press Room and Bourse. A quiet bell is brass and a name. When
 something is waiting in its service (orders to review, dispatches you haven't
-read, or for Syzygy how many things have a part ready that you have not been
-through) the bell lights, sways, and carries the count on its plate;
+read, or for Anime Autopilot how many things have a part ready that you have
+not been through) the bell lights, sways, and carries the count on its plate;
 when something new arrives it rings once. Rest on a bell and a paper leaf
 drops with the newest thing waiting. Press it and that opens in the service's
 own tab. A service that is down has a dark bell, and pressing it takes you to
@@ -296,7 +296,7 @@ and a DARK lamp there used to send the reader off to launch a second copy.
 
 Adapter notes:
 
-- Syzygy (`autopilot`): polls `/api/notifications` and `/api/progress` (60 s) and `/api/overview` (5 min);
+- Anime Autopilot (`autopilot`): polls `/api/notifications` and `/api/progress` (60 s) and `/api/overview` (5 min);
   episode headlines follow `/api/events` (Autopilot's append-only automation
   ledger) with an `ap_seq` cursor persisted in `state/cursors.json`. A ledger
   entry is written when the episode is hardlinked into the library, so a
@@ -304,9 +304,9 @@ Adapter notes:
   exactly once, and nothing is missed while the hub itself is down. Offline
   fallback reads `events.json` directly. Never POSTs. The panel's unread
   banners belong to the user. No title, group or episode number leaves the
-  hub, and the hall's words for this service do not say what it looks after:
-  the owner wants nobody who sees the hall to be able to tell. For the same
-  reason its dark gate prints the concierge's task and not its own launcher.
+  hub, and past its name the hall's words for this service stay neutral. Its
+  dark gate prints the concierge's task, which starts both of its processes,
+  and not its own launcher.
   The overview poll also carries the watch daemon's pulse, and a stalled
   daemon or an unreachable qBittorrent takes a Ledger line of its own rather
   than only a tooltip on the gate's lamp. Those two lines are timestamped
@@ -482,7 +482,7 @@ belongs to the WMI host and not to whoever ran the script. A tree kill of the
 caller, or the end of a scheduled task, cannot reach it. Start fleet services
 by hand the same way, or run `schtasks /run /tn AtriumConcierge`.
 
-Syzygy (`anime-rss-auto`) is in the list now, twice, because it is two processes. The
+Anime Autopilot (`anime-rss-auto`) is in the list now, twice, because it is two processes. The
 panel on `:8767` is the half a human looks at; the watch daemon behind `:8766`
 is the half that does the work, mirroring new episodes into the Jellyfin
 library and writing the ledger this hub reads. The daemon holds a socket only

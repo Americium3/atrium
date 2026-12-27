@@ -102,6 +102,12 @@ function lay(g) {
   var axis = wr.left + g.axis - nr.left, half = Math.min(axis + nr.left, window.innerWidth - axis - nr.left);
   var gaps = [plan.at(0)].concat(plan.piers, [plan.at(plan.run)]), spots = [];
   var all = nav.querySelectorAll('.bell'), pairs = Math.floor(all.length / 2), odd = all.length % 2;
+  // The outer pair keeps its plates on the screen, the longest name's too and
+  // with the sway it hangs in. Both go by the same measure, so they stay a pair.
+  var wide = [].reduce.call(all, function (w, b) {
+    var plate = b.querySelector('.bl-plate');
+    return Math.max(w, plate ? plate.offsetWidth / (parseFloat(b.style.getPropertyValue('--k')) || 1) : 0);
+  }, ROOM * u);
   [].forEach.call(all, function (b, i) {
     var out = i - (all.length - 1) / 2, way = Math.sign(out);
     if (!way) { spots.push({ el: b, way: 0, k: 1, x: 0 }); return; }
@@ -109,7 +115,7 @@ function lay(g) {
     if (pairs === 1) at = gaps[Math.round(last / 2)];
     else if (pairs <= gaps.length) at = gaps[Math.round(j * last / (pairs - 1))];
     else at = plan.at(plan.run * j / (pairs - 1));
-    spots.push({ el: b, way: way, k: at.k, x: Math.min(at.x, half - (ROOM / 2 + 4) * u * at.k) });
+    spots.push({ el: b, way: way, k: at.k, x: Math.min(at.x, half - (wide / 2 + 10 * u) * at.k) });
   });
   if (!spots.length) return;
   var kMax = Math.max.apply(null, spots.map(function (s) { return s.k; }));
