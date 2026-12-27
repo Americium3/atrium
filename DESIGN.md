@@ -883,7 +883,12 @@ else.
   see "The apse"). If that line is wider than the stage, it writes
   `--fit` (0..1) on `#stage`, and the arches, the niche and the plinth rule
   all size from `--gate-fit = --gate-w × --fit`. Widths are measured at fit 1
-  so the solve never chases its own output. The line is always the longer
+  so the solve never chases its own output, and at the clock's distance: the
+  arch it reads back is already drawn larger for standing nearer (its bay's
+  `--slot-k`), so that is divided out with `--fit`. The hall at a size is the
+  same hall however the reader came to it, by a load or by any number of
+  resizes (LY-23: it was not, and at 3440 the first resize after a load shut
+  both cases out of the hall). The line is always the longer
   wing's, lit or not, so both wings share one fit and one set of bays: a
   throw never resizes an arch or the clock, and a wing of three stands in
   the inner bays of a wing of five. Checked at twelve sizes from
@@ -1028,11 +1033,13 @@ the head and the tape keep their size while the dials and the sky plate take
 what is left. On a short aisle that was nothing: captions over dials of 0px,
 a sky plate with no height, and the Almanac's tape running out under its
 station plate. `fitCases()` measures the pair as laid out, and when a dial
-would be drawn under 80px or the sky plate under 90px, both cases fold away
-(`data-fold="away"`) and the aisle walls take their bays. They fold as a pair,
+would be drawn under 80px or the sky plate under 90px, the pair's own
+lettering comes down a step at a time, never under the FINE size, and gives
+its height to the instruments. Only where that is not enough do both cases
+fold away (`data-fold="away"`) and the aisle walls take their bays. They fold as a pair,
 because one case hanging in a symmetric hall reads as the other having fallen
-off. At 3440 wide they hang from about 1200px of height at FINE and STANDARD,
-and from about 1300 at SIGNBOARD. The same pass hands each dial its drawn
+off. At 3440 wide they hang from about 1200px of height at every engraving
+size. The same pass hands each dial its drawn
 size, and the scale's figures and unit are cut from it at 7.4px x `--ui`,
 never under 10px: a larger engraving size only ever makes them larger. The
 traffic dial is engraved in MB/s (0 to 125, a saturated gigabit line), the
