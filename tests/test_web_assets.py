@@ -857,7 +857,7 @@ def test_the_salons_arches_stand_in_the_owners_order():
     assert json.loads(out) == [True] * len(served), out
 
 
-def test_syzygys_bell_says_one_number_and_nothing_else():
+def test_autopilots_bell_says_one_number_and_nothing_else():
     """The owner, 2026-12-22: "it only shows how many" have something not yet
     watched. Its notices do not ring it, a press takes nothing off it, and a
     number that is not known yet is not a nought it could rise from."""
@@ -882,10 +882,10 @@ def test_syzygys_bell_says_one_number_and_nothing_else():
     assert "var known = !m.unsure &&" in app
 
 
-def test_the_halls_words_do_not_give_autopilot_away():
-    """Nobody who sees the hall, in English, Chinese or Japanese, may be able
-    to tell what Autopilot looks after (the owner, 2026-12-22): not from its
-    description, its figures, its notices, or the launcher on a dark gate."""
+def test_the_hall_says_no_more_of_autopilot_than_its_name():
+    """The arch and the bell carry its name, Anime Autopilot (the owner,
+    2026-12-26). Its description, its figures, its notices and the launcher
+    on a dark gate stay neutral in both languages."""
     import server
     app = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
     keys = r"desc\.autopilot|bell\.ready(?:\.leaf)?|stat\.airing|stat\.watching|note\.qb_down|note\.daemon_stale|k\.(?:anime|autopilot)\.[\w.]+"
@@ -895,12 +895,12 @@ def test_the_halls_words_do_not_give_autopilot_away():
     for kind in kinds:
         assert sum(k == f"k.{kind}.head" for k, _ in said) == 2, f"{kind} is not worded in both languages"
     svc = next(s for s in server.SERVICES if s["id"] == "autopilot")
-    assert svc["name"] == svc["short"] == "SYZYGY"
+    assert svc["name"] == svc["short"] == "ANIME AUTOPILOT"
     said += [(f, svc[f]) for f in ("addr", "launch_hint")]
     tells = re.compile(r"anim|manga|otaku|episode|season|cour|airing|premier|watch|show|series|torrent|rss"
                        r"|番|动画|動画|アニメ|漫|话|話|集|季|剧|播|放送|追|字幕|看", re.I)
     for key, text in said:
-        assert not tells.search(text), f"{key} gives it away: {text}"
+        assert not tells.search(text), f"{key} says more than the name: {text}"
 
 
 def test_every_day_card_takes_its_marks_ink():

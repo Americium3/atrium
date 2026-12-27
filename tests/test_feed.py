@@ -338,7 +338,7 @@ def test_ap_events_ids_and_ts_units():
 
 
 def test_autopilot_says_that_something_came_and_never_what():
-    """The owner's rule: nobody who sees the hall may tell what Autopilot
+    """The hall gives its name and says no more of what Autopilot
     looks after. No title, group, episode or season reaches the page."""
     now = server.now_ms()
     stamp = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")

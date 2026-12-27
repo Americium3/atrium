@@ -9,7 +9,7 @@ finding is folded in below. This document is the implementation contract.
 Atrium is a grand Art-Deco entrance hall. Every destination web UI is a
 Gate: a tall arched portal opening off the hall. Two wings:
 
-- Salon (play): Ground Station, Arsenal, Syzygy, Tau Ceti HIIT
+- Salon (play): Ground Station, Arsenal, Anime Autopilot, Tau Ceti HIIT
 - Bureau (work): Outreach Desk, The Press Room, Bourse
 
 A brass mode lever re-lights the hall toward one wing. A gilded dispatch
@@ -1396,7 +1396,7 @@ sleeve, the globe's foot, the gun's wheel and trail, the perch. Every
 crown is the same round cabochon in its own stone. No two marks share a
 motif.
 
-- Syzygy: the shelf. Five bindings stand on a mahogany
+- Anime Autopilot: the shelf. Five bindings stand on a mahogany
   plank, each modelled whole: boards overhanging the leaves by their
   squares, a back rounded between the joints, raised bands lying across
   the round, and a head where the leaves sit below the boards, capped by
@@ -1716,18 +1716,18 @@ where, and take me there. The arches show one wing at a time and the Ledger
 keeps what is past; neither says it.
 
 - A bell to each service that is given one (`bell` in `server.py`), in either
-  wing, whichever is lit (R11). The owner keeps four (2026-12-22): Syzygy,
-  Tau Ceti HIIT, the Press Room and Bourse. The Salon's are gilt and the Bureau's
+  wing, whichever is lit (R11). The owner keeps four (2026-12-22): Anime
+  Autopilot, Tau Ceti HIIT, the Press Room and Bourse. The Salon's are gilt and the Bureau's
   nickel, each with its service's fanlight glass as an enamel band.
 - What rings one is work standing in the service, by its own count (Bourse's
   orders to review), or with none, its unread dispatches. A count that asks
   nothing of anyone (shows airing) rings no bell. `callOf()` in `app.js` is
   the one place this is decided.
-- Syzygy's work is what it has ready and its owner has not been through: how
+- Anime Autopilot's work is what it has ready and its owner has not been through: how
   many of the things it follows have at least one part waiting, each counted
   once (`waiting` in `/api/stats`, from the panel's `/api/progress`). The
   owner, 2026-12-22, over a bell that counted unread notices and lost one at
-  every press: it only shows that number, "Only." So no notice of Syzygy's
+  every press: it only shows that number, "Only." So no notice of its own
   rings or counts here (they are in the Ledger), a press takes nothing off,
   and at nothing it is quiet. The plate says READY and not what is.
 - Tau Ceti's work is today's session. Its bell calls from midnight until one
@@ -1930,7 +1930,7 @@ item, replaced in place) · `outreach:invites:<local-date>` (mutable).
 
 ### Adapters
 
-Syzygy (id `autopilot`, repo `anime-rss-auto`, called Autopilot below;
+Anime Autopilot (id `autopilot`, repo `anime-rss-auto`, called Autopilot below;
 `127.0.0.1:8767`, GET-only, server-side, no CORS.
 *Never POST*: `/api/notifications/read` would eat the user's panel banners):
 
@@ -1976,12 +1976,12 @@ Syzygy (id `autopilot`, repo `anime-rss-auto`, called Autopilot below;
   the ledger means "hardlinked into the library" rather than "queued", it
   survives the dedupe pass deleting the torrent, and it is durable across a
   hub restart.
-- What it looks after is not to be told from the hall, by a reader of
-  English, Chinese or Japanese (the owner, 2026-12-22). The dispatches carry
-  no title, group, episode or season, the page's strings for it are neutral,
-  and the hint is `schtasks /run /tn AtriumConcierge`, since the launcher's
-  path names the folder. `test_the_halls_words_do_not_give_autopilot_away`
-  holds the strings.
+- The hall gives its name, Anime Autopilot (the owner, 2026-12-26), and says
+  no more than the name does. The dispatches carry no title, group, episode
+  or season, the page's strings for it are neutral in both languages, and the
+  hint is `schtasks /run /tn AtriumConcierge`, which starts both of its
+  processes. `test_the_hall_says_no_more_of_autopilot_than_its_name` holds
+  the name and the strings.
 - Link `http://127.0.0.1:8767/`.
 
 Ground Station (`127.0.0.1:8768`, header `X-PMH: 1` on *every* call

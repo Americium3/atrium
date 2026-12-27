@@ -86,7 +86,7 @@ RASTER_JS = ROOT / 'icons' / 'raster.js'
 # --------------------------------------------------------------------------
 HUE = {
     'autopilot': {
-        'name': 'Syzygy', 'short': 'Syzygy',
+        'name': 'Anime Autopilot', 'short': 'Autopilot',
         'deep': '#24060d', 'field': '#621925', 'lit': '#983446', 'pop': '#fff4d2',
         'velvet': {'name': 'mulberry', 'onyx': '#92304c', 'ivory': '#9c4660'},
         'ink': 'oxblood',
@@ -1477,7 +1477,7 @@ def subject_groundstation(m, h, small=False):
 
 
 # --------------------------------------------------------------------------
-# Syzygy (id autopilot): the shelf, bound volumes standing on a plank
+# Anime Autopilot: the shelf, bound volumes standing on a plank
 # --------------------------------------------------------------------------
 # The shelf is modelled, not drawn: each volume is a real binding (two boards
 # that overhang the page block by their squares, a back rounded in a shallow
