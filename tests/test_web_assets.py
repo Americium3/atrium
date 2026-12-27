@@ -960,6 +960,46 @@ console.log(JSON.stringify(out));""" % json.dumps([[w, d] for w, d, _ in cases])
     assert out == want, [f"{w}px at {d}x shows {o}" for (w, d, _), o, x in zip(cases, out, want) if o != x]
 
 
+def test_the_row_measures_the_same_however_often_it_is_solved():
+    """layoutStage reads the arch back from the page, where the first solve
+    has already drawn it larger for standing nearer than the clock
+    (--slot-k), and smaller where the row had to shrink (--fit). Both come
+    off again. With the first left on, every solve after the load's laid the
+    row 1.18 times as wide a module as the load had, and at 3440 a resize of
+    one pixel shut both cases out of the hall until the next reload."""
+    app = (STATIC / "js" / "app.js").read_text(encoding="utf-8").replace("\r\n", "\n")
+    node = shutil.which("node")
+    if not node:
+        print("  (node is not on the PATH; the row's measuring not run)")
+        return
+    lines = re.search(r"  var fitNow = parseFloat\(stage.*?\n(?=  /\* The row stands along)", app, flags=re.S).group(0)
+    script = """
+var W = 341, C = 602.5;
+function box(w, own) { return { offsetWidth: Math.round(w), w: w, style: { getPropertyValue: function (k) { return own[k] || ''; } } }; }
+global.getComputedStyle = function (n) { return { width: n.w + 'px' }; };
+var out = [['', ''], ['', '1.1778'], ['0.9200', '1.1778'], ['0.9200', '1.0605']].map(function (c) {
+  var fit = +c[0] || 1, k = +c[1] || 1, m = null;
+  var stage = box(0, { '--fit': c[0] }), first = box(W * fit * k, { '--slot-k': c[1] }), clock = box(C * fit, {});
+  %s
+  return [+g0.toFixed(3), +c0.toFixed(3)];
+});
+console.log(JSON.stringify(out));""" % lines
+    out = json.loads(_run_node(node, script))
+    assert out == [[341, 602.5]] * 4, out
+
+
+def test_the_cases_letter_down_before_they_fold():
+    """On a short wall the pair's lettering comes down first, never under the
+    FINE size, and only then do the cases leave the hall."""
+    app = (STATIC / "js" / "app.js").read_text(encoding="utf-8").replace("\r\n", "\n")
+    css = (STATIC / "css" / "atrium.css").read_text(encoding="utf-8")
+    fine = re.search(r':root\[data-ui="s"\] \{ --ui-user: ([\d.]+); \}', css)
+    least = re.search(r"var CASE_UI_MIN = ([\d.]+);", app)
+    assert fine and least and float(fine.group(1)) == float(least.group(1)), "the cases' least size is no longer FINE"
+    fit = re.search(r"function fitCasesAtRest\(\) \{.*?\n\}", app, flags=re.S).group(0)
+    assert 0 < fit.index("letterCases(boards, k)") < fit.index("b.dataset.fold = 'away'"), "the cases fold before they letter down"
+
+
 def test_the_die_carries_no_bead_ring():
     """A ring of beads a unit across round the enamel is under a pixel at
     every gate size and shimmers on the gate's parallax; the die has a plain

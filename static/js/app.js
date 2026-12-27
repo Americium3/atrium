@@ -1831,9 +1831,16 @@ function layoutStage(initial) {
      is read unrounded: offsetWidth is a whole pixel, and at 2800 and wider
      its rounding moved the row by a fraction of a pixel on the first throw
      after a load, enough to rebuild the wall and every floor streak
-     mid-throw (MO-10). */
+     mid-throw (MO-10).
+     An arch is also drawn larger for standing nearer than the clock (its
+     bay's --slot-k), and that comes off too. It has none before the first
+     solve, so the load measured the arch and every solve after it measured
+     an arch 1.18 times that: at 3440 any resize, a pixel's or none, laid the
+     row 272px wider than the load had, found no room for the cases beside it
+     and shut both aisles until the next reload (LY-23). */
   var fitNow = parseFloat(stage.style.getPropertyValue('--fit')) || 1;
-  var g0 = m ? m.g0 : (first ? parseFloat(getComputedStyle(first).width) || first.offsetWidth : 260) / fitNow;
+  var kNow = (first && parseFloat(first.style.getPropertyValue('--slot-k'))) || 1;
+  var g0 = m ? m.g0 : (first ? parseFloat(getComputedStyle(first).width) || first.offsetWidth : 260) / (fitNow * kNow);
   var c0 = m ? m.c0 : clock ? (parseFloat(getComputedStyle(clock).width) || clock.offsetWidth) / fitNow : 0;
   /* The row stands along the apse's two canted walls (apse.js), and what has
      to fit the screen is that plan as the eye sees it. */
@@ -2575,7 +2582,10 @@ function budgetHall() {
     var g = solved ? solved.g0 : Infinity;
     if (parseFloat(cap) < g + 0.5 || parseFloat(was) < g + 0.5) layoutStage(true);
   }
-  var room = Math.floor(H - top - (stage.offsetHeight - hrWas + headroom) - foot);
+  // Read after the headroom and the cap are written, so this is the stage as
+  // it now stands. The headroom's change used to be added to it again, and a
+  // tall screen's first solve left the floor short by that much.
+  var room = Math.floor(H - top - stage.offsetHeight - foot);
   var fit = Math.max(need, room) + 'px';
   if (con.style.getPropertyValue('--floor-fit') !== fit) con.style.setProperty('--floor-fit', fit);
   // The floor has its need inside the screen, so the hall is the screen.
@@ -3323,7 +3333,7 @@ function skyRoom(host) {
    which on a short case drew RISE at 5px and made SIGNBOARD (whose taller
    head and tape shrink the plate) print it smaller than FINE. */
 function skyLetterPx() {
-  var ui = uiScale();
+  var ui = uiScale() * caseScale;   // the case's own lettering (fitCases)
   // 10.1: a tenth over the floor, so a register that settles a fraction of a
   // pixel shorter after the plate is cut does not land the lettering under it.
   return { lab: Math.max(10.1, 7 * ui), time: Math.max(10.1, 8.5 * ui) };
@@ -3872,7 +3882,11 @@ function startAlmanac() {
    Almanac's tape running out under the station plate. So the pair is
    measured as laid out, and when a dial would be drawn smaller than its
    figures can be read at, or the sky plate lower than its crossings can be
-   lettered in, both cases fold away and the aisle walls take their bays.
+   lettered in, the cases' own lettering comes down first, a step at a time
+   and never under the FINE size, and hands its height to the instruments.
+   Only where that is not enough do both cases fold away and the aisle walls
+   take their bays. At SIGNBOARD on a 3440 screen that was one strip of the
+   browser's own furniture: 1260px hung the pair and 1232 lost it (LY-23).
    They go as a pair: one case left hanging in a symmetric hall reads as the
    other one having fallen off.
 
@@ -3882,8 +3896,21 @@ function startAlmanac() {
    then change shape by itself on the next sky tick. */
 var DIAL_MIN_PX = 80;   // the figures are 13 units at most: 10px needs 77px
 var SKY_MIN_PX = 90;    // RISE and 07:09 at 10px beside a readable ellipse
+var CASE_UI_MIN = 0.9;  // the FINE engraving size (--ui-user, atrium.css)
+var CASE_STEP = 0.05;
+var caseScale = 1;      // the cases' lettering over the hall's
 var casesHung = null;   // null: below 2800px, where there is no aisle
 var casesRO = null;     // set below; renderWorks() adds the dials to it
+
+/* The pair's lettering, at a share of the hall's own size. */
+function letterCases(boards, k) {
+  if (k === caseScale) return;
+  caseScale = k;
+  var ui = k < 1 ? (uiScale() * k).toFixed(4) : '';
+  boards.forEach(function (b) {
+    if (ui) b.style.setProperty('--ui', ui); else b.style.removeProperty('--ui');
+  });
+}
 
 function fitCases() { return window.atRest(fitCasesAtRest); }
 function fitCasesAtRest() {
@@ -3895,11 +3922,19 @@ function fitCasesAtRest() {
   boards.forEach(function (b) { delete b.dataset.fold; });
   var open = getComputedStyle(boards[0]).display !== 'none';
   var hung = null, dpu = 1;
+  letterCases(boards, 1);
   if (open) {
-    var d = $('.wk-dial', dials), r = d ? d.getBoundingClientRect() : null;
-    var dialPx = r ? Math.min(r.width, r.height) : 0;
-    dpu = dialPx / 100;
-    hung = dialPx >= DIAL_MIN_PX && skyRoom(host).h >= SKY_MIN_PX;
+    var least = Math.min(1, CASE_UI_MIN / (parseFloat(getComputedStyle(root).getPropertyValue('--ui-user')) || 1));
+    var d = $('.wk-dial', dials);
+    for (var k = 1; ; k = Math.max(least, k - CASE_STEP)) {
+      if (k < 1) letterCases(boards, k);
+      var r = d ? d.getBoundingClientRect() : null;
+      var dialPx = r ? Math.min(r.width, r.height) : 0;
+      dpu = dialPx / 100;
+      hung = dialPx >= DIAL_MIN_PX && skyRoom(host).h >= SKY_MIN_PX;
+      if (hung || k <= least) break;
+    }
+    if (!hung) letterCases(boards, 1);
   }
   if (hung === false) boards.forEach(function (b) { b.dataset.fold = 'away'; });
   if (hung) {
