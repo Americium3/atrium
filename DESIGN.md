@@ -256,12 +256,13 @@ band of running news is gone, with call bells where it was.
 2. Things move as they are made. Brass and iron ring and settle, velvet
    swings late and heavy, wax ripples, light has no mass. One spring solver
    (`Motion.spring`) serves them all, with a stiffness and a damping each.
-3. Air and light are one canvas. `light.js` draws the lamps' breath, the dust
-   in it, the follow spot, the ripples in the wax and the wave a throw sends
+3. Air and light are one canvas. `light-draw.js` draws the lamps' breath, the
+   dust in it, the follow spot, the ripples in the wax and the wave a throw sends
    through the room in one WebGL pass. It stands over the wall and the floor
    and under every arch, case and clock, so it never crosses lettering (law 6
    of v6 stands). It writes light premultiplied with no alpha, which adds to
-   the room without a blend mode.
+   the room without a blend mode. `light.js` is its half on the page: it tells
+   the drawing, which runs in a worker, where the room stands and what happens.
 4. By night light is added. By day nothing is lit: the sun's own patches
    drift over the wall and floor and motes turn in them.
 5. DOM moves by transform and opacity only, through the compositor (WAAPI) or
@@ -273,7 +274,7 @@ band of running news is gone, with call bells where it was.
    suppressed), stops in a hidden tab, stops behind the Ledger's scrim and
    Preferences, and is absent under reduced motion. A machine that cannot
    hold the frame loses the dust, then the canvas's resolution, then the
-   canvas (`Motion.tier`); it never loses a function.
+   canvas (`weigh` in `light-draw.js`); it never loses a function.
 7. Sound is made on the spot, by things that touch. There are no sound files.
    `foley.js` works out each one from what happens in the drawing: how long a
    contact lasts, what it strikes and in how many ways that rings, how cloth
@@ -328,6 +329,34 @@ band of running news is gone, with call bells where it was.
       `visibility: hidden`: a clear one still blurred the hall behind it.
     - A job in `Motion.job` that can wait returns the ms it can wait, and the
       loop sleeps.
+13. What the hand does is answered in the frame it is done in, and the page's
+    own thread is kept free to do it. In January 2027 the owner said the hall
+    still did not follow the hand, and stuttered a little. What was found:
+    - A thing that follows the hand is behind it by a few hundredths of a
+      second at most. The follow spot hung on a soft spring, 155 ms behind; it
+      is 12 ms behind now (`HAND_MS`), and the lever's blades about 30. What a
+      hand only sets moving (cloth, rope, a bell) may be as late as it likes.
+    - An answer leaves fast and settles late. A curve that starts slowly reads
+      as a press not taken, so what a pointer or a key sets off eases out. A
+      press on an arch waits 180 ms for its tab, not 420.
+    - Nothing draws on the page's thread in every frame. A change to one
+      element has the browser gather the whole picture again, fifteen thousand
+      parts, so a light drawn on the page cost the hall all of itself thirty
+      times a second. The canvas is handed to a worker.
+    - A swing is worked out ahead and played by the compositor (`Motion.Sway`),
+      never written in frame by frame. Springs written in by hand are for what
+      is held: the lever's blades, a card under the pointer in the Ledger.
+    - Nothing inherited is changed on the hall. `inert` is an inherited style:
+      it had every part of the hall worked out again, a tenth of a second, each
+      time the Ledger or Preferences opened or shut. They hide the hall from a
+      screen reader with `aria-hidden` and hand back any focus that strays into
+      it (`putBehind` in `app.js`).
+    - The hall has a process of its own. Every port of 127.0.0.1 is one site to
+      a browser, so a service opened from an arch ran on the hall's own thread,
+      and a service at work for half a second held the hall still for it. The
+      page is served with `Origin-Agent-Cluster: ?1`; the tabs are still found
+      again by name. Tau Ceti HIIT is served by the hall itself and shares its
+      process.
 
 ### The foley room
 
@@ -1335,7 +1364,7 @@ the lamp and takes the address line's place while it stands.
   bulbs on the core. By day a cream bed and an oxblood core. Under forced
   colours a Highlight core on a Canvas bed.
 - OPEN gate click: the tabs fly, the screen floods and the lips flash
-  champagne inside 240 ms, then `window.open(url, 'atrium-<serviceId>')`, a
+  champagne, and 180 ms in `window.open(url, 'atrium-<serviceId>')`, a
   named window so each service reuses one tab. A modifier or middle click is
   left to the browser.
 - DARK gate: fanlight and coves off, tabs closed, and the velvet in
@@ -1695,8 +1724,8 @@ as on a gate.
   already shown does not play its arrival again after dropping out of one
   poll (a hub restarting).
 - Out of reach behind it: while the drawer is open the hall and the desk
-  behind its scrim are inert, as behind Preferences, so a screen reader's
-  cursor stays in the drawer that Tab already keeps it in. The key plate
+  behind its scrim are hidden from the accessibility tree, as behind
+  Preferences, and hand back any focus, so a screen reader's cursor stays in the drawer that Tab already keeps it in. The key plate
   stays in reach over it. A line count that changes meanwhile is said once
   the hall is back.
 - The main runs the drawer's working height whatever the feed holds and ends
@@ -1846,8 +1875,8 @@ engraving size grows or shrinks the panel from the size it had. The radios:
 
 All persisted in localStorage, and carried to other open hall tabs by a
 `storage` listener that applies without writing back. No theme or language
-controls anywhere else. The dialog is `aria-modal` and makes everything
-behind it `inert` while open.
+controls anywhere else. The dialog is `aria-modal`, and everything
+behind it is out of reach while it is open (`putBehind`, law 13).
 
 ## i18n
 

@@ -931,6 +931,19 @@ def test_only_links_and_scripts_are_stamped():
     assert not [r for r in refs if "/assets/tex/" in r], refs
 
 
+def test_the_hall_asks_for_a_process_of_its_own():
+    """Every port of 127.0.0.1 is one site to a browser, so a service opened
+    from an arch ran on the hall's own thread and held it still whenever it
+    was busy. The answer "not modified" says so too: it is what a returning
+    reader gets."""
+    from types import SimpleNamespace
+    page = Path(server.__file__).resolve().parent / "static" / "index.html"
+    first = server._serve_page(page, SimpleNamespace(headers={}))
+    again = server._serve_page(page, SimpleNamespace(headers={"if-none-match": first.headers["etag"]}))
+    assert again.status_code == 304
+    assert [r.headers["origin-agent-cluster"] for r in (first, again)] == ["?1", "?1"]
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):

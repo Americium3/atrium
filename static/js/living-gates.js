@@ -5,10 +5,11 @@
    hangs from its top corners and swings late, a hand going across it brushes
    it, and an opening, a throw and a lamp coming back are each played once.
 
-   What is written here is what nothing else owns: the `translate` and
+   What is swung here is what nothing else owns: the `translate` and
    `rotate` of the curtain's parts, which compose with the transforms the
-   hall already poses them by. The slow breath of the cloth is CSS
-   (living-gates.css), so it costs the page nothing at rest. */
+   hall already poses them by. Both are worked out ahead and played by the
+   compositor (Motion.Sway), and the slow breath of the cloth is CSS
+   (living-gates.css), so neither costs the page a frame. */
 (function () {
 'use strict';
 var M = window.Motion, Spring = M.Spring;
@@ -17,7 +18,6 @@ var wrap = document.getElementById('gates');
 if (!wrap) return;
 
 var houses = [], px = null;
-var run = M.job(step);
 
 function night() { return root.dataset.theme === 'onyx'; }
 function lamplit(h) { return night() && h.el.dataset.state === 'open'; }
@@ -33,15 +33,14 @@ function House(el) {
   this.right = q('.g-tab-r');
   this.valance = q('.g-valance');
   this.on = el.classList.contains('active');
-  this.busy = false;
   this.open = false;
-  this.slack = 0;                    // how far past its rest the cloth may fly
-  this.said = {};                    // the last thing written to each part
   // The cloth is heavy and late, and no two tabs hang alike.
   this.tl = new Spring(30, 3.7);
   this.tr = new Spring(25, 3.3);
   this.drag = new Spring(17, 2.9);
   this.drop = new Spring(60, 5.6);
+  this.air = { slack: 0, to: 0 };    // how far past its rest the cloth may fly
+  this.cloth = this.vacant ? null : this.hang();
 }
 
 function collect() {
@@ -63,6 +62,7 @@ function collect() {
     opening = opening || h.open;
     next.push(h);
   }
+  houses.forEach(function (h) { if (next.indexOf(h) < 0 && h.cloth) h.cloth.drop(); });
   houses = next;
   // A registry change wipes the row, and an arch that was opening with it.
   if (!opening) wrap.classList.remove('gl-dim');
@@ -80,65 +80,60 @@ function of(el) {
 }
 function each(fn) { houses.forEach(function (h) { if (h.on) fn(h); }); }
 
-/* ---- the frame ---------------------------------------------------------- */
-function step(dt) {
-  var any = false;
-  for (var i = 0; i < houses.length; i++) {
-    if (!houses[i].busy) continue;
-    move(houses[i], dt);
-    any = any || houses[i].busy;
-  }
-  return any;
-}
-function wake(h) { h.busy = true; run(); }
-
+/* ---- the swing ---------------------------------------------------------- */
 /* The tabs overlap by a few hundredths of the house, so at rest a swing
    stays under a degree, however hard it is pushed. Tied back by day there
    is no meeting line to open, and while the house is open it may fly. */
 function reach(h) {
   var free = !night() && h.el.dataset.state === 'open' ? 1.8 : 0.95;
-  return free + h.slack * 5;
+  return free + h.air.slack * 5;
 }
 function soft(x, most) { return most * Math.tanh(x / most); }
 
-function move(h, dt) {
-  h.slack += ((h.open ? 1 : 0) - h.slack) * (1 - Math.exp(-dt / (h.open ? 40 : 300)));
-  h.drop.step(dt);
-  h.tl.step(dt);
-  h.tr.step(dt);
-  // The valance is hung from the same rail and follows what the tabs did.
-  h.drag.to = -(soft(h.tl.x, 1) + soft(h.tr.x, 1));
-  h.drag.step(dt);
-  if (h.drop.still(0.04) && h.tl.still(0.008) && h.tr.still(0.008) && h.drag.still(0.02) &&
-      Math.abs((h.open ? 1 : 0) - h.slack) < 0.01) {
-    [h.drop, h.tl, h.tr, h.drag].forEach(function (s) { s.rest(); });
-    h.busy = false;
-  }
-  draw(h);
-}
-
-/* Everything is written in steps too small to see (a fiftieth of a degree, a
-   tenth of a px), so a curtain that is all but at rest writes nothing. */
-function draw(h) {
-  if (h.vacant) return;
-  var s = h.said, u = h.u, most = reach(h);
-  var v = (h.drag.x * 1.3 * u).toFixed(1) + 'px ' + (h.drop.x * u).toFixed(1) + 'px';
-  if (v !== s.valance) h.valance.style.translate = s.valance = v;
-  v = fine(soft(h.tl.x, most)) + 'deg';
-  if (v !== s.left) h.left.style.rotate = s.left = v;
-  v = fine(soft(h.tr.x, most)) + 'deg';
-  if (v !== s.right) h.right.style.rotate = s.right = v;
-}
-function fine(d) { return (Math.round(d * 50) / 50).toFixed(2); }
+House.prototype.hang = function () {
+  var h = this, tl = h.tl, tr = h.tr, drag = h.drag, drop = h.drop, air = h.air;
+  return new M.Sway({
+    parts: [[h.left, 'rotate'], [h.right, 'rotate'], [h.valance, 'translate']],
+    state: [tl, tr, drag, drop, air],
+    step: function (dt) {
+      air.slack += (air.to - air.slack) * (1 - Math.exp(-dt / (air.to ? 40 : 300)));
+      drop.step(dt);
+      tl.step(dt);
+      tr.step(dt);
+      // The valance is hung from the same rail and follows what the tabs did.
+      drag.to = -(soft(tl.x, 1) + soft(tr.x, 1));
+      drag.step(dt);
+    },
+    still: function () {
+      return drop.still(0.04) && tl.still(0.008) && tr.still(0.008) && drag.still(0.02) &&
+        Math.abs(air.to - air.slack) < 0.01;
+    },
+    rest: function () {
+      drag.to = 0;
+      [drop, tl, tr, drag].forEach(function (s) { s.rest(); });
+      air.slack = air.to;
+    },
+    pose: function () {
+      var most = reach(h);
+      return [fine(soft(tl.x, most)) + 'deg', fine(soft(tr.x, most)) + 'deg',
+        (drag.x * 1.3 * h.u).toFixed(1) + 'px ' + (drop.x * h.u).toFixed(1) + 'px'];
+    }
+  });
+};
+function fine(d) { return d.toFixed(3); }
 
 /* A push on the cloth. sway carries both hems to the right, part spreads
-   them, and fall drops the valance: degrees and px a second. */
-function push(h, sway, part, fall) {
-  if (h.vacant || !M.full()) return;
-  h.tl.v += part - sway;
-  h.tr.v += -part - sway * 1.15;
-  h.drop.v += fall || 0;
-  wake(h);
+   them, and fall drops the valance: degrees and px a second. `open` is said
+   by the two beats that change it: thrown open, the cloth may fly. */
+function push(h, sway, part, fall, open) {
+  if (!h.cloth) return;
+  h.cloth.push(function () {
+    if (open) h.air.slack = h.air.to = 1;
+    else if (open === false) h.air.to = 0;
+    h.tl.v += part - sway;
+    h.tr.v += -part - sway * 1.15;
+    h.drop.v += fall || 0;
+  });
 }
 function later(h, ms, fn) {
   setTimeout(function () { if (h.on && M.awake()) fn(h); }, Math.max(0, ms));
@@ -263,16 +258,15 @@ var beats = {
   press: function (h) { push(h, 0, 0, -16); },
   open: function (h) {
     h.open = true;
-    h.slack = 1;
     wrap.classList.add('gl-dim');
     fire(h);
     // The rail whips the tabs apart and their hems are left behind.
-    push(h, 0, -62, -26);
+    push(h, 0, -62, -26, true);
   },
   close: function (h) {
     h.open = false;
     if (!houses.some(function (o) { return o.open; })) wrap.classList.remove('gl-dim');
-    push(h, 0, 34, 12);
+    push(h, 0, 34, 12, false);
     // They meet, and the weight carries on through the meeting line.
     later(h, 640, function () { push(h, 1.6, -3.2, 14); });
   },
@@ -346,12 +340,7 @@ window.whenLive(function () {
     if (M.full()) return;
     // Everything back to the pose the stylesheet gives it.
     wrap.classList.remove('gl-dim');
-    houses.forEach(function (h) {
-      [h.drop, h.tl, h.tr, h.drag].forEach(function (s) { s.to = 0; s.rest(); });
-      h.open = h.busy = false;
-      h.slack = 0;
-      draw(h);
-    });
+    houses.forEach(function (h) { h.open = false; h.air.slack = h.air.to = 0; });
   });
 });
 })();

@@ -474,7 +474,7 @@ function check() {
   can = Motion.full() && wide.matches && !!b && b.dataset.fold !== 'away' &&
         concourse.dataset.aisles !== 'shut';
   var was = on;
-  on = can && Motion.awake() && !b.closest('[inert]');
+  on = can && Motion.awake() && !b.closest('[data-behind]');
   if (!can) {
     // The hall as app.js drew it, with nothing of ours over it.
     lift();
@@ -506,7 +506,7 @@ window.whenLive(function () {
   }
   var eye = new MutationObserver(check);
   boards.concat(concourse).forEach(function (n) {
-    eye.observe(n, { attributes: true, attributeFilter: ['data-fold', 'data-aisles', 'inert'] });
+    eye.observe(n, { attributes: true, attributeFilter: ['data-fold', 'data-aisles', 'data-behind'] });
   });
   // The plate's sky is another sky by the other light.
   new MutationObserver(function () { layPlate(); armMeteor(30000); })

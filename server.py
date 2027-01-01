@@ -1643,7 +1643,12 @@ def _serve_page(page: Path, request: Request) -> HTMLResponse:
 
     html = _ASSET_REF.sub(stamp, page.read_text(encoding="utf-8"))
     etag = '"%s"' % hashlib.blake2b(html.encode("utf-8"), digest_size=12).hexdigest()
-    headers = {"Cache-Control": "no-cache", "ETag": etag}
+    # A service opens in a tab of the hall's own making, and to a browser every
+    # port of 127.0.0.1 is one site: it ran them all on the hall's one thread,
+    # and a service that worked for half a second held the hall still for it.
+    # This asks for a process of the hall's own. The tabs are still found again
+    # by name.
+    headers = {"Cache-Control": "no-cache", "ETag": etag, "Origin-Agent-Cluster": "?1"}
     if request.headers.get("if-none-match") == etag:
         return HTMLResponse(status_code=304, headers=headers)
     return HTMLResponse(html, headers=headers)
