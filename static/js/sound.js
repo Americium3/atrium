@@ -503,16 +503,18 @@ function play(name, d, x) {
   return house.play(name, d, x || 0);
 }
 
-/* Where a thing stands, -1 to 1. An arch is read once and kept until the
-   stage is solved again: gates are swept faster than anything else here. */
+/* Where a thing stands, -1 to 1. An arch or a bell is read once and kept until
+   the stage is solved again: they are swept faster than anything else here,
+   and the read comes in the middle of a hover, where it has the whole hall
+   laid out a second time in that frame. Nobody asks in a silent house. */
 var places = new WeakMap(), solved = 0;
 function restage() { solved++; }
 function where(el) {
-  if (!el || !el.getBoundingClientRect) return 0;
+  if (!house || mode === 'off' || !el || !el.getBoundingClientRect) return 0;
   var kept = places.get(el);
   if (kept && kept.solved === solved) return kept.x;
   var r = el.getBoundingClientRect(), x = r.width ? beside(r.left + r.width / 2) : 0;
-  if (el.classList.contains('gate')) places.set(el, { x: x, solved: solved });
+  if (el.classList.contains('gate') || el.classList.contains('bl-hang')) places.set(el, { x: x, solved: solved });
   return x;
 }
 function beside(px) { return clamp((px / window.innerWidth * 2 - 1) * 0.65, -0.65, 0.65); }

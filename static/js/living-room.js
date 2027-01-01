@@ -9,7 +9,7 @@ if (!M || !window.whenLive) return;
 var root = document.documentElement;
 var IN_OUT = 'cubic-bezier(.37,0,.63,1)', OUT = 'cubic-bezier(.2,.7,.3,1)';
 var wall, floor, rail, streaks, ui = 1;
-var ropes = [], lamps = [], loops = [], board = null, dial = null;
+var ropes = [], flanks = [], lamps = [], loops = [], board = null, dial = null;
 
 function find(sel, host) { return Array.prototype.slice.call((host || document).querySelectorAll(sel)); }
 function night() { return root.dataset.theme === 'onyx'; }
@@ -43,6 +43,8 @@ function sync() {
    about that level swing the belly and leave both ends on the posts. The
    layer keeps the slow sway, the drawing inside it takes the knocks. */
 function hang() {
+  flanks.forEach(function (f) { if (f) f.drop(); });
+  flanks = [];
   ropes = [];
   var svg = rail.querySelector('.st-ropes');
   svg = svg && svg.ownerSVGElement;
@@ -61,7 +63,7 @@ function hang() {
   find('.rm-rope', rail).forEach(function (box, i, all) {
     var at = box.querySelector('.st-span').dataset.hang.split(' ').map(Number), dir = i % 2 ? -1 : 1;
     ropes.push({ node: box.firstChild, x0: left + at[0], x1: left + at[1], y: top + at[2] + at[3] * 0.5,
-                 side: at[0] < r.width / 2 ? 0 : 1, wait: -1, blow: 0,
+                 side: at[0] < r.width / 2 ? 0 : 1, due: { wait: -1, blow: 0 },
                  swing: new M.Spring(23, 1.5), sag: new M.Spring(52, 3.2) });
     var a = 15 + (i * 37 % 6), pose = function (q, s, o) {
       return { transform: 'skewX(' + (q * a * dir).toFixed(2) + 'deg) scaleY(' + s + ')', offset: o };
@@ -69,26 +71,44 @@ function hang() {
     loop(box, [pose(0, 1, 0), pose(1, 1.12, 0.17), pose(-0.8, 0.9, 0.38), pose(0.55, 1.14, 0.58),
                pose(-0.7, 0.94, 0.8), pose(0, 1, 1)], 11600 + (i * 2371) % 4700, (i * 830) % 2100);
   });
+  flanks = [0, 1].map(function (side) {
+    var on = ropes.filter(function (r) { return r.side === side; });
+    return on.length ? string(on) : null;
+  });
 }
 /* A knock runs on through the posts: each rope is drawn a little after the
-   ropes beside it, so one brushed end stirs the whole flank. */
-var swinging = M.job(function (dt) {
-  var busy = false;
-  ropes.forEach(function (r, i) {
-    var a = ropes[i - 1], b = ropes[i + 1];
-    if (r.wait >= 0 && (r.wait -= dt) < 0) knock(r, r.blow, Math.abs(r.blow) * 0.0125);
-    r.swing.to = ((a && a.side === r.side ? a.swing.x : 0) + (b && b.side === r.side ? b.swing.x : 0)) * 0.2;
-    r.swing.step(dt);
-    r.sag.step(dt);
-    if (r.wait < 0 && r.swing.still(0.05) && r.sag.still(0.002) && Math.abs(r.swing.to) < 0.05) {
-      r.swing.to = 0;
-      r.swing.rest();
-      r.sag.rest();
-    } else busy = true;
-    r.node.style.transform = 'skewX(' + r.swing.x.toFixed(2) + 'deg) scaleY(' + (1 + r.sag.x).toFixed(3) + ')';
+   ropes beside it, so one brushed end stirs the whole flank. A flank is one
+   swing, worked out ahead and played by the compositor (Motion.Sway). */
+function string(flank) {
+  var state = [];
+  flank.forEach(function (r) { state.push(r.swing, r.sag, r.due); });
+  return new M.Sway({
+    parts: flank.map(function (r) { return [r.node, 'transform']; }),
+    state: state,
+    step: function (dt) {
+      flank.forEach(function (r, i) {
+        var a = flank[i - 1], b = flank[i + 1];
+        if (r.due.wait >= 0 && (r.due.wait -= dt) < 0) knock(r, r.due.blow, Math.abs(r.due.blow) * 0.0125);
+        r.swing.to = ((a ? a.swing.x : 0) + (b ? b.swing.x : 0)) * 0.2;
+        r.swing.step(dt);
+        r.sag.step(dt);
+      });
+    },
+    still: function () {
+      return flank.every(function (r) {
+        return r.due.wait < 0 && r.swing.still(0.05) && r.sag.still(0.002) && Math.abs(r.swing.to) < 0.05;
+      });
+    },
+    rest: function () {
+      flank.forEach(function (r) { r.swing.to = 0; r.swing.rest(); r.sag.rest(); r.due.wait = -1; });
+    },
+    pose: function () {
+      return flank.map(function (r) {
+        return 'skewX(' + r.swing.x.toFixed(2) + 'deg) scaleY(' + (1 + r.sag.x).toFixed(4) + ')';
+      });
+    }
   });
-  return busy;
-});
+}
 function knock(r, swing, sag) {
   r.swing.v = Math.max(-230, Math.min(230, r.swing.v + swing));
   r.sag.v = Math.max(-2.8, Math.min(2.8, r.sag.v + sag));
@@ -98,16 +118,14 @@ function knock(r, swing, sag) {
 var px = null, py = null;
 function brush(x, y) {
   if (px !== null && M.awake()) {
-    var dx = x - px, dy = y - py, reach = 40 * ui, hit = false;
+    var dx = x - px, dy = y - py, reach = 40 * ui;
     ropes.forEach(function (r) {
       if (Math.max(x, px) < r.x0 || Math.min(x, px) > r.x1) return;
       var off = (py - r.y) * (y - r.y) <= 0 ? 0 : Math.min(Math.abs(py - r.y), Math.abs(y - r.y));
       if (off > reach) return;
       var near = 1 - off / reach;
-      knock(r, dx * 3.4 * near, dy * 0.034 * near);
-      hit = true;
+      flanks[r.side].push(function () { knock(r, dx * 3.4 * near, dy * 0.034 * near); });
     });
-    if (hit) swinging();
   }
   px = x;
   py = y;
@@ -278,12 +296,16 @@ function jaw(side) {
 }
 /* The board's jolt goes out through the floor and takes the ropes in turn. */
 function jolt(from, force, dir) {
-  ropes.forEach(function (r) {
-    var away = Math.abs((r.x0 + r.x1) / 2 - from.x);
-    r.wait = away * 0.32;
-    r.blow = force * Math.max(0.35, 1 - away / 2600) * (dir || (r.side ? 1 : -1));
+  flanks.forEach(function (f, side) {
+    if (f) f.push(function () {
+      ropes.forEach(function (r) {
+        if (r.side !== side) return;
+        var away = Math.abs((r.x0 + r.x1) / 2 - from.x);
+        r.due.wait = away * 0.32;
+        r.due.blow = force * Math.max(0.35, 1 - away / 2600) * (dir || (side ? 1 : -1));
+      });
+    });
   });
-  swinging();
 }
 
 whenLive(function () {
@@ -330,7 +352,6 @@ whenLive(function () {
     if (M.full()) { build(); again(); return; }
     clearTimeout(glintT);
     strike();
-    ropes.forEach(function (r) { r.node.style.transform = ''; });
   });
 });
 })();

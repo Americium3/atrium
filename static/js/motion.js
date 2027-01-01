@@ -16,7 +16,6 @@
      dispatch  {n}                         n lines arrived since the last poll
      reading   {key, el, gauge, pct}       a dial of the works took a new reading
      sky       {el, plate, at}             the Almanac's sky was drawn again
-     tier      {tier}                      the machine asked for less (below)
      hour      {h}                         the clock strikes (0 to 23)
      plate     {open}                      the key plate
    plus atrium:motionchange, which was here first. */
@@ -105,17 +104,15 @@ function awake(layer) {
   if (layer) return layers[layer];
   return !layers.ledger && !layers.prefs;
 }
-var jobs = [], raf = 0, last = 0, nap = 0, asked = 0;
+var jobs = [], raf = 0, last = 0, nap = 0;
 function ask() {
   clearTimeout(nap);
   nap = 0;
-  asked = performance.now();
   raf = requestAnimationFrame(tick);
 }
 function tick(now) {
   raf = 0;
   var dt = last ? Math.min(50, now - last) : 16;
-  if (last) weigh(performance.now() - asked);
   last = now;
   var due = jobs, keep = [], ran = false, rest = 1000;
   jobs = [];
@@ -164,27 +161,6 @@ hear('prefs', function (d) {
   wake();
 });
 
-/* ---- what the machine can carry ------------------------------------------
-   Judged by how long a frame that is asked for takes to come.
-   Tier 0 is everything, 1 a coarser canvas with less dust, 2 no canvas. It
-   only ever goes down, after two seconds of late frames in a row's average,
-   and ?fx=0..2 holds it (?fx=0 is also how a machine with no GPU, or a
-   headless check, is made to draw the canvas). */
-var held = new URLSearchParams(location.search).get('fx');
-var tier = /^[012]$/.test(held || '') ? +held : 0;
-var mean = 16, late = 0;
-function weigh(gap) {
-  if (held !== null || gap > 250) return;         // a tab coming back, not a slow frame
-  mean += (gap - mean) * 0.05;
-  late = mean > 26 ? late + gap : 0;
-  if (late > 2000 && tier < 2) {
-    tier++;
-    late = 0;
-    mean = 16;
-    say('tier', { tier: tier });
-  }
-}
-
 /* ---- the spring ---------------------------------------------------------- */
 function Spring(k, c, x) { this.k = k; this.c = c; this.x = x || 0; this.v = 0; this.to = this.x; }
 Spring.prototype.step = function (dt) {
@@ -200,6 +176,98 @@ Spring.prototype.still = function (eps) {
   return Math.abs(this.v) < eps * 8 && Math.abs(this.to - this.x) < eps;
 };
 Spring.prototype.rest = function () { this.x = this.to; this.v = 0; };
+
+/* ---- a swing, handed over -------------------------------------------------
+   A spring written into the page frame by frame makes the browser gather the
+   whole picture again in every one of them: fifteen thousand parts, for a
+   curtain's half degree. So a swing is worked out ahead, to where it hangs
+   still, and played by the compositor, and the page does nothing while it
+   runs. A push in mid-swing works it out again from where it is by then. A
+   hand going across a cloth pushes it at every move of the mouse: the first
+   push is answered at once, the rest are gathered for PLAN_MS.
+
+   o.parts   what swings: [node, the one property it swings on]
+   o.state   the numbers it is made of: Springs, or any plain objects
+   o.step    carries them on by dt ms
+   o.still   true once they may be laid to rest, and o.rest lays them
+   o.pose    the pose they are in, one value to a part */
+var PLAN_MS = 50, FRAME_MS = 32, MOST_MS = 9000;
+var sways = [];
+function Sway(o) {
+  this.o = o;
+  this.due = [];
+  this.from = null;                 // the state the swing that is playing set out in
+  this.runs = [];
+  this.at = -1e9;
+  this.timer = 0;
+  sways.push(this);
+}
+Sway.prototype.push = function (fn) {
+  if (!full()) return;
+  if (fn) this.due.push(fn);
+  if (this.timer) return;
+  var self = this, wait = this.at + PLAN_MS - performance.now();
+  if (wait <= 0) this.plan();
+  else this.timer = setTimeout(function () { self.plan(); }, wait);
+};
+/* Brings the numbers to where the swing is by now. */
+Sway.prototype.now = function () {
+  var o = this.o, on = this.runs[0];
+  if (!this.from) return;
+  this.from.forEach(function (was, i) { Object.assign(o.state[i], was); });
+  for (var left = Math.min(MOST_MS, on ? on.currentTime || 0 : 0); left > 0; left -= FRAME_MS) o.step(Math.min(FRAME_MS, left));
+};
+Sway.prototype.plan = function () {
+  var o = this.o, self = this, old = this.runs, ms = 0, still = false;
+  clearTimeout(this.timer);
+  this.timer = 0;
+  this.at = performance.now();
+  this.now();
+  this.due.forEach(function (fn) { fn(); });
+  this.due = [];
+  this.from = o.state.map(function (s) { return Object.assign({}, s); });
+  var poses = o.parts.map(function () { return []; });
+  for (; !still && ms < MOST_MS; ms += FRAME_MS) {
+    if (ms) o.step(FRAME_MS);
+    still = ms && o.still();
+    if (still) o.rest();
+    o.pose().forEach(function (v, i) { poses[i].push(v); });
+  }
+  this.runs = [];
+  o.parts.forEach(function (p, i) {
+    // What never leaves its rest is not given a swing to run.
+    if (poses[i].every(function (v) { return v === poses[i][0]; })) return;
+    var f = {};
+    f[p[1]] = poses[i];
+    var a = play(p[0], f, { duration: ms - FRAME_MS });
+    if (!a) return;
+    self.runs.push(a);
+    if (!awake()) a.pause();
+  });
+  old.forEach(function (a) { a.onfinish = null; a.cancel(); });
+  if (this.runs.length) this.runs[0].onfinish = function () { self.stop(); };
+  else this.stop();
+};
+Sway.prototype.stop = function () {
+  clearTimeout(this.timer);
+  this.timer = 0;
+  this.due = [];
+  this.from = null;
+  this.runs.forEach(function (a) { a.onfinish = null; a.cancel(); });
+  this.runs = [];
+  this.o.rest();
+};
+Sway.prototype.drop = function () {
+  this.stop();
+  sways.splice(sways.indexOf(this), 1);
+};
+/* Behind a layer a swing waits where it is. */
+function holdSways() {
+  var on = awake();
+  sways.forEach(function (s) { s.runs.forEach(function (a) { if (on) a.play(); else a.pause(); }); });
+}
+['ledger', 'prefs'].forEach(function (n) { hear(n, holdSways); });
+document.addEventListener('visibilitychange', holdSways);
 
 /* ---- one-shot animations ------------------------------------------------
    WAAPI, so the compositor runs them. Returns null when motion is reduced,
@@ -227,6 +295,7 @@ function ring(prop, unit, from, n) {
 
 window.addEventListener('atrium:motionchange', function () {
   if (full()) return;
+  sways.forEach(function (s) { s.stop(); });
   document.querySelectorAll('.fx').forEach(function (n) {
     n.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
   });
@@ -234,9 +303,7 @@ window.addEventListener('atrium:motionchange', function () {
 
 window.Motion = {
   goLive: goLive, say: say, hear: hear, full: full, awake: awake, job: job,
-  Spring: Spring, play: play, ring: ring,
-  fine: matchMedia('(hover: hover) and (pointer: fine)').matches,
-  tier: function () { return tier; },
-  held: held !== null
+  Spring: Spring, Sway: Sway, play: play, ring: ring,
+  fine: matchMedia('(hover: hover) and (pointer: fine)').matches
 };
 })();

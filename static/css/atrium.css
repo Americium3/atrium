@@ -2271,6 +2271,11 @@ html[lang="zh"] .g-name { letter-spacing: 0.17em; }
    rest. Focus keeps all of them. */
 @media (hover: hover) {
   :root[data-theme="onyx"] .gate:not(.vacant):not([data-state="dark"]):hover .g-tab { transform: translateY(-8%); }
+  /* It leaves with the hand and settles late. On the curve it falls by, a
+     tenth of a second went by before anything was seen to move. */
+  :root[data-theme="onyx"] .gate:not(.vacant):not([data-state="dark"]):not(.opening):hover .g-tab {
+    transition: transform 0.7s cubic-bezier(0.16, 0.75, 0.22, 1);
+  }
   .gate:not(.vacant):hover .p-sheen { animation: gilt-sheen 0.8s var(--ease-out) 1; }
 }
 /* Opening: the curtain flies, the house floods and the portal flashes. */
@@ -2539,7 +2544,7 @@ html[lang="zh"] .g-name { letter-spacing: 0.17em; }
   z-index: 55;
   /* Off-screen right — slide in when .open */
   transform: translateX(100%);
-  transition: transform 0.40s cubic-bezier(0.32, 0, 0.15, 1);
+  transition: transform 0.38s cubic-bezier(0.16, 0.8, 0.24, 1);
   background-color: var(--surface);
   border-left: 1px solid var(--line);
   box-shadow: -12px 0 40px var(--shadow-drop), -4px 0 8px var(--shadow-soft);

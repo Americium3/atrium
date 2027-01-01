@@ -735,6 +735,35 @@ def test_no_text_ever_runs_across_the_hall():
     assert not bad, "text runs across the hall: " + "; ".join(bad)
 
 
+def test_what_moves_asks_the_page_for_no_frame():
+    """The owner, 2026-12-31: the hall did not follow the hand, and stuttered.
+    One element written in a frame has the browser gather the whole hall
+    again, so the light is drawn in a worker and a swing is played by the
+    compositor (DESIGN.md, the living house, law 13)."""
+    js = {p.name: p.read_text(encoding="utf-8") for p in scripts()}
+    assert "getContext" not in js["light.js"]
+    assert "transferControlToOffscreen()" in js["light.js"] and "light-draw.js" in js["light.js"]
+    assert "window." not in re.sub(r"/\*.*?\*/|//[^\n]*", "", js["light-draw.js"], flags=re.S), "a worker has no window"
+    for name in ("living-gates.js", "living-bells.js", "living-room.js"):
+        assert "new M.Sway(" in js[name], name
+        written = re.findall(r"\.style\.(?:rotate|translate|scale|transform)\s*=", js[name])
+        assert not written, f"{name} writes a swing into the page frame by frame"
+
+
+def test_a_layer_does_not_restyle_the_hall_behind_it():
+    """inert is an inherited style: set on the hall it has every part of it
+    worked out again, and the Ledger and Preferences opened a tenth of a
+    second late. The hall is hidden from a screen reader instead."""
+    app = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    behind = re.search(r"var HALL_BEHIND = \[([^\]]*)\]", app).group(1)
+    assert "#stage" in behind and "#signal-desk" in behind
+    for body in re.findall(r"HALL_BEHIND\.forEach\(function \(s\) \{.*?\n  \}\);", app, flags=re.S):
+        assert "inert" not in body
+    assert app.count("HALL_BEHIND.forEach") == 1
+    put = app[app.index("function putBehind("):app.index("function syncBehind()")]
+    assert "aria-hidden" in put and "focusin" in put
+
+
 def test_the_room_does_not_follow_the_pointer():
     """The owner's rule (2026-12-22): the room is immobile. Only these five
     hear the pointer cross the hall: app.js notes that the reader is there,

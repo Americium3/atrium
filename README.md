@@ -273,7 +273,8 @@ static/              vanilla HTML/CSS/JS frontend, no build step
   js/apse.js         the plan of the room: one eye, five walls
   js/motion.js       the one frame loop, the springs, the hall's events
   js/living-*.js     what moves on each surface, one file to a surface
-  js/light.js        the WebGL layer: lamplight, dust, ripples in the wax
+  js/light.js        the WebGL layer: lamplight, dust, ripples in the wax;
+                     light-draw.js draws it, in a worker
   js/foley.js        makes every sound, in a worker; no audio files
   js/sound.js        which sound is heard, when, and from where
   assets/tex/        baked textures (see below)

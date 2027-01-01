@@ -1786,10 +1786,10 @@ function gateClick(e, a, svc) {
   document.addEventListener('visibilitychange', back);
   setTimeout(function () {
     // Named window: each service reuses one tab instead of littering.
-    // The curtain is let fly first: at 150ms the new tab covered it. This is
-    // far inside the seconds a browser lets a press open a window for.
+    // The curtain is seen to leave, and no more: it flew its whole way once,
+    // and a press that waits 420ms for its tab feels like one not taken.
     window.open(svc.url, 'atrium-' + svc.id);
-  }, root.dataset.motion === 'reduced' ? 150 : 420);
+  }, root.dataset.motion === 'reduced' ? 0 : 180);
 }
 
 /* Triptych stage: slots computed from the registry so future services
@@ -4107,7 +4107,7 @@ deskCore.addEventListener('click', function (e) {
    asks for a pull, and a pull used to do nothing: released anywhere off the
    arm, its click landed on the console's box or the floor (PT-20). The arm
    keeps the pointer it was pressed with, and the blades follow the hand on a
-   spring: the jaws hold them for the first few pixels, then let go; carried
+   spring so stiff that they are a thirtieth of a second behind it: the jaws hold them for the first few pixels, then let go; carried
    past half way they are over the top and throw themselves, still under the
    hand; let go short of it they fall back into the jaws they came from. A
    quick tug a few pixels toward the other throw is a throw too, as it was
@@ -4157,7 +4157,7 @@ function armFollow(e) {
     if (Math.abs(dx) < 2 || !inJaws || deskRaf || !window.Motion.awake()) return;
     driveGen++;   // the nudge stands down
     armDrag = { gen: driveGen, seat: inJaws === 'bureau' ? 1 : 0, held: true, out: false, said: false,
-                press: p, spring: new window.Motion.Spring(420, 34, getDrive()) };
+                press: p, spring: new window.Motion.Spring(3000, 100, getDrive()) };
     followArm();
   }
   var d = armDrag;
@@ -4310,14 +4310,14 @@ function applyStatuses() {
   }
 }
 
-/* Said only where it can be heard. The region lives in the hall, which is
-   inert under Preferences and the open Ledger, and a count written there
+/* Said only where it can be heard. The region lives in the hall, which is out
+   of reach under Preferences and the open Ledger, and a count written there
    then was taken as said though no screen reader could hear it: a line
    that went DARK meanwhile was never announced. It waits instead, and
    syncBehind() says it when the hall comes back. */
 function sayLines() {
   var st = $('#hall-status');
-  if (!st || hallNews === hallSaid || st.closest('[inert]')) return;
+  if (!st || hallNews === hallSaid || st.closest('[data-behind]')) return;
   hallSaid = hallNews;
   st.textContent = hallNews;
 }
@@ -5036,7 +5036,7 @@ function closeLedger() {
   scrimEl.classList.remove('visible');
   ledgerBtnEl.setAttribute('aria-expanded', 'false');
   // The hall comes back into reach before focus is handed to it.
-  HALL_BEHIND.forEach(function (s) { var n = $(s); if (n) n.inert = false; });
+  putBehind(false);
   // A closed drawer is inert: off screen it still sat in the tab order, and
   // because focus marks a dispatch read, one pass of Tab through the page
   // struck the whole Ledger. Focus inside it goes back where it came from
@@ -5070,7 +5070,7 @@ function ledgerReturnTarget() {
   var r = ledgerReturn;
   ledgerReturn = null;
   var to = r && r.el;
-  if (to && (!to.isConnected || to.closest('[inert]') || !to.getClientRects().length)) {
+  if (to && (!to.isConnected || to.closest('[inert], [data-behind]') || !to.getClientRects().length)) {
     var gates = r.bay >= 0 ? litGates() : [];
     to = gates.length ? gates[Math.min(r.bay, gates.length - 1)] : null;
   }
@@ -5082,25 +5082,45 @@ function ledgerHandBack(hatch) {
 
 /* What each open layer puts out of reach behind it. Preferences is a modal
    dialog over everything. The open drawer keeps Tab in its own ring, so the
-   hall and the desk behind its scrim go inert with it: a screen reader's
-   cursor used to walk out of the drawer into gates hidden behind the scrim,
-   and a Tab pressed there threw it straight back in. The key plate stays in
-   reach, since it is called up over the drawer and takes focus there. A
-   shut drawer is inert. */
+   hall and the desk behind its scrim go out of reach with it: a screen
+   reader's cursor used to walk out of the drawer into gates hidden behind
+   the scrim, and a Tab pressed there threw it straight back in. The key plate
+   stays in reach, since it is called up over the drawer and takes focus
+   there. A shut drawer is inert.
+   The hall itself is not made inert. That is an inherited style, so all
+   fifteen thousand parts of it were worked out again in one go, and opening
+   or shutting a layer held the page for a tenth of a second. It is hidden
+   from the accessibility tree instead, which is what inert does for a screen
+   reader; the scrim and the sheet's backdrop already take the pointer, both
+   layers keep Tab, and focus that lands in the hall by any other way is
+   handed back (below). */
 /* What a layer puts out of reach: the masthead, the band, the stage and the
    two cases, and the desk. The wall and the floor are left out: they are
-   aria-hidden, hold nothing to focus, and the layer covers them, and inert
-   on them made the whole terrazzo plane be rastered again for nothing
-   (MO-14). The live regions are in the stage, so they go with it. */
+   aria-hidden already and hold nothing to focus. The live regions are in the
+   stage, so they go with it. */
 var HALL_BEHIND = ['#masthead', '#bells', '#works', '#stage', '#almanac', '#signal-desk'];
+function putBehind(away) {
+  HALL_BEHIND.forEach(function (s) {
+    var n = $(s);
+    if (!n || n.hasAttribute('data-behind') === away) return;
+    n.toggleAttribute('data-behind', away);
+    if (away) n.setAttribute('aria-hidden', 'true');
+    else n.removeAttribute('aria-hidden');
+  });
+}
+document.addEventListener('focusin', function (e) {
+  if (!e.target.closest || !e.target.closest('[data-behind]')) return;
+  var to = prefs.hidden ? $('#ledger h2') : tabStops(prefs)[0];
+  if (to) to.focus({ preventScroll: true });
+});
 function syncBehind() {
   var up = !prefs.hidden;
   var l = $('#ledger');
   var open = !!l && l.classList.contains('open');
-  HALL_BEHIND.forEach(function (s) { var n = $(s); if (n) n.inert = up || open; });
+  putBehind(up || open);
   ['#ledger-scrim', '#keyplate'].forEach(function (s) { var n = $(s); if (n) n.inert = up; });
   if (l) l.inert = up || !open;
-  // The hall's live region was out of the tree while it was inert, so a
+  // The hall's live region was out of the tree while it was behind, so a
   // line count that changed meanwhile was never heard. It is said once the
   // hall is back, a beat later: the region has to be in the tree with its
   // old words before new ones count as news.
@@ -5344,7 +5364,7 @@ function applyRegistry(payload) {
   renderBells();
   entranceAdopt();
   var back = on && document.getElementById(on.id);
-  if (back && back !== on && !back.closest('[inert]')) back.focus({ preventScroll: true });
+  if (back && back !== on && !back.closest('[data-behind]')) back.focus({ preventScroll: true });
 }
 
 function refresh() {
@@ -5489,16 +5509,9 @@ function prefsKeydown(e) {
   }
 }
 
-/* aria-modal promises the rest of the page is out of reach; inert makes
-   it true for a screen reader's virtual cursor as well as for Tab
-   (syncBehind). It goes inert in the frame after the sheet's first, not
-   in the key's task. inert restyles everything under it (7,600 elements
-   at 3440, ~37ms), and the focus() below forced that restyle inside the
-   key handler, ahead of the sheet: at 3440 the sheet was first seen
-   200-540ms after P (MO-14). Until then focus is in the sheet, Tab is held
-   there (prefsKeydown), no hall key acts while it is open and the
-   backdrop takes the pointer. */
-var prefsInertRaf = 0;
+/* aria-modal promises the rest of the page is out of reach; syncBehind makes
+   it true for a screen reader's virtual cursor as well as for Tab. Focus is
+   in the sheet before that, so it is never taken from under the reader. */
 function openPrefs() {
   layerMoved();
   lastFocus = document.activeElement;
@@ -5509,17 +5522,9 @@ function openPrefs() {
   var first = prefs.querySelector('[role=radio][aria-checked=true]') ||
               prefs.querySelector('button');
   if (first) first.focus();
-  cancelAnimationFrame(prefsInertRaf);
-  prefsInertRaf = requestAnimationFrame(function () {
-    prefsInertRaf = requestAnimationFrame(function () {
-      prefsInertRaf = 0;
-      if (!prefs.hidden) syncBehind();
-    });
-  });
+  syncBehind();
 }
 function closePrefs() {
-  cancelAnimationFrame(prefsInertRaf);
-  prefsInertRaf = 0;
   layerMoved();
   if (!prefs.hidden) say('prefs', { beat: 'close' });
   prefs.hidden = true;
@@ -6323,7 +6328,7 @@ function toggleKeyplate(show, byPointer) {
   var back = kpReturn, x = kpReturnX;
   kpReturn = kpReturnX = null;
   if (!had || byPointer) return;
-  var usable = back && back.isConnected && !back.closest('[inert]') &&
+  var usable = back && back.isConnected && !back.closest('[inert], [data-behind]') &&
     (!back.checkVisibility || back.checkVisibility());
   // A return that has gone and was no gate (a control now inert or hidden)
   // falls back to the open drawer's heading, else the hatch. Left on the
